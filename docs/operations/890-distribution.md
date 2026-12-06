@@ -62,3 +62,7 @@ node scripts/build-macos-beta.mjs 0.1.13-dev.2 x64 "$HOME/890-releases"
 3. 构建程序检查 ZIP 内应用的 Developer ID、架构、公证票据、Gatekeeper 和更新地址，签名 DMG 并附加其独立公证票据，再按最终字节生成差分索引和清单。成功后 `0.1.13-dev.2/mac-arm64/` 与 `0.1.13-dev.2/mac-x64/` 各有五个文件，分别是 DMG、ZIP、两份 `.blockmap` 和 `latest-mac.yml`。
 4. 用对应机型验证从 DMG 安装、首次打开及旧版自动升级，分别投放到 `https://890agent.com/updates/desktop/beta/mac-arm64/` 和 `https://890agent.com/updates/desktop/beta/mac-x64/`。先上传版本文件及差分索引并从官网回读验收，再提交新版 `latest-mac.yml`。
 5. 官网「Mac · Apple 芯片」使用 `mac-arm64/download.dmg`，「Mac · Intel 芯片」使用 `mac-x64/download.dmg`。每个固定链接随其目录的 `latest-mac.yml` 指向清单中的 DMG，可由服务器读取当前清单后做短缓存重定向，或在同一次上线操作中原子切换该架构的清单和下载别名。上线后验证固定链接的最终文件名、大小和 SHA‑512 与该清单一致。首次对外开放以通过签名及公证验收的实包为准。构建程序只输出本地文件。
+
+### 890 国内版 · 更新提示
+
+配置更新源的 Windows 安装版发现新版本后，可在左下角查看版本号、发布时间和本次更新内容。
