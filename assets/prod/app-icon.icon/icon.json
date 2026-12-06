@@ -1,0 +1,41 @@
+{
+  "fill": {
+    "solid": "display-p3:0.0,0.0,0.0,1.00000"
+  },
+  "groups": [
+    {
+      "layers": [
+        {
+          "image-name": "text.svg",
+          "name": "Text",
+          "glass": false,
+          "position": {
+            "scale": 8,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "image-name": "background.svg",
+          "name": "Background",
+          "glass": false,
+          "position": {
+            "scale": 8,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "supported-platforms": {
+    "circles": [
+      "watchOS"
+    ],
+    "squares": "shared"
+  }
+}

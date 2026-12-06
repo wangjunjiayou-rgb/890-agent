@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.agent890.desktop</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>890 Agent</name>
+  <summary>Desktop GUI for coding agents</summary>
+  <developer id="com.agent890">
+    <name>890 Agent</name>
+  </developer>
+  <description>
+    <p>
+      890 Agent is an open-source desktop app for coding agents. Work with your
+      existing agent subscriptions, review code changes, and run commands in
+      your projects.
+    </p>
+    <p>
+      Connect from desktop, web, or mobile to continue working remotely.
+    </p>
+  </description>
+  <launchable type="desktop-id">agent890.desktop</launchable>
+  <icon type="stock">agent890</icon>
+  <provides>
+    <binary>agent890</binary>
+  </provides>
+  <categories>
+    <category>Development</category>
+  </categories>
+</component>
