@@ -69,11 +69,11 @@ jobs:
           plist="$app/Contents/Info.plist"
           test "$(plutil -extract CFBundleShortVersionString raw "$plist")" = "$VERSION"
           exe=$(plutil -extract CFBundleExecutable raw "$plist")
-          lipo -verify_arch "$CPU" "$app/Contents/MacOS/$exe"
+          lipo "$app/Contents/MacOS/$exe" -verify_arch "$CPU"
           codesign --verify --deep --strict "$app"
-          codesign -dv "$app" 2>&1 | grep 'Signature=adhoc'
+          codesign -dvvv "$app" 2>&1 | grep 'Signature=adhoc'
           engine="$app/Contents/Resources/agent890-engine/darwin-$ARCH/bin/codex"
-          lipo -verify_arch "$CPU" "$engine"
+          lipo "$engine" -verify_arch "$CPU"
           "$engine" --version
           shasum -a 256 "$dmg" > "$dmg.sha256"
           printf '%s\n' "$RECIPIENT" > "$RUNNER_TEMP/recipient.pem"
