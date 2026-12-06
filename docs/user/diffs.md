@@ -36,3 +36,7 @@ Configure defaults in **Settings → Diffs & pull requests**:
 - **Default diff file state**: Expanded or collapsed by default.
 - **Open pull requests and changes panels proactively**: Automatically open relevant panels when turns finish.
 - **Open pull requests in T3 Code**: Open PR and local commit links inside T3 Code instead of an external browser (`Cmd/Ctrl+Click` always opens in your external browser).
+
+### 890 国内版 · 查看文件改动
+
+打开本地 Git 项目后，在「更改」里选择文件，逐项查看增删内容。查看本地差异无需登录 GitHub。
