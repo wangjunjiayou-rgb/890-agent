@@ -10,6 +10,8 @@ import * as DesktopIpc from "../DesktopIpc.ts";
 import * as Environment from "../../app/DesktopEnvironment.ts";
 import { canvasUsage, clearCanvasCache, readCanvasLocation, selectCanvasLocation } from "./canvasStorage.ts";
 import { openApimartGateway, readApimartKey } from "./apimartGateway.ts";
+import { listSkills } from "./skillStore.ts";
+import { domesticSkills } from "@t3tools/contracts";
 
 let active: BrowserWindow | undefined;
 let changing = false;
@@ -39,7 +41,7 @@ async function settings(state: string) {
   else await clearCanvasCache(location.root);
 }
 
-async function openCanvas(state: string, resources: string) {
+async function openCanvas(state: string, resources: string, engineResources: string) {
   if (active && !active.isDestroyed()) { active.focus(); return; }
   if (serviceRunning) throw new Error("正在保存上一次画布会话，请稍后重试。");
   const loc = await readCanvasLocation(state) ?? await choose(state);
@@ -48,11 +50,15 @@ async function openCanvas(state: string, resources: string) {
   const configured = Boolean(await readApimartKey());
   const gateway = await openApimartGateway(gatewayToken);
   const exe = join(resources, "890-canvas", process.platform === "win32" ? "890-canvas.exe" : "890-canvas");
-  const engine = join(resources, "890-canvas", "canvas-engine", "bin",
-    process.platform === "win32" ? "codex-app-server.exe" : "codex-app-server");
+  const engine = join(engineResources, "agent890-engine", process.platform + "-" + process.arch, "bin",
+    process.platform === "win32" ? "codex.exe" : "codex");
+  const skills = (await listSkills(join(state, "domestic-skills"), false))
+    .filter(skill => skill.instructionPath)
+    .map(skill => ({id: "desktop-" + skill.id, title: domesticSkills[skill.id].name,
+      description: domesticSkills[skill.id].detail, version: skill.installed, path: skill.instructionPath}));
   const child = spawn(exe, [], {
     windowsHide: true, cwd: resources,
-    env: {...process.env, AGENT890_CANVAS_WORKSPACE: loc.root, AGENT890_CANVAS_ENGINE: engine,
+    env: {...process.env, AGENT890_CANVAS_WORKSPACE: loc.root, AGENT890_DESKTOP_AGENT: engine,
       AGENT890_CANVAS_GATEWAY: gateway.baseUrl, PYTHONUTF8: "1"},
     stdio: ["pipe", "pipe", "ignore"],
   });
@@ -77,7 +83,7 @@ async function openCanvas(state: string, resources: string) {
         const match = /^890-CANVAS (\d+)$/.exec(line);
         if (match) { clearTimeout(timer); resolve(Number(match[1])); }
       });
-      child.stdin.write(JSON.stringify({ token, id: loc.id, gatewayToken: configured ? gatewayToken : undefined }) + "\n");
+      child.stdin.write(JSON.stringify({ token, id: loc.id, skills, gatewayToken: configured ? gatewayToken : undefined }) + "\n");
     });
     const origin = "http://127.0.0.1:" + port;
     const isolated = session.fromPartition("canvas-" + randomUUID());
@@ -120,7 +126,8 @@ export const control = DesktopIpc.makeIpcMethod({
       changing = true;
       try {
         if (action === "storage") await settings(env.stateDir);
-        else await openCanvas(env.stateDir, env.isPackaged ? env.resourcesPath : join(env.rootDir, ".generated", "canvas-build"));
+        else await openCanvas(env.stateDir, env.isPackaged ? env.resourcesPath : join(env.rootDir, ".generated", "canvas-build"),
+          env.isPackaged ? env.resourcesPath : join(env.rootDir, ".generated"));
       } catch (err) {
         await dialog.showMessageBox({type: "error", message: "画布操作未完成", detail: err instanceof Error ? err.message : "请重试。"});
       } finally { changing = false; }

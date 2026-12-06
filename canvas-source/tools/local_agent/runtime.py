@@ -170,6 +170,7 @@ class RuntimeSettings:
     local_thread_store_compression: bool = False
     resolved_configuration: dict | None = None
     captured_configuration: CapturedConfiguration | None = field(default=None, repr=False)
+    desktop_cli: bool = False
 
     def __post_init__(self):
         captured = self.captured_configuration
@@ -410,7 +411,8 @@ class LocalAgentRuntime:
         from .model_proxy import transport_environment
         env = transport_environment(env, self.settings.base_url)
         transport = self._factory(
-            [str(self.settings.exe), "--config", 'cli_auth_credentials_store="ephemeral"',
+            [str(self.settings.exe), *(["app-server"] if self.settings.desktop_cli else []),
+             "--config", 'cli_auth_credentials_store="ephemeral"',
              "--strict-config", "--listen", "stdio://"],
             cwd=str(self.settings.cwd), env=env, redact_values=[self.settings.api_key,
                 *[value for name, value in env.items() if name.upper() in _PROXY_ENV and value]],
@@ -425,7 +427,8 @@ class LocalAgentRuntime:
                 "clientInfo": {"name": "890_local_agent", "version": "0.1.0"},
                 "capabilities": {"experimentalApi": True},
             }, timeout=20)
-            if (f"/{RUNTIME_VERSION} " not in result.get("userAgent", "")
+            expected_version = "0.166.0" if self.settings.desktop_cli else RUNTIME_VERSION
+            if (f"/{expected_version} " not in result.get("userAgent", "")
                     or Path(result.get("codexHome", "")).resolve() != self.settings.code_home):
                 raise TransportError("The runtime version or isolated home does not match")
             transport.notify("initialized", {})

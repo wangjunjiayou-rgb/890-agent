@@ -16,7 +16,8 @@ export function createCanvasSkillPicker({trigger,input,isComposing,contextKey,ag
     let dialog=null,quick=null;
     function close(){quick?.close();dialog?.close();}
     async function list(){
-        const [local,native]=await Promise.allSettled([json('/api/chat/skills?canvas=true'),catalog.listSkills({cache:'display'})]),rows=[];
+        const embedded=Boolean(window.frameElement?.hasAttribute('data-890-canvas'));
+        const [local,native]=await Promise.allSettled([json('/api/chat/skills?canvas=true'),embedded?Promise.resolve({items:[]}):catalog.listSkills({cache:'display'})]),rows=[];
         if(local.status==='fulfilled')rows.push(...local.value.skills.map(skill=>({...skill,mine:skill.source==='custom'})));
         if(native.status==='fulfilled')rows.push(...native.value.items.map(skill=>({...skill,title:skill.display_name,mine:skill.scope==='user'})));
         const missingProject=local.status==='fulfilled' && native.status==='rejected' && native.reason?.message==='无项目聊天的技能目录上下文尚未接入。';

@@ -8,6 +8,8 @@ import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import * as NodeTimersPromises from "node:timers/promises";
 import * as NodeUtil from "node:util";
+import { randomUUID } from "node:crypto";
+import { createRequire } from "node:module";
 import { chromium, type Browser } from "playwright-core";
 
 // A snapshot from an older build on purpose: the packaged server must migrate it forward, as it
@@ -23,6 +25,7 @@ const { values } = NodeUtil.parseArgs({
     // An unpackaged app directory for a plain Electron executable, as PR CI runs it.
     app: { type: "string" },
     "artifacts-dir": { type: "string" },
+    "live-canvas": { type: "boolean" },
   },
 });
 const executable = values.executable;
@@ -34,7 +37,17 @@ const artifactsDir = NodePath.resolve(values["artifacts-dir"] ?? "desktop-launch
 
 const home = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-desktop-launch-"));
 const t3Home = NodePath.join(home, "t3");
+const qaProfile = randomUUID();
+const liveKey = process.env.CANVAS_QA_APIMART_KEY;
+delete process.env.CANVAS_QA_APIMART_KEY;
+if (values["live-canvas"] && !liveKey) throw new Error("Missing live canvas QA credential");
 NodeFS.mkdirSync(NodePath.join(t3Home, "userdata"), { recursive: true });
+if (values["live-canvas"]) {
+  const root = NodePath.join(home, "canvas");
+  NodeFS.mkdirSync(root);
+  NodeFS.writeFileSync(NodePath.join(root, ".890-canvas-id"), qaProfile);
+  NodeFS.writeFileSync(NodePath.join(t3Home, "userdata", "canvas-storage.json"), JSON.stringify({root, id: qaProfile}));
+}
 NodeFS.copyFileSync(FIXTURE_DB, NodePath.join(t3Home, "userdata/statev2.sqlite"));
 
 // Packaged builds turn off Electron's Node inspector fuse, so Playwright's `_electron.launch`
@@ -87,6 +100,7 @@ try {
         XDG_DATA_HOME: NodePath.join(home, ".local/share"),
         T3CODE_HOME: t3Home,
         AGENT890_HOME: t3Home,
+        ...(values["live-canvas"] ? {AGENT890_TEST_PROFILE: qaProfile} : {}),
         T3CODE_TELEMETRY_ENABLED: "false",
         T3CODE_DISABLE_AUTO_UPDATE: "true",
       },
@@ -110,6 +124,44 @@ try {
     step = "opening the thread";
     await thread.click();
     await page.getByText(THREAD_MESSAGE).waitFor({ timeout: STEP_TIMEOUT_MS });
+    if (values["live-canvas"] && liveKey) {
+      step = "opening the installed smart canvas";
+      await page.evaluate(async key => { await window.desktopBridge!.apimart!.save(key); }, liveKey);
+      await page.getByText("智能画布", {exact: true}).click();
+      let canvas;
+      for (let i = 0; i < 240 && !canvas; i++) {
+        canvas = browser.contexts().flatMap(c => c.pages()).find(p => /^http:\/\/127\.0\.0\.1:\d+\/$/.test(p.url()) && p !== page);
+        if (!canvas) await NodeTimersPromises.setTimeout(500);
+      }
+      if (!canvas) throw new Error("Canvas window did not open");
+      const frame = canvas.frameLocator("[data-890-canvas]");
+      await frame.getByRole("button", {name: "新建画布", exact:true}).click({timeout: STEP_TIMEOUT_MS});
+      await frame.locator("#startAgent").click({timeout: STEP_TIMEOUT_MS});
+      const title = "通勤杯主图文案-" + qaProfile.slice(0, 8);
+      step = "running a real creative instruction";
+      await frame.locator("#instruction").fill("请用画布工具创建一个文字节点，标题精确写为「" + title +
+        "」，正文写两条适合通勤保温杯的原创主图文案。只搭建草稿。");
+      const finished = canvas.waitForResponse(async response => {
+        if (!/\/api\/local-agent\/tasks\/[a-f0-9]+$/.test(response.url()) || !response.ok()) return false;
+        const status = (await response.json()).task?.status;
+        return ["completed","failed","cancelled","interrupted"].includes(status);
+      }, {timeout: 300_000});
+      await frame.locator("#canvasAgentSend").click();
+      const result = await (await finished).json();
+      if (result.task.status !== "completed") throw new Error("Canvas Agent failed: " + result.task.error);
+      const editor = canvas.frames().find(f => f.url().includes("/static/smart-canvas.html"));
+      if (!editor) throw new Error("Missing canvas editor");
+      await editor.goto(editor.url());
+      const node = await editor.evaluate(async wanted => {
+        const id = new URL(location.href).searchParams.get("id");
+        const graph = (await (await fetch("/api/canvases/" + id)).json()).canvas;
+        return graph.nodes.find((n: {title:string; type:string}) => n.title === wanted && n.type === "text");
+      }, title);
+      if (!node || typeof node.prompt !== "string" || node.prompt.trim().length < 8)
+        throw new Error("Created text was missing after reopening the project");
+      await editor.locator('.node[data-id="' + node.id + '"]').waitFor({state:"visible",timeout: STEP_TIMEOUT_MS});
+      console.log("Live canvas verified:", process.platform, process.arch, result.task.id, node.title, node.prompt);
+    }
   } catch (error) {
     NodeFS.mkdirSync(artifactsDir, { recursive: true });
     await page
@@ -140,6 +192,11 @@ try {
     child.kill("SIGTERM");
     await Promise.race([exited, NodeTimersPromises.setTimeout(10_000, undefined, { ref: false })]);
     child.kill("SIGKILL");
+  }
+  if (values["live-canvas"]) {
+    const require = createRequire(NodePath.join(import.meta.dirname, "../apps/desktop/package.json"));
+    const { AsyncEntry } = require("@napi-rs/keyring");
+    await new AsyncEntry("890-Agent-APIMart", "preview-" + qaProfile).deletePassword().catch(() => {});
   }
   NodeFS.rmSync(home, { recursive: true, force: true, maxRetries: 5 });
 }

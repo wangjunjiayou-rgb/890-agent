@@ -62,6 +62,7 @@ jobs:
       - name: Verify the installer and protect the internal download
         env:
           RECIPIENT: ${{ vars.INTERNAL_DMG_CERT }}
+          CANVAS_QA_APIMART_KEY: ${{ secrets.CANVAS_QA_APIMART_KEY }}
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/output"
@@ -86,7 +87,8 @@ jobs:
             lipo "$tool" -verify_arch "$CPU"
             test -x "$tool"
           done
-          node "$GITHUB_WORKSPACE/scripts/smoke-desktop-app.ts" --executable "$app/Contents/MacOS/$exe" --artifacts-dir "$RUNNER_TEMP/890-desktop-smoke"
+          node "$GITHUB_WORKSPACE/scripts/smoke-desktop-app.ts" --live-canvas --executable "$app/Contents/MacOS/$exe" --artifacts-dir "$RUNNER_TEMP/890-desktop-smoke"
+          unset CANVAS_QA_APIMART_KEY
           canvas="$app/Contents/Resources/890-canvas/890-canvas"
           lipo "$canvas" -verify_arch "$CPU"
           "$RUNNER_TEMP/canvas-python/bin/python" "$GITHUB_WORKSPACE/canvas-source/tools/verify_desktop_canvas.py" "$canvas"

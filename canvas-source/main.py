@@ -20266,9 +20266,14 @@ CHAT_SKILL_STORE = ChatSkillStore(
 app.include_router(canvas_community_skill_routes(CHAT_SKILL_STORE))
 
 
+DESKTOP_CANVAS_SKILLS = {}
+
 @app.get("/api/chat/skills")
 def get_chat_skills(canvas: bool = False):
     skills = CHAT_SKILL_STORE.catalog(canvas=True) if canvas else CHAT_SKILL_STORE.catalog()
+    if canvas and DESKTOP_CANVAS_SKILLS:
+        skills = [{k: v for k, v in skill.items() if k != "instructions"}
+                  for skill in DESKTOP_CANVAS_SKILLS.values()] + list(skills)
     try:
         get_api_provider_exact("promo890")
         resolve_chat_provider("promo890", "", "")
@@ -20280,6 +20285,11 @@ def get_chat_skills(canvas: bool = False):
 
 @app.get("/api/chat/skills/{skill_id}")
 def get_chat_skill(skill_id: str, version: str = ""):
+    if skill_id in DESKTOP_CANVAS_SKILLS:
+        skill = DESKTOP_CANVAS_SKILLS[skill_id]
+        if version and version != skill["version"]:
+            raise HTTPException(409, "技能已更新，请重新选择。")
+        return {"skill": skill}
     return {"skill": CHAT_SKILL_STORE.resolve(skill_id, version)}
 
 

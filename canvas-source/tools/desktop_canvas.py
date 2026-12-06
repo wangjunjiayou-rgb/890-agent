@@ -92,6 +92,12 @@ def serve():
             raise ValueError("画布模型服务地址无效。")
         os.environ["API_PROVIDER_PROMO890_KEY"] = settings["gatewayToken"]
     import main
+    main.DESKTOP_CANVAS_SKILLS = {
+        row["id"]: {k: v for k, v in row.items() if k != "path"} |
+        {"category": "桌面技能", "source": "desktop", "input_mode": "text",
+         "instructions": Path(row["path"]).read_text(encoding="utf-8-sig")}
+        for row in settings.get("skills", []) if Path(row["path"]).is_file()
+    }
 
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
         # Some machines allocate low ephemeral ports that Chromium blocks (e.g. 6697).

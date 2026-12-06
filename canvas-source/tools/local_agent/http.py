@@ -159,6 +159,10 @@ def install_routes(app, service, user_resolver):
     app.add_middleware(GitOwnerMiddleware, owner=git_owner)
     router = APIRouter(prefix="/api/local-agent")
     token = secrets.token_urlsafe(32)
+    desktop_canvas = None
+    if os.environ.get("AGENT890_CANVAS_WORKSPACE") and os.environ.get("AGENT890_DESKTOP_AGENT"):
+        from .desktop_canvas_agent import DesktopCanvasAgent
+        desktop_canvas = DesktopCanvasAgent(service)
 
     def user(request, bootstrap=False):
         require_local(request, None if bootstrap else token)
@@ -215,6 +219,9 @@ def install_routes(app, service, user_resolver):
     @router.get("/status")
     async def status(request: Request):
         owner = user(request, True)
+        if desktop_canvas:
+            return {"available": Path(os.environ["AGENT890_DESKTOP_AGENT"]).is_file(), "token": token,
+                    "capabilities": {"skill_catalog": False}}
         value = await asyncio.to_thread(service.availability)
         value["token"] = token
         write_status = file_writes.status()
@@ -349,6 +356,8 @@ def install_routes(app, service, user_resolver):
     async def start(request: Request):
         owner = user(request)
         try:
+            if desktop_canvas:
+                return await desktop_canvas.start(owner, await body(request))
             return await service.start(owner, await body(request))
         except Exception as error:
             raise converted(error) from None
@@ -545,6 +554,8 @@ def install_routes(app, service, user_resolver):
     async def task(request: Request, task_id: str, after_sequence: int = 0):
         owner = user(request)
         try:
+            if desktop_canvas:
+                return desktop_canvas.snapshot(owner, task_id)
             snapshot = await asyncio.to_thread(service.snapshot, owner, task_id)
             snapshot["events"] = service.manager(owner).events(task_id, after_sequence=max(0, after_sequence))
             return snapshot
@@ -770,6 +781,8 @@ def install_routes(app, service, user_resolver):
     async def approve(request: Request, task_id: str):
         owner, data = user(request), await body(request)
         try:
+            if desktop_canvas:
+                return desktop_canvas.control(owner, task_id, data)
             await asyncio.to_thread(service.approve_task, owner, task_id, data["approval_id"],
                                     data["decision"], version=data.get("version", 1))
             return service.snapshot(owner, task_id)
@@ -780,6 +793,8 @@ def install_routes(app, service, user_resolver):
     async def cancel(request: Request, task_id: str):
         owner, data = user(request), await body(request)
         try:
+            if desktop_canvas:
+                return desktop_canvas.control(owner, task_id, data, cancel=True)
             pause_queue = data.get("pause_queue", False)
             if not isinstance(pause_queue, bool):
                 raise ValueError("pause_queue must be a boolean")
