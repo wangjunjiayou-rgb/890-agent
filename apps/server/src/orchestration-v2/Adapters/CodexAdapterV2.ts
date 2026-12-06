@@ -51,6 +51,7 @@ import {
 import { SKILL_MENTION_PATTERN } from "@t3tools/shared/composerInlineTokens";
 import { AgentScope } from "@t3tools/shared/AgentScope";
 import * as HostProcess from "@t3tools/shared/HostProcess";
+import { domesticSkillInstructions } from "../../provider/domesticSkillInstructions.ts";
 import {
   COMPUTER_USE_TOOL_SOURCE,
   dynamicToolSurface,
@@ -920,6 +921,7 @@ export const buildCodexTurnStartParams = Effect.fn("CodexAdapterV2.buildCodexTur
     readonly modelSelection: ModelSelection;
     readonly hasT3Mcp?: boolean;
     readonly hasApimartMedia?: boolean;
+    readonly domesticSkills?: string;
     readonly agentFeedback?: AgentFeedbackMode;
     readonly browserToolsAvailable?: boolean;
     readonly deviceToolsAvailable?: boolean;
@@ -1004,12 +1006,22 @@ export const buildCodexTurnStartParams = Effect.fn("CodexAdapterV2.buildCodexTur
             },
           }
         : undefined;
+    const shippingContext = input.hasApimartMedia
+      ? {
+          ...(input.domesticSkills?{agent890_skills:{kind:"application" as const,value:input.domesticSkills}}:{}),
+          agent890_shipping: {
+            kind: "application" as const,
+            value: "当用户给出运单号并要求查件（包括只说「帮我查一下」），使用本机已连接的快递100 MCP 的 query_trace 工具，以原单号查询，按实际返回的轨迹、时间或错误回答。工具延迟加载时先搜索 kuaidi100 query_trace。授权由本机连接器处理。如果连接器不可用，提示用户在 / 菜单选择「查看连接器」并检查快递100。不要编造物流信息。",
+          },
+        }
+      : undefined;
     const additionalContext =
       t3Context === undefined &&
+      shippingContext === undefined &&
       workspaceContext === undefined &&
       Object.keys(appContext).length === 0
         ? undefined
-        : { ...t3Context, ...workspaceContext, ...mediaContext, ...appContext };
+        : { ...t3Context, ...workspaceContext, ...mediaContext, ...shippingContext, ...appContext };
     return yield* decodeCodexTurnStartParams({
       threadId: input.nativeThreadId,
       input: input.codexInput,
@@ -8131,6 +8143,10 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
               modelSelection: turnInput.modelSelection,
               hasT3Mcp: mcpSession !== undefined,
               hasApimartMedia,
+              domesticSkills: hasApimartMedia ? yield* domesticSkillInstructions(hostEnvironment.AGENT890_SKILLS_DIR).pipe(
+                Effect.provideService(FileSystem.FileSystem,fileSystem),
+                Effect.provide(Path.layer),
+              ) : "",
               agentFeedback: turnInput.agentFeedback ?? "off",
               browserToolsAvailable: mcpSession?.browserToolsAvailable ?? true,
               deviceToolsAvailable: mcpSession?.capabilities?.has("device") ?? false,

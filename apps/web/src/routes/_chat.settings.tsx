@@ -220,6 +220,9 @@ export const Route = createFileRoute("/_chat/settings")({
   validateSearch: validateSettingsRouteSearch,
   search: { middlewares: is890Desktop ? [] : [retainSettingsScope] },
   beforeLoad: async ({ location }) => {
+    if (is890Desktop && location.pathname === "/settings/scheduled-tasks") {
+      throw redirect({ to: "/scheduled-tasks", search: location.search, replace: true });
+    }
     if (location.pathname === "/settings" || isDomesticSettingsHidden(location.pathname)) {
       throw redirect({ to: "/settings/general", replace: true });
     }

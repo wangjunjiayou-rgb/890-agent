@@ -72,6 +72,7 @@ import {
   CheckIcon,
   ChevronDownIcon,
   FolderIcon,
+  CalendarClockIcon,
   FolderPlusIcon,
   PlusIcon,
   SettingsIcon,
@@ -87,7 +88,7 @@ import {
   type MouseEvent as ReactMouseEvent,
   type ReactNode,
 } from "react";
-import { type AnyRouter, useRouter } from "@tanstack/react-router";
+import { type AnyRouter, useLocation, useRouter } from "@tanstack/react-router";
 
 import {
   isAtomCommandInterrupted,
@@ -95,7 +96,7 @@ import {
   squashAtomCommandFailure,
   type AtomCommandResult,
 } from "@t3tools/client-runtime/state/runtime";
-import { isElectron } from "../env";
+import { is890Desktop, isElectron } from "../env";
 import {
   resolveShortcutCommand,
   shortcutLabelForCommand,
@@ -257,8 +258,11 @@ import {
   ComboboxTrigger,
   useComboboxFilter,
 } from "./ui/combobox";
-import { SidebarContent, SidebarGroup, useSidebar } from "./ui/sidebar";
+import { SidebarContent, SidebarGroup, SidebarMenuButton, useSidebar } from "./ui/sidebar";
 import { SidebarChromeFooter, SidebarChromeHeader } from "./sidebar/SidebarChrome";
+import { SkillLibraryEntry } from "./sidebar/SkillLibraryEntry";
+
+
 import { SidebarHeaderIconButton, SidebarThreadHeader } from "./sidebar/SidebarThreadHeader";
 import { TooltipScrollDismissArea } from "./ui/tooltip";
 import {
@@ -942,6 +946,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   } = useSidebarLookups();
   const delegatedUnderParent = useDelegatedUnderParent();
   const router = useRouter();
+  const scheduledTasksActive = useLocation({
+    select: (location) => location.pathname === "/scheduled-tasks",
+  });
   const { isMobile, setOpenMobile } = useSidebar();
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
   const confirmThreadDelete = useClientSettings((s) => s.confirmThreadDelete);
@@ -1013,6 +1020,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const newThreadContext = useHandleNewThread();
   // Row callbacks capture only the handler; the rest of the context changes with the route.
   const { handleNewThread } = newThreadContext;
+
   const primaryEnvironmentId = usePrimaryEnvironmentId();
   const clearSelection = useThreadSelectionStore((s) => s.clearSelection);
   const toggleThreadSelection = useThreadSelectionStore((s) => s.toggleThread);
@@ -3340,6 +3348,23 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               activeSearchResultIndex={activeSearchResultIndex}
               onClearSearch={clearThreadSearch}
             />
+            {is890Desktop && window.desktopBridge?.localVideo && (
+              <SkillLibraryEntry onOpen={() => void router.navigate({ to: "/skills" })} />
+            )}
+            {is890Desktop && (
+              <SidebarMenuButton
+                type="button"
+                className="gap-2 px-2"
+                isActive={scheduledTasksActive}
+                onClick={() => {
+                  if (isMobile) setOpenMobile(false);
+                  void router.navigate({ to: "/scheduled-tasks" });
+                }}
+              >
+                <CalendarClockIcon className="size-4 text-(--sidebar-icon-color)" />
+                <span>{gt("Scheduled tasks")}</span>
+              </SidebarMenuButton>
+            )}
           </SidebarGroup>
         }
       >

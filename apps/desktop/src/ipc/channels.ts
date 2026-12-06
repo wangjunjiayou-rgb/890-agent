@@ -1,3 +1,10 @@
+export const SKILL_LIST = "desktop:890:skills-list";
+export const SKILL_CHANGE = "desktop:890:skills-change";
+export const CONNECTOR_CUSTOM_LIST = "desktop:890:connector-custom-list";
+export const CONNECTOR_STATUS = "desktop:890:connector-status";
+export const CONNECTOR_CONFIGURE = "desktop:890:connector-configure";
+export const LOCAL_VIDEO_DOWNLOAD = "desktop:890:download-video";
+export const LOCAL_VIDEO_FOLDER = "desktop:890:open-video-folder";
 export const PICK_FOLDER_CHANNEL = "desktop:pick-folder";
 export const TO_LOCAL_BACKEND_PATH_CHANNEL = "desktop:to-local-backend-path";
 export const SET_NOTIFICATION_BADGE_CHANNEL = "desktop:set-notification-badge";

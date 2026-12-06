@@ -179,7 +179,12 @@ const ALL_SETTINGS_NAV_GROUPS: ReadonlyArray<SettingsNavGroup> = [
 ];
 
 export function isDomesticSettingsHidden(path: string) {
-  return is890Desktop && ["/settings/voice", "/settings/providers", "/settings/source-control"].includes(path);
+  return is890Desktop && [
+    "/settings/voice",
+    "/settings/providers",
+    "/settings/source-control",
+    "/settings/scheduled-tasks",
+  ].includes(path);
 }
 
 export function settingsNavGroups(hasSecretProvidersEnvironment: boolean, hasApimart = false) {

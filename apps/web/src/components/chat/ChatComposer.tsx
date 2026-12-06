@@ -121,6 +121,9 @@ import { ComposerStashBadge } from "./ComposerStashBadge";
 import { ComposerStashMenu } from "./ComposerStashMenu";
 import { useComposerTriggerState } from "./useComposerTriggerState";
 import { useComposerMenuItems } from "./useComposerMenuItems";
+import { attachLocalVideo } from "./LocalVideoComposer";
+import {domesticSkillIds,domesticSkills,type DomesticSkillId} from "@t3tools/contracts";
+import {changeDomesticSkill,requestedOfficeSkill,useDomesticSkills} from "./domesticSkillState";
 import { useComposerMultilinePrompt } from "./useComposerMultilinePrompt";
 import {
   type QueuedAttachmentContextBinding,
@@ -388,6 +391,7 @@ export interface ChatComposerProps {
   maxFileAttachmentBytes: number | null;
   routeKind: "server" | "draft";
   routeThreadRef: ScopedThreadRef;
+  domesticToolsAvailable?: boolean;
   draftId: DraftId | null;
   multipleModelSelections: ReadonlyArray<ModelSelection> | null;
   supportsMultipleModels: boolean;
@@ -1231,12 +1235,19 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     composerTerminalContexts.length === 0 &&
     composerPreviewAnnotations.length === 0 &&
     composerReviewComments.length === 0;
+  const officeSkills=useDomesticSkills(props.domesticToolsAvailable === true);
+  const [installPrompt,setInstallPrompt]=useState<DomesticSkillId|null>(null);
+  const [installing,setInstalling]=useState(false);
+  const deferredSkillSend=useRef<{id:DomesticSkillId;text:string;owner:string}|null>(null);
+  const skipSkillOnce=useRef(false);
   const linkedEnvironments = useLinkedEnvironments(environmentId);
   const {
     items: composerMenuItems,
     isLoading: isComposerMenuLoading,
     emptyState: composerMenuEmptyState,
   } = useComposerMenuItems({
+    domesticToolsAvailable: props.domesticToolsAvailable === true,
+    installedSkills: officeSkills.rows,
     composerTrigger,
     environmentId,
     linkedEnvironments,
@@ -2102,6 +2113,26 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       return;
     }
     if (item.type === "slash-command") {
+      const officeId=domesticSkillIds.find(id=>id===item.command && id!=="video");
+      if(officeId){
+        applyPromptReplacement(trigger.rangeStart,trigger.rangeEnd,"使用「"+domesticSkills[officeId].name+"」",{
+          expectedText:snapshot.value.slice(trigger.rangeStart,trigger.rangeEnd),
+        });
+        setComposerHighlightedItemId(null);
+        return;
+      }
+      if (item.command === "video" || item.command === "mcp") {
+        const applied = applyPromptReplacement(trigger.rangeStart, trigger.rangeEnd, "", {
+          expectedText: snapshot.value.slice(trigger.rangeStart, trigger.rangeEnd),
+          focusEditorAfterReplace: false,
+        });
+        if (applied) {
+          setComposerHighlightedItemId(null);
+          if (item.command === "video") attachLocalVideo(draftId ?? scopedThreadKey(routeThreadRef));
+          else void navigate({ to: "/skills", search: { section: "connectors" } });
+        }
+        return;
+      }
       if (item.command === "model") {
         const applied = applyPromptReplacement(trigger.rangeStart, trigger.rangeEnd, "", {
           expectedText: snapshot.value.slice(trigger.rangeStart, trigger.rangeEnd),
@@ -2420,6 +2451,12 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       onResume();
       return true;
     }
+    if(props.domesticToolsAvailable && officeSkills.ready && !questionAttachmentTarget && !skipSkillOnce.current){
+      const needed=requestedOfficeSkill(promptRef.current);
+      if(needed && !officeSkills.rows.some(row=>row.id===needed && row.installed)){
+        event?.preventDefault();setInstallPrompt(needed);return false;
+      }
+    }
     const submission = submitComposerDraft({
       prompt: promptRef.current,
       submissionTarget,
@@ -2449,6 +2486,12 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     return true;
   };
   const submitComposerStable = useStableCallback(submitComposer);
+  useEffect(()=>{
+    const pending=deferredSkillSend.current;
+    if(!pending || !officeSkills.rows.some(r=>r.id===pending.id && r.installed))return;
+    deferredSkillSend.current=null;
+    if(pending.owner===attachmentTargetKey && pending.text===promptRef.current)submitComposerStable();
+  },[officeSkills.rows,attachmentTargetKey,submitComposerStable]);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- publishes the committed submission handler to the asynchronous dictation completion
   useLayoutEffect(() => {
     submitComposerRef.current = (mode, intent, options) =>
@@ -3711,6 +3754,22 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       <ComposerBanner.Dock>
         <ComposerBanner.Column>
           <ComposerBannerStack items={shelfItems} />
+          {installPrompt && props.domesticToolsAvailable && (
+            <div className="flex items-center gap-2 rounded-lg border bg-background px-3 py-2 text-sm">
+              <span>此任务可使用「{domesticSkills[installPrompt].name}」</span>
+              <button type="button" disabled={installing} className="text-primary" onClick={async()=>{
+                deferredSkillSend.current={id:installPrompt,text:promptRef.current,owner:attachmentTargetKey};
+                setInstalling(true);
+                try{await changeDomesticSkill(installPrompt,"install");setInstallPrompt(null);}
+                catch(e){deferredSkillSend.current=null;toastManager.add({type:"error",title:e instanceof Error?e.message:"下载失败"});}
+                finally{setInstalling(false);}
+              }}>{installing?"正在下载…":"下载技能"}</button>
+              <button type="button" disabled={installing} onClick={()=>{
+                setInstallPrompt(null);skipSkillOnce.current=true;
+                try{submitComposerStable();}finally{skipSkillOnce.current=false;}
+              }}>直接发送</button>
+            </div>
+          )}
           {showComposerTopDrawer ? (
             <ComposerBanner.Attachment>
               <ComposerBanner.Root data-chat-composer-top-drawer="true" variant="info">

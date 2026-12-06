@@ -2914,6 +2914,9 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
     buildConfig.mac = {
       target: target === "dmg" ? [target, "zip"] : [target],
       icon: "icon.icns",
+      ...(!signed && process.env.AGENT890_MAC_INTERNAL === "1"
+        ? { identity: "-", hardenedRuntime: false }
+        : {}),
       category: "public.app-category.developer-tools",
       extendInfo: {
         // macOS 26 offers Messages/Mail codes in every text field unless opted out.

@@ -32,6 +32,7 @@ import {
   supportsSharedSettingsSync,
 } from "@t3tools/client-runtime/state/shared-settings";
 import { ensureLocalApi } from "~/localApi";
+import { is890Desktop } from "~/env";
 import { subscribeBrowserClientSettingsWrites } from "~/clientPersistenceStorage";
 import {
   getThemeDefinition,
@@ -67,6 +68,13 @@ import { environmentIdsKey } from "~/state/environmentAtomList";
 import { appAtomRegistry } from "~/rpc/atomRegistry";
 
 const CLIENT_SETTINGS_PERSISTENCE_ERROR_SCOPE = "[CLIENT_SETTINGS]";
+export const deviceClientDefaults: ClientSettings = is890Desktop
+  ? {
+      ...DEFAULT_CLIENT_SETTINGS,
+      notificationMode: "notifications-and-sound",
+      inAppNotificationsEnabled: true,
+    }
+  : DEFAULT_CLIENT_SETTINGS;
 
 type UnifiedSettingsPatch = ServerSettingsPatch & ClientSettingsPatch;
 
@@ -156,6 +164,8 @@ async function hydrateClientSettings(): Promise<void> {
       }
       if (persistedSettings) {
         replaceClientSettingsSnapshot({ ...DEFAULT_CLIENT_SETTINGS, ...persistedSettings });
+      } else if (is890Desktop) {
+        replaceClientSettingsSnapshot(deviceClientDefaults);
       }
       unsubscribeOtherTabClientSettings ??= subscribeBrowserClientSettingsWrites(
         refreshClientSettingsFromOtherTab,

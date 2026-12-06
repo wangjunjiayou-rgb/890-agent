@@ -69,6 +69,7 @@ export function apimartLaunchArgs(
   keyringPath: string,
   homePath: string,
   gatewayBaseUrl: string,
+  connectorBridge?: string,
 ): string {
   const credentialCommand = [
     "try {",
@@ -101,7 +102,27 @@ export function apimartLaunchArgs(
     "model_providers.apimart.auth.cwd": homePath,
     "model_providers.apimart.auth.refresh_interval_ms": 1,
   };
-  return Object.entries(config)
+  const connectorConfig: Record<string, string | string[]> = {};
+  let connectorIds: string[] = [];
+  if (connectorBridge) {
+    const keyring = createRequire(import.meta.url)(keyringPath) as {
+      findCredentials: (service: string) => Array<{ account: string }>;
+    };
+    const builtins = ["sellersprite","feishu","wecom","amap","kdocs","dingtalk","jushuitan","doudian"];
+    connectorIds = [
+      // The bridge checks credentials when a chat lists tools, including after first-time setup.
+      "kuaidi100",
+      ...keyring.findCredentials("890-Agent-Connectors").map(row => row.account).filter(id => builtins.includes(id)),
+      ...keyring.findCredentials("890-Agent-Custom-MCP").map(row => row.account).filter(id => /^custom_[a-f0-9]{32}$/.test(id)),
+    ];
+  }
+  if (connectorBridge) for (const id of connectorIds) {
+    const prefix = "mcp_servers." + id;
+    connectorConfig[prefix+".command"] = executable;
+    connectorConfig[prefix+".args"] = [connectorBridge,id,keyringPath];
+    connectorConfig[prefix+".env.ELECTRON_RUN_AS_NODE"] = "1";
+  }
+  return Object.entries({...config,...connectorConfig})
     .map(([key, value]) => "-c " + JSON.stringify(key + "=" + JSON.stringify(value)))
     .join(" ");
 }

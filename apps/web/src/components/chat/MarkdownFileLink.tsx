@@ -1,3 +1,7 @@
+import { useAtomValue } from "@effect/atom-react";
+import { serializeComposerFileLink } from "@t3tools/shared/composerTrigger";
+import { hostEnvironmentIdAtom } from "../../state/primaryEnvironment";
+import { useComposerDraftStore } from "../../composerDraftStore";
 import { useNativeFileDrag } from "../../useNativeFileDrag";
 import { useAssetUrlState } from "../../assets/assetUrls";
 import { formatFilePathForClipboard } from "@t3tools/client-runtime/media-actions";
@@ -399,8 +403,9 @@ export const MarkdownFileLink = memo(function MarkdownFileLink({
       />
     </ContextChip>
   );
-  if (sharedTooltip) return withSharedTooltip(chip, sharedTooltip);
-  return (
+  const link = sharedTooltip ? (
+    withSharedTooltip(chip, sharedTooltip)
+  ) : (
     <SharedTooltipTrigger
       render={chip}
       label={tooltipContent}
@@ -408,7 +413,42 @@ export const MarkdownFileLink = memo(function MarkdownFileLink({
       className="pointer-events-auto"
     />
   );
+  if (threadRef && window.desktopBridge?.domesticSkills && /\.pptx$/i.test(targetPath)) {
+    return (
+      <>
+        {link} <PresentationWebAction threadRef={threadRef} targetPath={targetPath} />
+      </>
+    );
+  }
+  return link;
 }, areMarkdownFileLinkPropsEqual);
+
+function PresentationWebAction({
+  threadRef,
+  targetPath,
+}: {
+  threadRef: ScopedThreadRef;
+  targetPath: string;
+}) {
+  const host = useAtomValue(hostEnvironmentIdAtom);
+  if (host !== threadRef.environmentId) return null;
+  return (
+    <button
+      type="button"
+      className="text-xs text-primary hover:underline"
+      onClick={() => {
+        const drafts = useComposerDraftStore.getState();
+        const old = drafts.getComposerDraft(threadRef)?.prompt ?? "";
+        const request =
+          "使用「一键做 PPT」将 " + serializeComposerFileLink(targetPath) + " 转成离线网页演示版。";
+        if (!old.includes(request))
+          drafts.setPrompt(threadRef, old ? old + "\n" + request : request);
+      }}
+    >
+      生成网页演示版
+    </button>
+  );
+}
 
 function areMarkdownFileLinkPropsEqual(
   previous: Readonly<MarkdownFileLinkProps>,

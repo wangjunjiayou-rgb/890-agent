@@ -1,4 +1,8 @@
 import * as Apimart from "./methods/apimart.ts";
+import * as LocalVideo from "./methods/videoDownload.ts";
+import * as Skills from "./methods/domesticSkills.ts";
+import {initializeSkillProfile} from "./methods/skillStore.ts";
+import * as Connectors from "./methods/domesticConnectors.ts";
 import * as DesktopEnvironment from "../app/DesktopEnvironment.ts";
 import { startFileDrag } from "./methods/fileDrag.ts";
 import * as Effect from "effect/Effect";
@@ -108,12 +112,19 @@ export const installDesktopIpcHandlers = Effect.fn("desktop.ipc.installHandlers"
   yield* ipc.handleSync(takeLegacyLocalStorage);
   yield* ipc.handle(completeLegacyLocalStorage);
   yield* ipc.handleSync(getAppBranding);
-  if (
-    DesktopEnvironment.allowsDevelopmentApiSettings(yield* DesktopEnvironment.DesktopEnvironment)
-  ) {
+  const skillEnvironment=yield* DesktopEnvironment.DesktopEnvironment;
+  if (DesktopEnvironment.allowsDevelopmentApiSettings(skillEnvironment)) {
+    yield* Effect.promise(()=>initializeSkillProfile(skillEnvironment.path.join(skillEnvironment.stateDir,"domestic-skills")));
     yield* ipc.handle(Apimart.isConfigured);
     yield* ipc.handle(Apimart.save);
     yield* ipc.handle(Apimart.test);
+    yield* ipc.handle(Skills.list);
+    yield* ipc.handle(Skills.change);
+    yield* ipc.handle(LocalVideo.download);
+    yield* ipc.handle(LocalVideo.openFolder);
+    yield* ipc.handle(Connectors.listCustom);
+    yield* ipc.handle(Connectors.configured);
+    yield* ipc.handle(Connectors.configure);
   }
   yield* ipc.handle(getDatabaseMigrationProgress);
   yield* installRelayTelemetryEnabled();

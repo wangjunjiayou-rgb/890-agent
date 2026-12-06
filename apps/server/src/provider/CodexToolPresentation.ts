@@ -134,6 +134,12 @@ export const mcpToolPresentation = Effect.fn("CodexToolPresentation.mcpToolPrese
   function* (
     item: Extract<CodexLifecycleItem, { readonly type: "mcpToolCall" }>,
   ): Effect.fn.Return<McpToolPresentation, never, Digest.Digest> {
+    if (item.server === "kuaidi100" && item.tool === "query_trace") {
+      return {
+        title: "快递100 · 查询物流轨迹",
+        toolSource: { key: "kuaidi100", kind: "integration", name: "快递100" },
+      };
+    }
     const result = asUnknownRecord(item.result);
     const metadata = asUnknownRecord(result?._meta);
     const surface = asUnknownRecord(metadata?.["codex/toolSurface"]);

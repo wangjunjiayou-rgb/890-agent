@@ -1111,7 +1111,21 @@ export const DesktopAppleSpeechTranscribeInputSchema = Schema.Struct({
 export const SystemSettingsPaneSchema = Schema.Literals(["full-disk-access"]);
 export type SystemSettingsPane = typeof SystemSettingsPaneSchema.Type;
 
+export type DomesticConnectorId = "sellersprite" | "feishu" | "wecom" | "kuaidi100" | "dingtalk" | "kdocs" | "amap" | "jushuitan" | "doudian" | `custom_${string}`;
 export interface DesktopBridge {
+  domesticSkills?: {
+    list: (checkUpdates?: boolean) => Promise<import("./domesticSkills.ts").DomesticSkillState[]>;
+    change: (id: import("./domesticSkills.ts").DomesticSkillId, action: "install" | "remove") => Promise<{error?:string}>;
+  };
+  domesticConnectors?: {
+    listCustom: () => Promise<Array<{ id: string; name: string }>>;
+    configured: (id:DomesticConnectorId)=>Promise<boolean>;
+    configure: (input:{id:DomesticConnectorId;action:"save"|"test"|"remove"|"connect"|"progress"|"cancel";secret:string;appId:string})=>Promise<{ok:boolean;message:string;waiting?:boolean}>;
+  };
+  localVideo?: {
+    download: (text: string) => Promise<{ path: string } | { error: string }>;
+    openFolder: () => Promise<string>;
+  };
   apimart?: {
     isConfigured: () => Promise<boolean>;
     save: (apiKey: string) => Promise<void>;

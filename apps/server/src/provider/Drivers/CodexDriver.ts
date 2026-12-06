@@ -203,6 +203,7 @@ export const CodexDriver: ProviderDriver<
             keyringPath,
             privateHome,
             gateway!,
+            pathService.resolve(pathService.dirname(bundledBinary),"../..","domestic-connectors.cjs"),
           ),
         }
       : sourceConfig;

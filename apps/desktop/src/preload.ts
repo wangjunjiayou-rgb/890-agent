@@ -109,6 +109,19 @@ const allowsDevelopmentApiSettings =
 contextBridge.exposeInMainWorld("desktopBridge", {
   ...(allowsDevelopmentApiSettings
     ? {
+        domesticSkills: {
+          list: (checkUpdates = false) => ipcRenderer.invoke(IpcChannels.SKILL_LIST,checkUpdates),
+          change: (id,action) => ipcRenderer.invoke(IpcChannels.SKILL_CHANGE,{id,action}),
+        },
+        domesticConnectors: {
+          listCustom: () => ipcRenderer.invoke(IpcChannels.CONNECTOR_CUSTOM_LIST),
+          configured: (id: string) => ipcRenderer.invoke(IpcChannels.CONNECTOR_STATUS,id),
+          configure: (input: Parameters<NonNullable<DesktopBridge["domesticConnectors"]>["configure"]>[0]) => ipcRenderer.invoke(IpcChannels.CONNECTOR_CONFIGURE,input),
+        },
+        localVideo: {
+          download: (text: string) => ipcRenderer.invoke(IpcChannels.LOCAL_VIDEO_DOWNLOAD, text),
+          openFolder: () => ipcRenderer.invoke(IpcChannels.LOCAL_VIDEO_FOLDER),
+        },
         apimart: {
           isConfigured: () => ipcRenderer.invoke(IpcChannels.APIMART_CONFIGURED_CHANNEL),
           save: (apiKey: string) => ipcRenderer.invoke(IpcChannels.APIMART_SAVE_CHANNEL, apiKey),

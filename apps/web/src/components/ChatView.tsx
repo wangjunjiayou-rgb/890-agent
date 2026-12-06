@@ -366,6 +366,7 @@ import { useRightPanelSurfaceClose } from "../hooks/useRightPanelSurfaceClose";
 import { ComposerBannerStack, type ComposerBannerStackItem } from "./chat/ComposerBannerStack";
 import { modelFallbackBannerItem } from "./chat/ComposerUsageLimits";
 import { ComposerSurface } from "./chat/ComposerSurface";
+import { LocalVideoComposer, useLocalVideo } from "./chat/LocalVideoComposer";
 import { resolveThreadSyncPhase } from "../threadSync";
 import { hasAvailableCompactionProvider } from "./chat/compaction.logic";
 import {
@@ -494,6 +495,8 @@ export default function ChatView(props: ChatViewProps) {
   const handleNewThread = useNewThreadHandler();
   const routeThreadRef = scopeThreadRef(environmentId, threadId);
   const routeThreadKey = scopedThreadKey(routeThreadRef);
+  const videoThreadKey = draftId ?? routeThreadKey;
+  const hasVideoSkill = useLocalVideo((s) => Object.hasOwn(s, videoThreadKey));
   const currentRouteThreadKeyRef = useRef<string | null>(routeThreadKey);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- publishes the committed route thread key to a ref that async handlers check before applying results
   useLayoutEffect(() => {
@@ -3859,8 +3862,11 @@ export default function ChatView(props: ChatViewProps) {
                                 }
                               />
                             ) : null}
-                            {!composerMounted ? null : (
+                            {hasVideoSkill && !embedded ? (
+                              <LocalVideoComposer threadKey={videoThreadKey} />
+                            ) : !composerMounted ? null : (
                               <ChatComposer
+                                domesticToolsAvailable={is890Desktop && !embedded && environmentId === hostEnvironmentId}
                                 canOperateThread={canOperateThread}
                                 reportedModelSelection={reportedModelSelection}
                                 multipleModelSelections={multipleModelSelections}

@@ -9,6 +9,7 @@ import {
 } from "@t3tools/client-runtime/composerThreadItems";
 import { useAtomValue } from "@effect/atom-react";
 import { useState } from "react";
+import { domesticSkills, type DomesticSkillState } from "@t3tools/contracts";
 import type {
   EnvironmentId,
   ProjectId,
@@ -64,6 +65,8 @@ const EMPTY_PULL_REQUEST_LIST_TARGETS: ReadonlyArray<EnvironmentQueryTarget<Pull
 
 /** Builds the @, /, $ and # suggestion lists, running the searches each trigger needs. */
 export function useComposerMenuItems({
+  domesticToolsAvailable,
+  installedSkills,
   composerTrigger,
   environmentId,
   linkedEnvironments,
@@ -84,6 +87,8 @@ export function useComposerMenuItems({
   questionAttachmentTarget,
   modelMentions,
 }: {
+  readonly domesticToolsAvailable: boolean;
+  readonly installedSkills: DomesticSkillState[];
   readonly composerTrigger: ComposerTrigger | null;
   readonly environmentId: EnvironmentId;
   readonly linkedEnvironments: ReadonlyMap<EnvironmentId, string>;
@@ -255,6 +260,15 @@ export function useComposerMenuItems({
     }
     if (composerTrigger.kind === "slash-command") {
       const builtInSlashCommandItems = [
+        ...(domesticToolsAvailable && questionAttachmentTarget === null
+          ? ([
+              ...installedSkills.filter(row=>row.installed).map(({id})=>({
+                id:"slash:"+id,type:"slash-command" as const,command:id,label:domesticSkills[id].name,
+                description:domesticSkills[id].name+" · "+domesticSkills[id].detail,
+              })),
+              { id: "slash:mcp", type: "slash-command", command: "mcp", label: "查看连接器", description: "查看连接器 · 管理本机已添加的服务" },
+            ] as const)
+          : []),
         {
           id: "slash:model",
           type: "slash-command",

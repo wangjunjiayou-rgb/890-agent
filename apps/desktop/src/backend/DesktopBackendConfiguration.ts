@@ -585,6 +585,7 @@ const resolvePrimaryStartConfig = Effect.fn("desktop.backendConfiguration.resolv
         ELECTRON_RUN_AS_NODE: "1",
         T3CODE_TELEMETRY_ENABLED: "false",
         AGENT890_APIMART_BASE_URL: input.gatewayUrl,
+        AGENT890_SKILLS_DIR: environment.path.join(environment.stateDir,"domestic-skills"),
         NO_PROXY: noProxy,
         no_proxy: noProxy,
         T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING: "1",

@@ -1,0 +1,89 @@
+name: 890 internal Mac installers
+on:
+  push:
+    branches: ['build/internal-mac/*']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+            cpu: arm64
+            target: aarch64-apple-darwin
+          - runner: macos-15-intel
+            arch: x64
+            cpu: x86_64
+            target: x86_64-apple-darwin
+    env:
+      ARCH: ${{ matrix.arch }}
+      CPU: ${{ matrix.cpu }}
+    steps:
+      - name: Check out the exact build commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --depth=1 --no-tags origin "$GITHUB_SHA"
+          git sparse-checkout set --no-cone '/*' '!/.repos/'
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          version="${GITHUB_REF_NAME##*/}"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-dev\.[0-9]+$ ]]
+          test "$(uname -m)" = "$CPU"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Set up build tools
+        uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb
+        with:
+          node-version-file: package.json
+          run-install: false
+          cache: false
+      - name: Build the installer
+        env:
+          AGENT890_MAC_INTERNAL: '1'
+        run: |
+          set -euo pipefail
+          rustup target add "${{ matrix.target }}"
+          vp install --frozen-lockfile --filter=@t3tools/desktop... --filter=@t3tools/web... --filter=t3... --filter=@t3tools/scripts...
+          node scripts/build-desktop-artifact.ts --platform mac --target dmg --arch "$ARCH" --build-version "$VERSION" --output-dir "$RUNNER_TEMP/output"
+      - name: Verify the installer and protect the internal download
+        env:
+          RECIPIENT: ${{ vars.INTERNAL_DMG_CERT }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/output"
+          dmg="890-Agent-$VERSION-$ARCH.dmg"
+          hdiutil verify "$dmg"
+          mount=$(mktemp -d)
+          hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$dmg"
+          trap 'hdiutil detach "$mount"' EXIT
+          apps=("$mount"/*.app)
+          app="${apps[0]}"
+          plist="$app/Contents/Info.plist"
+          test "$(plutil -extract CFBundleShortVersionString raw "$plist")" = "$VERSION"
+          exe=$(plutil -extract CFBundleExecutable raw "$plist")
+          lipo -verify_arch "$CPU" "$app/Contents/MacOS/$exe"
+          codesign --verify --deep --strict "$app"
+          codesign -dv "$app" 2>&1 | grep 'Signature=adhoc'
+          engine="$app/Contents/Resources/agent890-engine/darwin-$ARCH/bin/codex"
+          lipo -verify_arch "$CPU" "$engine"
+          "$engine" --version
+          shasum -a 256 "$dmg" > "$dmg.sha256"
+          printf '%s\n' "$RECIPIENT" > "$RUNNER_TEMP/recipient.pem"
+          "$(brew --prefix openssl@3)/bin/openssl" cms -encrypt -binary -stream -aes-256-cbc -in "$dmg" -out "$dmg.cms" -outform DER "$RUNNER_TEMP/recipient.pem"
+      - name: Save internal build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: 890-internal-mac-${{ matrix.arch }}
+          path: |
+            ${{ runner.temp }}/output/*.dmg.cms
+            ${{ runner.temp }}/output/*.dmg.sha256
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: error

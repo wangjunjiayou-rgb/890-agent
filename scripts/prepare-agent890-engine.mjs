@@ -76,3 +76,10 @@ async function prepare() {
 }
 
 await prepare();
+await copyFile(path.join(root,"apps","desktop","resources","connector-cli.cjs"),path.join(destination,"connector-cli.cjs"));
+if (target === "win32-x64") {
+  const {prepareWindowsConnectors}=await import("./prepare-domestic-connectors.mjs");
+  await prepareWindowsConnectors(root,destination);
+}
+await copyFile(path.join(root,"apps","desktop","resources","domestic-connectors.cjs"),path.join(destination,"domestic-connectors.cjs"));
+await copyFile(path.join(root, "apps", "desktop", "resources", "doudian.cjs"), path.join(destination, "doudian.cjs"));
