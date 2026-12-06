@@ -15,7 +15,7 @@ from starlette.responses import HTMLResponse, PlainTextResponse
 
 CANVAS_FRAME = """<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <title>890 Agent · 智能画布</title><style>html,body,iframe{border:0;margin:0;width:100%;height:100%;display:block}</style></head>
-<body><iframe id="frame-canvas" title="画布" src="/static/smart-canvas-projects.html"></iframe></body></html>"""
+<body><iframe id="frame-canvas" data-890-canvas title="画布" src="/static/smart-canvas-projects.html"></iframe></body></html>"""
 
 def permitted(path, method):
     if path.startswith(("/static/", "/assets/", "/output/")):
@@ -28,6 +28,12 @@ def permitted(path, method):
     }):
         return True
     if path in {"/api/config", "/api/models", "/api/local-agent/status", "/api/storage/usage"}:
+        return method == "GET"
+    if path in {"/api/ai/upload", "/api/ai/upload-base64"}:
+        return method == "POST"
+    if path == "/api/chat/skills" or path.startswith("/api/chat/skills/"):
+        return method == "GET" or (method == "PUT" and path.endswith("/favorite"))
+    if path == "/api/local-agent/skills/catalog" or path == "/api/ai-singer-b/media-runtime":
         return method == "GET"
     return path == "/ws/stats" or any(path == p or path.startswith(p + "/") for p in (
         "/api/local-agent/smart-canvases", "/api/local-agent/tasks",

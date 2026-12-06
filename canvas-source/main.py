@@ -5034,6 +5034,8 @@ def display_title(text):
     return title[:24] or "新对话"
 
 def resolve_chat_provider(provider: str, model: str, ms_model: str):
+    if BASE_DIR != SOURCE_DIR and provider == "promo890" and model == "gpt-5.6-luna":
+        model = "gpt-6-luna"
     if provider == "modelscope":
         clean_token = modelscope_api_key()
         if not clean_token:

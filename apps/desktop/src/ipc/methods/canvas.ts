@@ -85,7 +85,16 @@ async function openCanvas(state: string, resources: string) {
     isolated.webRequest.onBeforeSendHeaders((details, callback) => {
       const target = new URL(details.url);
       const trusted = target.origin === origin || target.origin === origin.replace("http:", "ws:");
-      callback(trusted ? {requestHeaders: {...details.requestHeaders, "X-890-Canvas": token}} : {cancel: true});
+      if (trusted) return callback({requestHeaders: {...details.requestHeaders, "X-890-Canvas": token}});
+      const discovery = target.origin === "https://api2.liblib.art" &&
+        ["/api/www/model/search", "/api/www/model/video/stream", "/api/www/model/feed/stream",
+          "/api/www/public/tag/v3", "/api/www/landing-activities/getById"].includes(target.pathname);
+      const preview = ["https://libtv-res.liblib.art", "https://liblibai-online.liblib.cloud"].includes(target.origin) &&
+        ["image", "media"].includes(details.resourceType) && details.method === "GET";
+      if (!discovery && !preview) return callback({cancel: true});
+      const headers = Object.fromEntries(Object.entries(details.requestHeaders).filter(([key]) =>
+        !["authorization", "cookie", "referer", "x-890-canvas"].includes(key.toLowerCase())));
+      callback({requestHeaders: headers});
     });
     const win = new BrowserWindow({ width: 1280, height: 840, title: "890 Agent · 智能画布",
       show: false, webPreferences: {session: isolated, sandbox: true, contextIsolation: true, nodeIntegration: false} });

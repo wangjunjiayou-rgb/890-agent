@@ -2839,7 +2839,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
   arch?: typeof BuildArch.Type,
 ) {
   const buildConfig: Record<string, unknown> = {
-    afterPack: (yield* Path.Path).join(yield* RepoRoot, "scripts/prepare-server-compile-cache.cjs"),
+    afterPack: (yield* Path.Path).join(yield* RepoRoot, platform === "mac" ? "scripts/prepare-mac-canvas.cjs" : "scripts/prepare-server-compile-cache.cjs"),
     appId: DESKTOP_APP_ID,
     productName: resolveDesktopProductName(version),
     ...(platform === "mac" && signed ? { forceCodeSigning: true } : {}),
@@ -2869,7 +2869,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
       : { asarUnpack: ["**/node_modules/@transcribe-cpp/**/*.{dylib,so,so.*}"] }),
     extraResources: [
       ...DESKTOP_EXTRA_RESOURCES,
-      ...(platform === "mac" || platform === "win" ? [{ from: "apps/desktop/prod-resources/890-canvas", to: "890-canvas" }] : []),
+      ...(platform === "win" ? [{ from: "apps/desktop/prod-resources/890-canvas", to: "890-canvas" }] : []),
       // Both native entry points load their VC runtime from the .node file's directory.
       ...(platform === "win" && arch === "x64"
         ? WINDOWS_X64_KEYRING_RUNTIMES.map((to) => ({
@@ -2919,6 +2919,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
     const path = yield* Path.Path;
     const repoRoot = yield* RepoRoot;
     buildConfig.mac = {
+      signIgnore: ["/890-canvas/canvas-engine/"],
       target: target === "dmg" ? [target, "zip"] : [target],
       icon: "icon.icns",
       ...(!signed && process.env.AGENT890_MAC_INTERNAL === "1"
@@ -4082,7 +4083,7 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
   // electron-builder is filtering out stageResourcesDir directory in the AppImage for production
   const stageProdResourcesDir = path.join(stageAppDir, "apps/desktop/prod-resources");
   yield* fs.copy(stageResourcesDir, stageProdResourcesDir);
-  if (options.platform === "win" || options.platform === "mac") {
+  if (options.platform === "win") {
     const canvas = path.join(repoRoot, ".generated", "canvas-build", "890-canvas");
     yield* fs.copy(canvas, path.join(stageProdResourcesDir, "890-canvas"));
   }

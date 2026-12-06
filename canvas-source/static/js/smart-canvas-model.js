@@ -8,13 +8,15 @@ export const kinds = {
     text:['文本','file-text'], script:['脚本','scroll-text'], image:['图片','image'],
     video:['视频','video'], director:['导演台','box'], edit:['智能剪辑','clapperboard'], audio:['音频','audio-lines']
 };
-export const imageModels = {
+const desktopCanvas=globalThis.frameElement?.hasAttribute('data-890-canvas');
+const desktopImageModels={'gpt-image-2.6-ext':'GPT Image 2.6 EXT','gpt-image-2.5-ext':'GPT Image 2.5 EXT','gpt-image-2':'GPT Image 2'};
+export const imageModels = desktopCanvas ? desktopImageModels : {
     'gpt-image-2.6-flare-ext':'GPT Image 2.6 Flare','gpt-image-2.6-sunburst-ext':'GPT Image 2.6 Sunburst',
     'gpt-image-2.5-flare':'GPT Image 2.5 Flare','gpt-image-2.5-sunburst':'GPT Image 2.5 Sunburst'
 };
 export const imageReferenceLimit=16;
 export const videoModels = {'magi-2':'MAGI-2','seedance-2-5-flash':'Seedance 2.5 Flash','doubao-seedance-2.5':'Seedance 2.5','doubao-seedance-2.0':'Seedance 2.0'};
-export const defaultImageModel='gpt-image-2.6-flare-ext',defaultVideoModel='doubao-seedance-2.0';
+export const defaultImageModel=desktopCanvas?'gpt-image-2.6-ext':'gpt-image-2.6-flare-ext',defaultVideoModel='doubao-seedance-2.0';
 const wideGridPresets=new Set(['多机位九宫格','剧情推演四宫格','场景设定图','电影级光影校正']);
 const sourceImagePresets=new Set(['电影级光影校正','多机位九宫格']);
 const promptOrImagePresets=new Set(['角色三视图','角色设定图','角色脸部三视图','场景设定图']);
@@ -674,7 +676,8 @@ export function mediaRequest(n,graph,paletteLookup){
             videos:refs.filter(r=>['video','edit'].includes(r.kind)).map(r=>r.url),audios:refs.filter(r=>r.kind==='audio').map(r=>r.url)};
     }
     const model=n.model || defaultImageModel;
-    if(!Object.hasOwn(imageModels,model))throw Error('原图片模型已下架，请先选择生成模型');
+    const savedDesktopVariant=desktopCanvas && /^gpt-image-2\.(?:5-(?:flare|sunburst)|6-(?:flare|sunburst)-ext)$/.test(model);
+    if(!Object.hasOwn(imageModels,model) && !savedDesktopVariant)throw Error('原图片模型已下架，请先选择生成模型');
     const wide=usesWideGridPreset(n);
     if(wide && n.ratio && n.ratio!=='16:9')throw Error('此预设需要 16:9。请在生成规格中选择 16:9，或移除预设后使用原比例。');
     const ratio=usesPanoramaPreset(n)?'2:1':n.ratio || '16:9';

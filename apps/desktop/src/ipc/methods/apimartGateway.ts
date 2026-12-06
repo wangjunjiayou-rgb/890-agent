@@ -87,7 +87,9 @@ async function forward(
   }
   const url = new URL(req.url, "http://" + address);
   const mediaProxy = req.method === "POST" && req.url === "/_890/media-proxy";
-  if (!mediaProxy && !allowedPath(req.method, url)) {
+  const canvasPost = canvasToken && req.method === "POST" && !url.search &&
+    ["/v1/chat/completions", "/v1/images/edits"].includes(url.pathname);
+  if (!mediaProxy && !canvasPost && !allowedPath(req.method, url)) {
     res.writeHead(404).end();
     return;
   }
