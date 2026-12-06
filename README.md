@@ -1,5 +1,6 @@
 <h1 align="center">890 Agent</h1>
 <p align="center">面向国内用户的开源桌面 AI 工作台。在自己的电脑上处理文件、查看改动、创作图片和视频。</p>
+<p align="center"><a href="https://github.com/wangjunjiayou-rgb/890-agent/releases/download/v1.0.0-dev.1/890-Agent-1.0.0-dev.1-x64.exe"><strong>下载 Windows x64 内测版</strong></a> · 1.0.0-dev.1</p>
 
 890 Agent 基于 T3 Code v0.1.13 的源码二次开发，由 890 独立维护，是与 T3 Tools 无隶属或背书关系的非官方衍生项目。[上游项目与版本](https://github.com/pingdotgg/t3code/releases/tag/v0.1.13)
 
