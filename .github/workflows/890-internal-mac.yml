@@ -22,6 +22,7 @@ jobs:
             target: x86_64-apple-darwin
     env:
       ARCH: ${{ matrix.arch }}
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
       CPU: ${{ matrix.cpu }}
     steps:
       - name: Check out the exact build commit
