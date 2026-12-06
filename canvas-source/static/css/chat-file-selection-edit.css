@@ -1,0 +1,33 @@
+#pw-file-editor, .remote-editor:has(> .pw-selection-bar, > .pw-selection-review) { position: relative; }
+.pw-selection-bar, .pw-selection-controls, .pw-selection-instruction { display: flex; align-items: center; gap: 4px; }
+.pw-selection-bar {
+    position: absolute; z-index: 5; width: max-content; max-width: calc(100% - 8px); padding: 2px;
+    border: 1px solid var(--chat-line); border-radius: 100px; background: var(--chat-panel); color: var(--chat-text);
+    box-shadow: 0 2px 8px #0002; font: 12px/1.4 var(--chat-font, system-ui);
+}
+.pw-selection-bar[hidden] { display: none; }
+.pw-selection-bar > span { padding-inline: 8px; }
+.pw-selection-bar button, .pw-selection-controls button {
+    border: 0; border-radius: 100px; padding: 4px 10px; background: transparent; color: inherit; font: inherit; cursor: pointer;
+}
+.pw-selection-bar button:hover, .pw-selection-controls button:hover { background: var(--chat-soft); }
+.pw-selection-instruction { width: min(27rem, 100%); max-width: 100%; }
+.pw-selection-bar:has(form) { width: min(27rem, calc(100% - 8px)); }
+.pw-selection-instruction input {
+    flex: 1; min-width: 0; outline: 0; padding: 4px 8px; border: 0; color: inherit; background: transparent; font: inherit;
+}
+.pw-selection-instruction button { background: var(--chat-text); color: var(--chat-panel); }
+.pw-selection-instruction button:disabled { opacity: .4; cursor: default; }
+.cm-selection-edit-pending { background: color-mix(in srgb, var(--chat-text) 12%, transparent); text-decoration: underline dotted; }
+.cm-selection-edit-review { background: color-mix(in srgb, #c44 14%, transparent); }
+.pw-selection-review { color: var(--chat-text); background: var(--chat-panel); border: 1px solid var(--chat-line); }
+.pw-selection-review.is-inline { margin: 3px 8px; border-radius: 6px; }
+.pw-selection-review.is-full { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; }
+.pw-selection-changes { position: relative; overflow: auto; max-height: 34vh; }
+.is-full > .pw-selection-changes { flex: 1; min-height: 0; max-height: none; }
+.pw-selection-changes pre { margin: 0; padding: 2px 8px; white-space: pre; font: 13px/1.45 Consolas, monospace; }
+.pw-selection-removed { background: color-mix(in srgb, #d33 13%, transparent); border-inline-start: 2px solid #bb4c4c; }
+.pw-selection-added { background: color-mix(in srgb, #38964c 16%, transparent); border-inline-start: 2px solid #4d9556; }
+.pw-selection-controls { justify-content: end; padding: 3px 5px; font: 12px/1.4 var(--chat-font, system-ui); }
+.pw-selection-controls .pw-selection-accept { background: var(--chat-text); color: var(--chat-panel); }
+

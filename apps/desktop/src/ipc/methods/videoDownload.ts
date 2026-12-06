@@ -22,7 +22,7 @@ export const download = DesktopIpc.makeIpcMethod({
         if (!(await active(dir, "video")) && (await legacyVideo(dir)))
           await changeSkill(dir, "video", "install");
         const state = await active(dir, "video");
-        if (!state) return { error: "请先在技能库下载视频下载技能。" };
+        if (!state) return { error: "请先在「技能·连接器」添加「全网视频一键下载」。" };
         const mod = createRequire(import.meta.url)(
           env.path.join(dir, "video", state.sha256, "tool.cjs"),
         );

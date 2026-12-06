@@ -1,0 +1,38 @@
+.palette-color-picker {
+    position:fixed; inset:auto; z-index:9999; box-sizing:border-box; display:flex; flex-direction:column;
+    width:min(240px,calc(100vw - 8px)); max-height:calc(100dvh - 8px); overflow:auto;
+    margin:0; padding:12px; gap:12px; border:1px solid #ffffff14; border-radius:16px;
+    color:#fff; background:#1f1f1f; box-shadow:0 4px 10px #00000040,0 2px 4px #0000004d;
+    font:inherit;
+}
+.palette-color-picker .picker-sv,.palette-color-picker .picker-hue {
+    position:relative; width:100%; flex:none; border-radius:8px; touch-action:none; user-select:none;
+}
+.palette-color-picker .picker-sv { height:132px; overflow:hidden; cursor:crosshair; }
+.palette-color-picker .picker-hue {
+    height:12px; cursor:pointer;
+    background:linear-gradient(90deg,#ff5d5d 0%,#fee900 15%,#0f0 30%,#00fffc 45%,#020cff 60%,#f0f 75%,#f00 100%);
+}
+.palette-color-picker .picker-point {
+    position:absolute; box-sizing:border-box; width:16px; height:16px; transform:translate(-50%,-50%);
+    border-radius:50%; border:2px solid #fff; box-shadow:0 1px 3px #0002; pointer-events:none;
+}
+.palette-color-picker .picker-hue .picker-point { top:50%; }
+.palette-color-picker .picker-footer { display:flex; align-items:center; height:32px; gap:8px; }
+.palette-color-picker .picker-sample {
+    display:grid; flex:none; place-items:center; width:28px; height:32px; padding:0; border:0; border-radius:8px;
+    background:transparent; color:#fff9; cursor:pointer; transition:background-color .15s,color .15s;
+}
+.palette-color-picker .picker-sample:hover { background:#ffffff12; color:#fff; }
+.palette-color-picker .picker-sample svg { width:18px; height:18px; }
+.palette-color-picker .picker-hex {
+    display:flex; align-items:center; flex:1; min-width:0; height:32px; box-sizing:border-box;
+    gap:4px; padding:0 10px; border:0; border-radius:8px; background:#ffffff0d;
+    color:#ffffff4d; font-size:13px; line-height:20px;
+}
+.palette-color-picker .picker-hex:hover { background:#ffffff12; }
+.palette-color-picker .picker-hex:focus-within { background:#ffffff17; }
+.palette-color-picker .picker-hex input {
+    min-width:0; flex:1; margin:0; padding:0; border:0; outline:0; box-shadow:none;
+    background:transparent; color:#fff; font:inherit; text-transform:uppercase;
+}

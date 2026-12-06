@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { create } from "zustand";
-import { domesticSkills, type DomesticSkillId, type DomesticSkillState } from "@t3tools/contracts";
+import { domesticSkillMentionName, domesticSkills, type ServerProviderSkill, type DomesticSkillId, type DomesticSkillState } from "@t3tools/contracts";
 
 const useStore = create<{ rows: DomesticSkillState[]; ready: boolean }>(() => ({
   rows: [],
@@ -33,9 +33,19 @@ export async function changeDomesticSkill(id: DomesticSkillId, action: "install"
     await refreshSkills();
   }
 }
+export function installedOfficeSkillMentions(rows: readonly DomesticSkillState[]): ServerProviderSkill[] {
+  return rows.filter((row) => row.installed && row.id !== "video").map((row) => ({
+    name: domesticSkillMentionName(row.id),
+    displayName: domesticSkills[row.id].name,
+    description: domesticSkills[row.id].detail,
+    path: row.instructionPath ?? "",
+    enabled: true,
+  }));
+}
 export function requestedOfficeSkill(text: string): DomesticSkillId | undefined {
   const picked = (Object.keys(domesticSkills) as DomesticSkillId[]).find((id) =>
-    text.startsWith("使用「" + domesticSkills[id].name + "」"),
+    text.startsWith("使用「" + domesticSkills[id].name + "」") ||
+    text.split(/\s+/).includes(`$${domesticSkillMentionName(id)}`),
   );
   if (picked) return picked;
   if (/(?:做|制作|生成|导出|转成|转换|转为|生成一份).{0,16}(?:ppt|幻灯片|网页演示)/i.test(text))

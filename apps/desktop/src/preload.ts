@@ -109,6 +109,7 @@ const allowsDevelopmentApiSettings =
 contextBridge.exposeInMainWorld("desktopBridge", {
   ...(allowsDevelopmentApiSettings
     ? {
+        canvas: (action: "open" | "storage") => ipcRenderer.invoke("890:canvas", action),
         domesticSkills: {
           list: (checkUpdates = false) => ipcRenderer.invoke(IpcChannels.SKILL_LIST,checkUpdates),
           change: (id,action) => ipcRenderer.invoke(IpcChannels.SKILL_CHANGE,{id,action}),

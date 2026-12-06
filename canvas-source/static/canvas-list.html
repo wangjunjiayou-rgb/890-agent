@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-studio-scale="off">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/static/images/logo.png" type="image/png">
+    <title>普通画布</title>
+    <script>
+        (function(){
+            try {
+                if(window.self === window.top) {
+                    var frame = window.location.pathname + window.location.search + window.location.hash;
+                    window.location.replace('/?page=canvas&canvasFrame=' + encodeURIComponent(frame));
+                    return;
+                }
+                var theme = localStorage.getItem('studio_theme') || localStorage.getItem('canvas_theme') || 'light';
+                if(theme === 'dark') {
+                    document.documentElement.classList.add('studio-theme-dark');
+                    document.documentElement.classList.add('theme-dark');
+                }
+            } catch(e) {}
+        })();
+    </script>
+    <link rel="stylesheet" href="/static/css/workbench-utilities.css?v=2026.09.29.1795445522">
+    <script src="/static/vendor/js/lucide.js?v=2026.09.29.1795445525"></script>
+    <script src="/static/js/theme.js?v=530dd721242f"></script>
+    <script src="/static/js/i18n-bundle.js?v=8dbc8459b5b4"></script>
+    <link rel="stylesheet" href="/static/css/canvas-list.css?v=2026.09.29.1796214711">
+    <link rel="stylesheet" href="/static/css/theme.css?v=2026.09.29.1795445521">
+    <script src="/static/js/workbench-session.js?v=2026.09.29.1795445524"></script>
+<link rel="stylesheet" href="/static/vendor/openai-ui/tokens.css?v=2026.09.29.1795445529">
+<link rel="stylesheet" href="/static/css/ui-select.css?v=5851720f2a19">
+<script defer data-auto-enhance src="/static/js/ui-select.js?v=eaa8490a01a9"></script>
+</head>
+<body>
+    <div id="workspace" class="workspace">
+        <main class="ws-main">
+            <div class="ws-topbar">
+                <div class="ws-topbar-right">
+                    <div class="ws-view-switch" role="group" aria-label="画布视图">
+                        <button id="canvasCardView" type="button" aria-pressed="false"><i data-lucide="layout-grid"></i><span>卡片</span></button>
+                        <button id="canvasFreeView" type="button" aria-pressed="true"><i data-lucide="move"></i><span>自由视图</span></button>
+                    </div>
+                    <button id="boardResetView" class="ws-icon-btn" type="button" title="重置视图" aria-label="重置视图"><i data-lucide="locate-fixed" class="w-4 h-4"></i></button>
+                    <button id="boardRefresh" class="ws-icon-btn" type="button" title="刷新" aria-label="刷新"><i data-lucide="refresh-cw" class="w-4 h-4"></i></button>
+                    <button id="newCanvasBtn" class="ws-primary-btn" type="button" title="新建画布" aria-label="新建画布"><i data-lucide="plus" class="w-4 h-4"></i><span>新建画布</span></button>
+                </div>
+            </div>
+
+            <!-- Board (pan/zoom) -->
+            <div id="board" class="ws-board" tabindex="0">
+                <div id="boardWorld" class="ws-board-world"></div>
+                <div id="boardSelectionBox" class="ws-selection-box"></div>
+                <div id="boardEmptyHint" class="ws-board-empty">
+                    <div class="ws-board-empty-icon"><i data-lucide="mouse-pointer-click" class="w-7 h-7"></i></div>
+                    <div class="ws-board-empty-text">暂无画布</div>
+                    <div class="ws-board-empty-sub">创建第一块画布</div>
+                    <div class="ws-board-empty-actions">
+                        <button id="emptyCreateCanvasBtn" class="ws-primary-btn" type="button"><i data-lucide="plus" class="w-4 h-4"></i><span>新建画布</span></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trash panel (overlay over the board area) -->
+            <div id="boardMenu" class="ws-card-pop" popover>
+                <button id="openBoardTrash" class="ws-pop-item" type="button">回收站</button>
+            </div>
+            <div id="trashPanel" class="ws-trash-panel">
+                <div class="ws-trash-head">
+                    <div class="ws-trash-head-title"><i data-lucide="trash-2" class="w-4 h-4"></i><span>回收站</span></div>
+                    <button id="trashClose" class="ws-icon-btn" type="button" title="关闭" aria-label="关闭"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+                <div class="ws-trash-note"><i data-lucide="info" class="w-3.5 h-3.5"></i><span>回收站中的画布会在 30 天后自动清理。</span></div>
+                <div id="trashList" class="ws-trash-list"></div>
+            </div>
+
+            <div id="boardStatus" class="ws-status"></div>
+        </main>
+    </div>
+    <script src="/static/js/canvas-list.js?v=ea667f941c30"></script>
+</body>
+</html>

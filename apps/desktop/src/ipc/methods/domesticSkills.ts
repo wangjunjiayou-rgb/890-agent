@@ -10,7 +10,7 @@ export const list = DesktopIpc.makeIpcMethod({
   channel: Channels.SKILL_LIST,
   payload: Schema.Boolean,
   result: Schema.Array(
-    Schema.Struct({ id, installed: Schema.String, latest: Schema.String, progress: Schema.Number }),
+    Schema.Struct({ id, installed: Schema.String, latest: Schema.String, progress: Schema.Number, instructionPath: Schema.optional(Schema.String) }),
   ),
   handler: Effect.fn("desktop.skills.list")(function* (check) {
     const env = yield* Environment.DesktopEnvironment;

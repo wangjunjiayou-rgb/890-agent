@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/static/images/logo.png" type="image/png">
+    <title>890智能体工作台</title>
+    <style>
+        html.studio-route-booting body {
+            visibility: hidden !important;
+        }
+    </style>
+    <script>
+        (function(){
+            try {
+                var theme = localStorage.getItem('studio_theme') || localStorage.getItem('canvas_theme') || 'light';
+                if(theme === 'dark') {
+                    document.documentElement.classList.add('studio-theme-dark');
+                    document.documentElement.classList.add('theme-dark');
+                }
+                document.documentElement.classList.add('studio-route-booting');
+            } catch(e) {}
+        })();
+    </script>
+    <link rel="stylesheet" href="/static/css/workbench-utilities.css?v=b25755570dd2">
+    <script src="/static/js/theme-presets.js?v=63dbc6769377"></script>
+    <link rel="stylesheet" href="/static/css/theme-share-controls.css?v=357ddf91100c">
+    <script src="/static/js/theme-share-controls.js?v=a8d9c506b117" defer></script>
+    <script src="/static/js/theme.js?v=530dd721242f"></script>
+    <script src="/static/js/window-backdrop.js?v=d16e5fbe50fc" defer></script>
+    <link rel="stylesheet" href="/static/css/ui-select.css?v=5851720f2a19">
+    <script src="/static/js/ui-select.js?v=eaa8490a01a9" data-auto-enhance defer></script>
+    <link rel="stylesheet" href="/static/css/agent-settings.css?v=211ebc951c76">
+    <script src="/static/js/chat-open-targets.js?v=5f6fad982b7d"></script>
+    <script src="/static/js/agent-hooks.js?v=d75760e8b04a"></script>
+    <script src="/static/js/agent-configuration.js?v=a223d8c519c1"></script>
+    <link rel="stylesheet" href="/static/css/chat-worktrees.css?v=dddfbedff1fa">
+    <script src="/static/js/chat-worktrees.js?v=778828fefd2e"></script>
+    <script src="/static/js/font-catalog.js?v=831a8a406a97" defer></script>
+    <link rel="stylesheet" href="/static/css/local-agent-browser.css?v=f65cbb91c4c3">
+    <link rel="stylesheet" href="/static/css/chat-browser-history.css?v=44a10aad4dca">
+    <script src="/static/js/chat-browser-clear-data.js?v=0ed4da4e7bfd"></script>
+    <script src="/static/js/chat-browser-history.js?v=bde975431eef"></script>
+    <link rel="stylesheet" href="/static/css/chat-browser-bookmarks.css?v=7e635b8d82d1">
+    <script src="/static/js/chat-browser-bookmarks.js?v=4934950ce946"></script>
+    <script src="/static/js/chat-browser-downloads.js?v=35d868c9565d"></script>
+    <script src="/static/js/agent-project-import.js?v=ff8bc0ffb0c9"></script>
+    <script src="/static/js/agent-viewer-settings.js?v=5d7183507f92" defer></script>
+    <script src="/static/js/agent-settings.js?v=8871e58e7983" defer></script>
+    <script src="/static/js/i18n-bundle.js?v=8dbc8459b5b4"></script>
+    <style>
+        @import url('/static/vendor/css/fonts.css?v=f2bdaa899c22');
+
+        /* 本地 Tailwind 工具类兜底：CDN 慢/未就绪时也能立刻给图标尺寸，避免首屏左侧栏空白 */
+        .w-1\.5 { width: 0.375rem; }
+        .h-1\.5 { height: 0.375rem; }
+        .w-4 { width: 1rem; }
+        .h-4 { height: 1rem; }
+        .w-5 { width: 1.25rem; }
+        .h-5 { height: 1.25rem; }
+        .flex-shrink-0 { flex-shrink: 0; }
+        .rounded-full { border-radius: 9999px; }
+        .mb-12 { margin-bottom: 3rem; }
+        .transition-colors { transition-property: color, background-color, border-color, fill, stroke; transition-duration: 150ms; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+        .animate-pulse { animation: studio-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        @keyframes studio-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+
+        :root {
+            --accent:var(--studio-light-strong);
+            --fluid-ease: cubic-bezier(0.3, 0, 0, 1);
+            --bg:var(--studio-light-bg);
+            --sidebar-bg:var(--studio-light-sidebar);
+            --stage-bg:var(--studio-light-bg);
+            --border:var(--studio-light-line);
+            --stage-border:var(--studio-light-line);
+            --text:var(--studio-light-text);
+            --muted:var(--studio-light-muted);
+            --nav-hover-bg:var(--studio-light-hover);
+            --monitor-bg: rgba(255, 255, 255, 0.7);
+            --monitor-border: rgba(0, 0, 0, 0.05);
+            --monitor-shadow: rgba(0, 0, 0, 0.04);
+            --divider: rgba(0, 0, 0, 0.1);
+            --scrollbar: #d8d8d8;
+            --scrollbar-hover: #c0c0c0;
+        }
+
+        html.theme-dark,
+        body.theme-dark {
+            --bg:var(--studio-dark-bg);
+            --sidebar-bg:var(--studio-dark-sidebar);
+            --stage-bg:var(--studio-dark-bg);
+            --border:var(--studio-dark-line);
+            --stage-border:var(--studio-dark-line);
+            --text:var(--studio-dark-text);
+            --muted:var(--studio-dark-muted);
+            --nav-hover-bg:var(--studio-dark-hover);
+            --monitor-bg: rgba(35,35,35,0.82);
+            --monitor-border: rgba(255, 255, 255, 0.08);
+            --monitor-shadow: rgba(0, 0, 0, 0.3);
+            --divider: rgba(255, 255, 255, 0.15);
+            --scrollbar: var(--studio-dark-line-strong);
+            --scrollbar-hover: #626262;
+        }
+
+        /* 极简滚动条 */
+        html,
+        body {
+            overscroll-behavior: auto;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            background: var(--bg);
+            font-family: 'Space Grotesk', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            color: var(--text);
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .app-shell {
+            display: flex;
+            width: 100%;
+            height: 100vh;
+            background: var(--bg);
+            position: relative;
+            transition: background 0.3s;
+        }
+
+        /* 侧边栏 */
+        .sidebar {
+            width: 80px;
+            min-width: 80px;
+            height: 100vh;
+            max-height: 100vh;
+            background: var(--sidebar-bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border-right: 1px solid var(--border);
+            padding: 40px 0;
+            transition: width 0.5s var(--fluid-ease) 0.5s, background 0.3s, border-color 0.3s;
+            z-index: 50;
+            overflow: hidden;
+        }
+
+        .sidebar:hover {
+            width: 220px;
+            transition-delay: 0s;
+        }
+
+        body.studio-scale-host .sidebar {
+            height: calc(100vh / var(--studio-ui-scale, 1));
+            max-height: calc(100vh / var(--studio-ui-scale, 1));
+            zoom: var(--studio-ui-scale, 1);
+        }
+
+        /* 首次加载时与 iframe 的 0.5s 淡入同步播放，避免侧栏"焊死"在原地造成视觉断层 */
+        @keyframes sidebar-enter {
+            from { opacity: 0; transform: translateX(-6px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        html:not(.studio-route-booting) .sidebar {
+            animation: sidebar-enter 0.5s var(--fluid-ease);
+        }
+
+        .logo-ring {
+            width: 36px;
+            height: 36px;
+            border: 2px solid var(--text);
+            border-radius: 12px;
+            background: transparent;
+            padding: 0;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor:var(--cursor-interaction,pointer);
+            flex: 0 0 auto;
+            /* 仅保留 hover 真正会用到的属性过渡，避免 transition: all 因首屏属性补齐被意外触发 */
+            transition: transform 0.6s var(--fluid-ease) 0.5s, border-radius 0.6s var(--fluid-ease) 0.5s, border-color 0.3s, background-color .18s, box-shadow .2s;
+        }
+
+        .sidebar:hover .logo-ring {
+            transform: rotate(90deg);
+            border-radius: 50%;
+            transition-delay: 0s;
+        }
+
+        .logo-ring:hover,
+        .logo-ring:focus-visible {
+            background: var(--nav-hover-bg);
+            border-color: var(--text);
+            box-shadow: 0 0 0 4px rgba(119,119,119,.16), 0 10px 24px rgba(0,0,0,.08);
+            outline: none;
+        }
+
+        .logo-ring:hover #logo-dot,
+        .logo-ring:focus-visible #logo-dot {
+            transform: scale(1.8);
+        }
+
+        .logo-ring:active {
+            transform: scale(.94);
+            transition-delay: 0s;
+        }
+
+        .sidebar:hover .logo-ring:active {
+            transform: rotate(90deg) scale(.94);
+        }
+
+        #logo-dot {
+            transition: transform .16s ease, background-color .16s ease, box-shadow .16s ease;
+        }
+
+        /* 导航项 */
+        .nav-item {
+            border:0;
+            background:transparent;
+            font:inherit;
+            text-align:left;
+            position: relative;
+            width: 48px;
+            height: 48px;
+            flex: 0 0 48px;
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            border-radius: 18px;
+            cursor:var(--cursor-interaction,pointer);
+            /* 只对 width 做带延迟的过渡（侧栏悬停展开效果）；background/color 不参与过渡，避免 active 切换时底色"流动" */
+            transition: width 0.3s var(--fluid-ease) 0.5s;
+            color: var(--muted);
+            overflow: hidden;
+            padding-left: 14px;
+        }
+
+        .sidebar:hover .nav-item {
+            width: 190px;
+            transition-delay: 0s;
+        }
+
+        .nav-item:hover {
+            background: var(--nav-hover-bg);
+            color: var(--text);
+        }
+
+        .nav-item.active {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        html.theme-dark .nav-item.active,
+        body.theme-dark .nav-item.active {
+            background: var(--studio-dark-text);
+            color: var(--studio-dark-input);
+        }
+
+        .nav-text {
+            opacity: 0;
+            margin-left: 16px;
+            font-weight: 600;
+            font-size: var(--text-base,14px);
+            white-space: nowrap;
+            transition: opacity 0.3s 0.5s;
+        }
+
+        .sidebar:hover .nav-text {
+            opacity: 1;
+            transition-delay: 0.1s;
+        }
+
+        .sidebar nav {
+            width: 100%;
+            min-height: 0;
+            flex: 1 1 auto;
+            overflow-y: auto;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0 0 6px;
+            overscroll-behavior: contain;
+            scrollbar-gutter: stable;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .sidebar nav > * {
+            flex-shrink: 0;
+        }
+
+        /* 主舞台区 */
+        .stage {
+            flex: 1;
+            background: var(--stage-bg);
+            margin: 16px;
+            border-radius: 32px;
+            overflow: hidden;
+            border: 1px solid var(--stage-border);
+            position: relative;
+            transition: background 0.3s, border-color 0.3s;
+        }
+
+        body.studio-scale-host .stage {
+            margin: max(10px, calc(16px * var(--studio-ui-scale, 1)));
+            border-radius: max(20px, calc(32px * var(--studio-ui-scale, 1)));
+        }
+
+        body.canvas-editor-active .stage {
+            margin: 0 !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+        }
+
+        body[data-active-page="canvas"] #studioSidebar { display:none; }
+        body.smart-canvas-editor-active .app-shell > #chatActivityRail { display:none; }
+        body[data-active-page="canvas"] .stage,
+        body[data-active-page="gpt-chat"] .stage {
+            margin: 0 !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+        }
+
+        iframe {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity .12s ease;
+            pointer-events: none;
+        }
+
+        #frame-canvas[src^="/static/smart-canvas"] { background-color: #111; }
+
+        iframe.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        /* 左下角监视器 */
+        .nano-monitor {
+            position: absolute;
+            bottom: 24px;
+            left: 24px;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--monitor-bg);
+            backdrop-filter: blur(12px);
+            padding: 7px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--monitor-border);
+            box-shadow: 0 4px 20px var(--monitor-shadow);
+            font-family: monospace;
+            transition: all 0.4s var(--fluid-ease);
+        }
+
+        .nano-monitor.is-busy {
+            background: #000;
+            color: #fff;
+            border-color: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-group {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .stat-group:first-child {
+            gap: 8px;
+        }
+
+        .nano-monitor.is-busy .stat-group {
+            color: #fff;
+        }
+
+        .divider {
+            width: 1px;
+            height: 12px;
+            background: var(--divider);
+        }
+
+        .is-busy .divider {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .pulse-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #10b981;
+            margin-right: 2px;
+            flex: 0 0 auto;
+        }
+
+        .spinner-nano {
+            width: 10px;
+            height: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: none;
+        }
+
+        .is-busy .spinner-nano { display: block; }
+        .is-busy .pulse-dot { display: none; }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .label-nano {
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            opacity: 0.5;
+            font-size: 9px;
+        }
+
+        .side-actions {
+            margin-top:auto;
+            margin-bottom:12px;
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            gap:8px;
+            width:100%;
+            flex:0 0 auto;
+        }
+
+        .side-pill {
+            width:44px;
+            height:36px;
+            border-radius:999px;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor:var(--cursor-interaction,pointer);
+            /* 只过渡 hover/激活会改的属性，避免 all 触发延迟 */
+            transition: width 0.3s var(--fluid-ease) 0.5s, gap 0.3s var(--fluid-ease) 0.5s, background-color 0.2s, color 0.2s, border-color 0.2s;
+            flex-shrink: 0;
+            overflow:hidden;
+            gap:8px;
+            position:relative;
+        }
+
+        .sidebar:hover .side-pill {
+            width: 170px;
+            transition-delay: 0s;
+        }
+
+        .side-pill:hover {
+            background: var(--nav-hover-bg);
+            color: var(--text);
+            border-color: var(--stage-border);
+        }
+
+        .side-pill.active {
+            background: var(--text);
+            color: var(--bg);
+            border-color: var(--text);
+        }
+
+        .side-pill.update-available {
+            border-color:#22c55e;
+            color:#16a34a;
+            overflow:visible;
+        }
+
+        html.theme-dark .side-pill.update-available,
+        body.theme-dark .side-pill.update-available {
+            border-color:#86efac;
+            color:#86efac;
+        }
+
+        .side-pill.update-available::after {
+            content:"NEW";
+            position:absolute;
+            top:-7px;
+            right:-9px;
+            min-width:28px;
+            height:16px;
+            padding:0 5px;
+            border-radius:999px;
+            background:#22c55e;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            color:#fff;
+            font-size:9px;
+            font-weight:900;
+            letter-spacing:.02em;
+            box-shadow:0 6px 16px rgba(34,197,94,.28), 0 0 0 3px rgba(34,197,94,.12);
+            pointer-events:none;
+        }
+
+        html.theme-dark .side-pill.update-available::after,
+        body.theme-dark .side-pill.update-available::after {
+            background:#4ade80;
+            color:#052e16;
+            box-shadow:0 6px 16px rgba(74,222,128,.22), 0 0 0 3px rgba(74,222,128,.12);
+        }
+
+        .side-pill svg { width: 16px; height: 16px; flex:0 0 auto; }
+        .side-pill-text {
+            opacity:0;
+            max-width:0;
+            font-size:var(--text-xs,12px);
+            font-weight:800;
+            letter-spacing:.02em;
+            white-space:nowrap;
+            overflow:hidden;
+            transition: opacity 0.3s 0.5s, max-width 0.3s var(--fluid-ease) 0.5s;
+        }
+        .sidebar:hover .side-pill-text {
+            opacity:1;
+            max-width:120px;
+            transition-delay:.15s;
+        }
+        /* 折叠态去除 gap，避免图标被推偏 */
+        .side-pill { gap:0; }
+        .sidebar:hover .side-pill { gap:8px; }
+        .nav-item:focus-visible, .side-pill:focus-visible { outline:2px solid var(--accent, #6366f1); outline-offset:3px; }
+        .studio-message[hidden] { display:none !important; }
+        .studio-message {
+            position:fixed;
+            inset:0;
+            z-index:600;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            padding:24px;
+            background:rgba(0,0,0,.45);
+            backdrop-filter:blur(8px);
+        }
+        .studio-message-panel {
+            width:min(420px, calc(100vw - 32px));
+            border:1px solid var(--stage-border);
+            border-radius:10px;
+            background:var(--sidebar-bg);
+            color:var(--text);
+            box-shadow:0 24px 70px rgba(0,0,0,.28);
+            padding:20px;
+        }
+        .studio-message-title {
+            font-size:var(--text-lg,16px);
+            line-height:1.35;
+            font-weight:900;
+            margin:0 0 10px;
+        }
+        .studio-message-text {
+            color:var(--muted);
+            font-size:var(--text-sm,13px);
+            line-height:1.65;
+            margin:0;
+            white-space:pre-wrap;
+        }
+        .studio-message-actions {
+            display:flex;
+            justify-content:flex-end;
+            margin-top:18px;
+        }
+        .studio-message-btn {
+            min-width:76px;
+            height:36px;
+            border-radius:8px;
+            border:1px solid var(--text);
+            background:var(--text);
+            color:var(--bg);
+            font-size:var(--text-sm,13px);
+            font-weight:900;
+            cursor:var(--cursor-interaction,pointer);
+        }
+        @media (max-height: 760px) {
+            .sidebar {
+                padding: 18px 0 14px;
+                overflow-y:hidden;
+                overflow-x:hidden;
+                overscroll-behavior:contain;
+                -webkit-overflow-scrolling:touch;
+            }
+            .sidebar nav {
+                flex:1 1 auto;
+                min-height:0;
+                overflow-y:auto;
+                overflow-x:hidden;
+                padding-bottom:0;
+            }
+            .logo-ring { margin-bottom: 16px !important; }
+            .nav-item {
+                height: 42px;
+                flex-basis: 42px;
+                margin: 5px 0;
+                border-radius: 15px;
+            }
+            .side-actions {
+                margin-top:auto;
+                margin-bottom:6px;
+                gap:5px;
+                padding-top:8px;
+                border-top:1px solid var(--border);
+            }
+            .side-pill {
+                height:30px;
+                flex-basis:30px;
+                width:40px;
+            }
+        }
+
+        @media (max-height: 660px) {
+            .sidebar { padding: 12px 0; }
+            .sidebar nav {
+                flex:1 1 auto;
+                min-height:0;
+                overflow-y:auto;
+                overflow-x:hidden;
+                padding-bottom:0;
+            }
+            .logo-ring {
+                width:32px;
+                height:32px;
+                border-radius:10px;
+                margin-bottom:10px !important;
+            }
+            .nav-item {
+                height:38px;
+                flex-basis:38px;
+                margin:3px 0;
+                border-radius:14px;
+            }
+            .side-actions {
+                margin-top:auto;
+                margin-bottom:4px;
+                gap:4px;
+                padding-top:6px;
+            }
+            .side-pill {
+                height:30px;
+                flex-basis:30px;
+                width:38px;
+            }
+            .side-pill svg { width:15px; height:15px; }
+        }
+
+        .sidebar.is-pinned {
+            width: 220px;
+            transition-delay: 0s;
+        }
+        .sidebar.is-pinned .logo-ring {
+            transform: rotate(90deg);
+            border-radius: 50%;
+            transition-delay: 0s;
+            background: var(--nav-hover-bg);
+            color: var(--text);
+            box-shadow: 0 0 0 4px rgba(119,119,119,.10);
+        }
+        .sidebar.is-pinned #logo-dot {
+            background: var(--text) !important;
+            transform: scale(1.35);
+            box-shadow: 0 0 0 4px rgba(119,119,119,.16);
+        }
+        .sidebar.is-pinned .logo-ring:hover,
+        .sidebar.is-pinned .logo-ring:focus-visible {
+            box-shadow: 0 0 0 5px rgba(119,119,119,.14);
+        }
+        .sidebar.is-pinned .nav-item,
+        .sidebar.is-pinned .nav-text {
+            opacity: 1;
+            transition-delay: 0.1s;
+        }
+        .sidebar.is-pinned .side-pill {
+            width: 170px;
+            gap: 8px;
+            transition-delay: 0s;
+        }
+        .sidebar.is-pinned .side-pill-text {
+            opacity: 1;
+            max-width: 120px;
+            transition-delay: .15s;
+        }
+        .sidebar.is-collapsing:hover {
+            width: 80px;
+        }
+        .sidebar.is-collapsing:hover .logo-ring {
+            transform: none;
+            border-radius: 12px;
+            background: transparent;
+        }
+        .sidebar.is-collapsing:hover .nav-item,
+        .sidebar.is-collapsing:hover .nav-text {
+            opacity: 0;
+        }
+        .sidebar.is-collapsing:hover .side-pill {
+            width: 44px;
+            gap: 0;
+        }
+        .sidebar.is-collapsing:hover .side-pill-text {
+            opacity: 0;
+            max-width: 0;
+        }
+        @media (max-width:640px) {
+            .sidebar { width:60px; min-width:60px; padding:16px 0; }
+            .sidebar:not(.is-pinned):hover { width:60px; }
+            .sidebar:not(.is-pinned):hover .nav-item { width:48px; }
+            .sidebar:not(.is-pinned):hover .side-pill { width:44px; }
+            .sidebar:not(.is-pinned):hover .nav-text, .sidebar:not(.is-pinned):hover .side-pill-text { opacity:0; max-width:0; }
+            body.studio-scale-host .stage { margin:6px; border-radius:18px; }
+            .sidebar.is-pinned { position:absolute;inset:0 auto 0 0; }
+        }
+        :where(html[data-studio-reduced-motion="true"]) {
+            iframe { transition:none; }
+            iframe,.sidebar,.nav-item { animation:none!important; }
+        }
+    </style>
+<link rel="stylesheet" href="/static/vendor/openai-ui/tokens.css?v=64b9c786b26b">
+<link rel="stylesheet" href="/static/css/codex-layout.css?v=c6f81b01add7">
+    <link rel="stylesheet" href="/static/css/windows-titlebar.css?v=3d2b09b9dbf5">
+</head>
+
+<body>
+
+    <div class="app-shell">
+        <nav id="chatActivityRail" class="chat-activity-rail" aria-label="工作台导航" hidden>
+            <button type="button" data-activity="home" data-rail-tooltip aria-label="首页" title="首页" aria-current="page">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m2.8 8 6-5a1.9 1.9 0 0 1 2.4 0l6 5c.5.4.8 1 .8 1.7v6.5a1.5 1.5 0 0 1-1.5 1.5h-3.8v-5a1 1 0 0 0-1-1H8.3a1 1 0 0 0-1 1v5H3.5A1.5 1.5 0 0 1 2 16.2V9.7c0-.7.3-1.3.8-1.7Z"/></svg>
+            </button>
+            <button type="button" data-activity="schedules" data-rail-tooltip aria-label="定时任务" title="定时任务">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3.7" width="16" height="14.5" rx="3"/><path d="M6 2v3m8-3v3m-7.3 6.2 2.2 2.2 4.6-5"/></svg>
+            </button>
+            <button type="button" data-activity="plugins" data-rail-tooltip aria-label="插件" title="插件">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17.5 12a7.6 7.6 0 1 0-4.4 5.1"/><path d="m7.1 5.2 1.8 1.9m1.2-4.2 1.8 1.9m-6.6 5.3 4.9-4.6 2.3 2.4a3.3 3.3 0 0 1-.1 4.6 3.2 3.2 0 0 1-4.6-.1ZM8 12.6l-2.1 2"/></svg>
+            </button>
+            <button type="button" data-activity="smart-canvas" data-rail-tooltip aria-label="智能画布" title="智能画布">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                    <path d="M9.7 11.5C7.8 9.2 6.8 7.8 4.8 7.8a3.7 3.7 0 0 0 0 7.4c2 0 3-1.4 4.9-3.7s2.9-3.7 4.9-3.7a3.7 3.7 0 0 1 0 7.4c-1.5 0-2.5-.9-3.5-2.1"/>
+                    <path fill="currentColor" stroke="none" d="M15.8 1.4q.5 2.2 2.7 2.7-2.2.5-2.7 2.7-.5-2.2-2.7-2.7 2.2-.5 2.7-2.7Z"/>
+                </svg>
+            </button>
+            <button type="button" data-activity="canvas" data-rail-tooltip aria-label="普通画布" title="普通画布">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="6" height="6" rx="1.5"/><rect x="11.5" y="2.5" width="6" height="6" rx="1.5"/><rect x="2.5" y="11.5" width="6" height="6" rx="1.5"/><rect x="11.5" y="11.5" width="6" height="6" rx="1.5"/></svg>
+            </button>
+            <button id="update-now-btn" type="button" onclick="handleUpdateEntryClick()" data-state="idle" aria-label="下载更新" title="下载更新" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v9m-3.5-3.5L12 14l3.5-3.5M5.5 14v2.5a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V14"/></svg>
+            </button>
+        </nav>
+        <aside class="sidebar" id="studioSidebar">
+            <button class="logo-ring mb-12" id="sidebarLogoToggle" type="button" onclick="toggleSidebarPinned(event)" aria-pressed="false" title="固定导航栏">
+                <div class="w-1.5 h-1.5 rounded-full transition-colors" id="logo-dot" style="background:var(--text)"></div>
+            </button>
+
+            <nav>
+                <button type="button" class="nav-item active" onclick="switchUI(this, 'gpt-chat')">
+                    <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                    <span class="nav-text" data-i18n="nav.gpt">智能助手</span>
+                </button>
+                <button type="button" class="nav-item" data-canvas-home="smart-canvas" onclick="openCanvasHome('smart-canvas')">
+                    <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 20 20" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.7 11.5C7.8 9.2 6.8 7.8 4.8 7.8a3.7 3.7 0 0 0 0 7.4c2 0 3-1.4 4.9-3.7s2.9-3.7 4.9-3.7a3.7 3.7 0 0 1 0 7.4c-1.5 0-2.5-.9-3.5-2.1"/><path fill="currentColor" stroke="none" d="M15.8 1.4q.5 2.2 2.7 2.7-2.2.5-2.7 2.7-.5-2.2-2.7-2.7 2.2-.5 2.7-2.7Z"/></svg>
+                    <span class="nav-text" data-i18n="canvas.smartCanvas">智能画布</span>
+                </button>
+                <button type="button" class="nav-item" data-canvas-home="canvas" onclick="openCanvasHome('canvas')">
+                    <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                    <span class="nav-text">普通画布</span>
+                </button>
+            </nav>
+
+            <div class="side-actions">
+                <button id="agentProfileButton" class="agent-profile-button" type="button" data-rail-tooltip aria-label="设置" title="设置" aria-haspopup="dialog"><span class="agent-profile-avatar" aria-hidden="true">890</span></button>
+            </div>
+        </aside>
+        <script>
+            /* 在侧栏 DOM 解析完后立即把 active 类移到当前页对应的入口 */
+            (function(){
+                try {
+                    var pageId = localStorage.getItem('studio_active_page');
+                    if(pageId && pageId !== 'gpt-chat') {
+                        document.querySelectorAll('.nav-item.active, .side-pill.active').forEach(function(n){
+                            n.classList.remove('active');
+                        });
+                        var target = document.querySelector('[onclick*="\'' + pageId + '\'"]');
+                        if(target) target.classList.add('active');
+                    }
+                } catch(e) {}
+            })();
+        </script>
+
+        <main class="stage">
+            <iframe id="frame-zimage" data-src="/static/zimage.html?v=161424bcb4a3" scrolling="yes"></iframe>
+            <iframe id="frame-enhance" data-src="/static/enhance.html?v=de7730615f15" scrolling="yes"></iframe>
+            <iframe id="frame-klein" data-src="/static/klein.html?v=8520c40e34ae" scrolling="yes"></iframe>
+            <iframe id="frame-angle" data-src="/static/angle.html?v=d800fac847e9" scrolling="yes"></iframe>
+            <iframe id="frame-online" data-src="/static/online.html?v=4f467ef022d4" scrolling="yes"></iframe>
+            <iframe id="frame-gpt-chat" data-src="/static/gpt-chat.html?v=cc19b4b6866c" class="active" scrolling="yes"></iframe>
+            <iframe id="frame-asset-manager" data-src="/static/asset-manager.html?v=a19b2e41849d" scrolling="yes"></iframe>
+            <iframe id="frame-comfyui-settings" data-src="/static/comfyui-settings.html?v=4f8428b45a54" scrolling="yes"></iframe>
+            <iframe id="frame-canvas" data-src="/static/canvas-list.html?v=61ba98df81b8" data-list-src="/static/canvas-list.html?v=61ba98df81b8" data-editor-src="/static/canvas.html?v=73eb1ba3de02" scrolling="yes"></iframe>
+
+
+        </main>
+    </div>
+
+    <div id="studio-message" class="studio-message" hidden role="dialog" aria-modal="true" aria-labelledby="studio-message-title">
+        <div class="studio-message-panel">
+            <h2 id="studio-message-title" class="studio-message-title">提示</h2>
+            <p id="studio-message-text" class="studio-message-text"></p>
+            <div class="studio-message-actions">
+                <button id="studio-message-ok" class="studio-message-btn" type="button" onclick="closeStudioMessage()">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function generateUUID() {
+            if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+                try { return crypto.randomUUID(); } catch (e) { }
+            }
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+                var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+        const CID = localStorage.getItem("client_id") || generateUUID();
+        localStorage.setItem("client_id", CID);
+        const ACTIVE_PAGE_KEY = 'studio_active_page';
+        const SIDEBAR_PINNED_KEY = 'studio_sidebar_pinned';
+        const DEFAULT_PAGE_ID = 'gpt-chat';
+        const PAGE_ALIASES = {
+            'cross-border': 'gpt-chat',
+            'chat-skills': 'gpt-chat',
+            'skill-market': 'gpt-chat',
+            'ai-singer': 'gpt-chat',
+            'ai-singer-b': 'gpt-chat',
+            'video-downloader': 'gpt-chat',
+            'wechat-channel-downloader': 'gpt-chat',
+            'douyin-video-downloader': 'gpt-chat',
+            'smart-image-editor': 'canvas',
+            'asset-manager': 'canvas',
+        };
+        const PAGE_IDS = ['gpt-chat','canvas'];
+        const SMART_CANVAS_HOME = '/static/smart-canvas-projects.html';
+        const CANVAS_FRAME_ROUTES = ['/static/canvas-list.html', '/static/canvas.html', '/static/smart-canvas.html', SMART_CANVAS_HOME];
+        let appInfo = { version:'', repo_url:'', version_url:'', update_enabled:false, update_primary:'modelscope', sources:{} };
+        let projectUpdateRunning = false;
+        let projectUpdateAbort = null;  // 当前更新请求的 AbortController，便于用户中途取消
+        let pendingChatSkill = null;
+
+        function requestedStudioPage(){
+            try {
+                const rawId = new URLSearchParams(window.location.search).get('page') || '';
+                const id = rawId==='smart-canvas' || rawId==='classic-canvas' ? 'canvas' : PAGE_ALIASES[rawId] || rawId;
+                return PAGE_IDS.includes(id) || id === 'api-settings' ? id : '';
+            } catch(e) {
+                return '';
+            }
+        }
+
+        function versionedCanvasFrameSrc(raw){
+            try {
+                if(!raw) return '';
+                const url = new URL(raw, window.location.origin);
+                if(url.origin !== window.location.origin || !CANVAS_FRAME_ROUTES.includes(url.pathname)) return '';
+                const frame = document.getElementById('frame-canvas');
+                const template = url.pathname === '/static/canvas.html' ? frame?.dataset.editorSrc : url.pathname === '/static/canvas-list.html' ? frame?.dataset.listSrc : '';
+                if(template) {
+                    const version = new URL(template, window.location.origin).searchParams.get('v');
+                    if(version) url.searchParams.set('v', version);
+                }
+                return `${url.pathname}${url.search}${url.hash}`;
+            } catch(e) {
+                return '';
+            }
+        }
+
+        function requestedCanvasFrameSrc(){
+            const query=new URLSearchParams(window.location.search);
+            return versionedCanvasFrameSrc(query.get('canvasFrame')) || (query.get('page')==='smart-canvas' ? SMART_CANVAS_HOME : query.get('page')==='classic-canvas' ? document.getElementById('frame-canvas').dataset.listSrc : '');
+        }
+
+        async function openCanvasHome(activity){
+            const frame=document.getElementById('frame-canvas');
+            const route=activity==='smart-canvas' ? SMART_CANVAS_HOME : frame.dataset.listSrc;
+            const current=versionedCanvasFrameSrc(frame.contentWindow.location.href);
+            if(current && current!==route){
+                try {await frame.contentWindow.StudioSession?.flush();} catch(error){showUpdateMessage('画布保存失败：'+error.message);return;}
+            }
+            if(document.body.dataset.activePage==='canvas' && current && current!==route)history.pushState({...history.state,canvasFrame:route},'');
+            frame.dataset.src=route;frame.dataset.explicitCanvasRoute='1';
+            const loaded=frame.hasAttribute('src');
+            switchUI(null,'canvas');
+            if(loaded && current!==route)frame.contentWindow.location.replace(route);
+            history.replaceState({...history.state,canvasFrame:route},'');
+        }
+
+        function clearConsumedStudioRoute(){
+            try {
+                const url = new URL(window.location.href);
+                if(!url.searchParams.has('page') && !url.searchParams.has('canvasFrame')) return;
+                if(url.searchParams.get('page') === 'smart-image-editor') url.searchParams.delete('feature');
+                url.searchParams.delete('page');
+                url.searchParams.delete('anchor');
+                url.searchParams.delete('canvasFrame');
+                url.searchParams.delete('skill_id');
+                const query = url.searchParams.toString();
+                history.replaceState(history.state, '', `${url.pathname}${query ? '?' + query : ''}${url.hash}`);
+            } catch(e) {}
+        }
+
+        function setSidebarPinned(pinned, options = {}) {
+            const sidebar = document.getElementById('studioSidebar');
+            const logo = document.getElementById('sidebarLogoToggle');
+            if(!sidebar) return;
+            pauseScaleInFrames();
+            sidebar.classList.toggle('is-pinned', pinned);
+            if(!pinned) {
+                sidebar.classList.add('is-collapsing');
+                window.setTimeout(() => sidebar.classList.remove('is-collapsing'), 360);
+            } else {
+                sidebar.classList.remove('is-collapsing');
+            }
+            if(logo) {
+                logo.setAttribute('aria-pressed', pinned ? 'true' : 'false');
+                logo.title = pinned ? '收起导航栏' : '固定导航栏';
+            }
+            if(!options.skipRemember) localStorage.setItem(SIDEBAR_PINNED_KEY, pinned ? '1' : '0');
+        }
+
+        function toggleSidebarPinned(event) {
+            event?.preventDefault?.();
+            event?.stopPropagation?.();
+            const sidebar = document.getElementById('studioSidebar');
+            setSidebarPinned(!sidebar?.classList.contains('is-pinned'));
+        }
+
+        function restoreSidebarPinned() {
+            setSidebarPinned(localStorage.getItem(SIDEBAR_PINNED_KEY) === '1', { skipRemember:true });
+        }
+
+        function resetStudioRootScroll() {
+            try {
+                window.scrollTo(0, 0);
+                document.documentElement.scrollTop = 0;
+                document.body.scrollTop = 0;
+            } catch(e) {}
+        }
+
+        function validChatSkillId(value) {
+            return typeof value === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$/.test(value);
+        }
+
+        function applyPendingChatSkill(frame) {
+            if(!pendingChatSkill || frame.dataset.chatReady !== '1') return;
+            frame.contentWindow?.postMessage({type:'studio-chat-select-skill', ...pendingChatSkill}, location.origin);
+        }
+
+        function handleChatSkillMessage(event) {
+            if(!['studio-chat-ready','studio-chat-skill-ack'].includes(event.data?.type)) return false;
+            const frame = document.getElementById('frame-gpt-chat');
+            if(event.origin !== location.origin || event.source !== frame.contentWindow) return true;
+            if(event.data.type === 'studio-chat-ready') {
+                frame.dataset.chatReady = '1';
+                applyPendingChatSkill(frame);
+            } else if(pendingChatSkill?.request_id === event.data.request_id) {
+                pendingChatSkill = null;
+            }
+            return true;
+        }
+
+        function switchUI(el, id, options = {}) {
+            if(id === 'api-settings') {
+                window.AgentSettings?.openApi?.(options.anchor === 'cross-border' ? 'cross-border' : 'workbench');
+                clearConsumedStudioRoute();
+                return;
+            }
+            resetStudioRootScroll();
+            if(!options.initialRestore) document.body.dataset.navigationRevision = String(Number(document.body.dataset.navigationRevision || 0) + 1);
+            id = PAGE_ALIASES[id] || id;
+            if(!PAGE_IDS.includes(id)) id = DEFAULT_PAGE_ID;
+            const previous = document.body.dataset.activePage;
+            if(previous && previous !== id && !options.initialRestore && !options.fromHistory) {
+                history.pushState({...history.state, studioPage:id}, '');
+            } else if(history.state?.studioPage !== id) {
+                history.replaceState({...history.state, studioPage:id}, '');
+            }
+            document.documentElement.dataset.activePage = id;
+            document.body.dataset.activePage = id;
+            document.querySelectorAll('.nav-item,.side-pill').forEach(n => n.classList.remove('active'));
+            el = el || document.querySelector(`[onclick="switchUI(this, '${id}')"]`);
+            if(el) el.classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(n => n.setAttribute('aria-current', n.classList.contains('active') ? 'page' : 'false'));
+            document.querySelectorAll('iframe').forEach(f => f.classList.remove('active'));
+            const target = document.getElementById('frame-' + id);
+            target.classList.add('active');
+            if(id === 'gpt-chat' && validChatSkillId(options.skill_id)) {
+                pendingChatSkill = {skill_id:options.skill_id, request_id:generateUUID()};
+            }
+            if (!target.src) target.src = target.dataset.src;
+            globalThis.syncChatActivityRail?.();
+            if(id === 'gpt-chat') applyPendingChatSkill(target);
+            if(!options.skipRemember) localStorage.setItem(ACTIVE_PAGE_KEY, id);
+            clearConsumedStudioRoute();
+            // sync theme to newly activated iframe
+            syncThemeToFrame(target);
+            syncLanguageToFrame(target);
+            syncScaleToFrame(target);
+            syncPageVisibility();
+            // 切换到画布时通知刷新工作流列表（防止在 comfyui-settings 修改后画布未及时更新）
+            if (id === 'canvas' && target.src) {
+                try { target.contentWindow?.postMessage({ type: 'canvas-focus' }, '*'); } catch(e) {}
+            }
+            resetStudioRootScroll();
+        }
+
+        function forwardStudioApiChange(data) {
+            if(!data || !['providers-changed','workflows-changed','comfy-instances-changed'].includes(data.type)) return;
+            document.querySelectorAll('iframe').forEach(iframe => {
+                try {
+                    if (iframe && iframe.contentWindow) iframe.contentWindow.postMessage(data, '*');
+                } catch(e) {}
+            });
+        }
+
+        window.addEventListener('message', event => {
+            if (event.origin !== location.origin || ![...document.querySelectorAll('iframe')].some(frame => frame.contentWindow === event.source)) return;
+            if(handleChatSkillMessage(event)) return;
+            forwardStudioApiChange(event.data);
+            const requestedPage = PAGE_ALIASES[event.data?.page] || event.data?.page;
+            if (event.data?.type === 'studio-switch-page' && (PAGE_IDS.includes(requestedPage) || requestedPage === 'api-settings')) {
+                const trigger = document.querySelector(`[onclick*="'${requestedPage}'"],[onclick*='"${requestedPage}"']`);
+                switchUI(trigger, requestedPage, { anchor:event.data.anchor, skill_id:event.data.skill_id });
+                if (event.data.anchor && requestedPage !== 'api-settings') {
+                    const frame = document.getElementById(`frame-${requestedPage}`);
+                    const applyAnchor = () => {
+                        try { frame.contentWindow.location.hash = event.data.anchor; } catch(e) {}
+                    };
+                    applyAnchor();
+                    frame?.addEventListener('load', applyAnchor, { once: true });
+                    setTimeout(applyAnchor, 50);
+                }
+            }
+        });
+
+        try {
+            const studioApiChannel = new BroadcastChannel('studio-api');
+            studioApiChannel.onmessage = event => forwardStudioApiChange(event.data);
+        } catch(e) {}
+
+        function restoreActivePage() {
+            restoreSidebarPinned();
+            const routedPage = requestedStudioPage();
+            const storedPage = PAGE_ALIASES[localStorage.getItem(ACTIVE_PAGE_KEY)] || localStorage.getItem(ACTIVE_PAGE_KEY);
+            const apiSettingsRequested = routedPage === 'api-settings';
+            const savedPage = PAGE_ALIASES[history.state?.studioPage] || history.state?.studioPage;
+            const chatLink = new URLSearchParams(location.search).has('conversation');
+            const fallback = chatLink ? 'gpt-chat' : storedPage;
+            const requestedCanvas=requestedCanvasFrameSrc();
+            const id = (apiSettingsRequested ? '' : routedPage) || (requestedCanvas?'canvas':'') || [savedPage, fallback].find(page=>PAGE_IDS.includes(page)) || DEFAULT_PAGE_ID;
+            const canvasFrameSrc = (id === 'canvas' && requestedCanvas) || versionedCanvasFrameSrc(history.state?.canvasFrame);
+            if(canvasFrameSrc) {
+                const canvasFrame = document.getElementById('frame-canvas');
+                if(canvasFrame) { canvasFrame.dataset.src = canvasFrameSrc; canvasFrame.dataset.explicitCanvasRoute = '1'; }
+            }
+            const trigger = document.querySelector(`[onclick*="'${id}'"],[onclick*='"${id}"']`);
+            const anchor = new URLSearchParams(location.search).get('anchor');
+            const skillId = routedPage === 'gpt-chat' ? new URLSearchParams(location.search).get('skill_id') : '';
+            switchUI(trigger, id, { skipRemember:!routedPage, skill_id:skillId, initialRestore:true });
+            if(apiSettingsRequested) switchUI(null, 'api-settings', {anchor});
+            else if(anchor) {
+                const frame = document.getElementById('frame-' + id);
+                const applyAnchor = () => { frame.contentWindow.location.hash = anchor; };
+                frame.addEventListener('load', applyAnchor, {once:true});
+                if(frame.contentDocument?.readyState === 'complete') applyAnchor();
+            }
+            document.documentElement.classList.remove('studio-route-booting');
+        }
+        document.addEventListener('DOMContentLoaded', restoreActivePage, { once:true });
+        window.addEventListener('popstate', event => {
+            const page = PAGE_ALIASES[event.state?.studioPage] || event.state?.studioPage;
+            if(PAGE_IDS.includes(page) && page !== document.body.dataset.activePage) switchUI(null, page, {fromHistory:true});
+            if(page==='canvas'){
+                const frame=document.getElementById('frame-canvas'),route=versionedCanvasFrameSrc(event.state?.canvasFrame);
+                if(route && versionedCanvasFrameSrc(frame.contentWindow.location.href)!==route)frame.contentWindow.location.replace(route);
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const rail=document.getElementById('chatActivityRail'),sidebar=document.getElementById('studioSidebar');
+            const frame=document.getElementById('frame-gpt-chat'), wide=matchMedia('(min-width:820px)');
+            const avatar=document.getElementById('agentProfileButton'), avatarSlot=avatar.parentElement;
+            let current='home', pending=null;
+            function sync() {
+                const settings=document.querySelector('.agent-settings-dialog[open]');
+                const inChat=document.body.dataset.activePage==='gpt-chat';
+                const inCanvas=document.body.dataset.activePage==='canvas';
+                const canvasPath=document.getElementById('frame-canvas').contentWindow.location.pathname;
+                const canvasActivity=canvasPath===SMART_CANVAS_HOME || canvasPath==='/static/smart-canvas.html' ? 'smart-canvas':'canvas';
+                const visible=!!settings || inChat || inCanvas;
+                const parent=settings && visible?settings:sidebar.parentElement;
+                if(rail.parentElement!==parent)parent.insertBefore(rail,parent===settings?null:sidebar);
+                rail.hidden=!visible;
+                rail.inert=!!(inChat && !settings && (frame.contentDocument?.querySelector('.la-schedule-form')?.closest('dialog')?.open || frame.contentDocument?.querySelector('.chat-action-palette[open]')));
+                const destination=visible?rail:avatarSlot;
+                if(avatar.parentElement!==destination)destination.insertBefore(avatar,visible?null:destination.firstChild);
+                frame.contentDocument?.documentElement.classList.toggle('has-activity-rail',wide.matches && inChat);
+                for(const button of rail.querySelectorAll(':scope > [data-activity]')){
+                    if(!settings && (inCanvas?canvasActivity:current)===button.dataset.activity)button.setAttribute('aria-current','page');
+                    else button.removeAttribute('aria-current');
+                }
+                for(const button of sidebar.querySelectorAll('[data-canvas-home]')){
+                    const active=inCanvas && button.dataset.canvasHome===canvasActivity;
+                    button.classList.toggle('active',active);button.setAttribute('aria-current',active?'page':'false');
+                }
+            }
+            function enterChat(){
+                const management=frame.contentWindow?.localAgentManagement;
+                if(!pending || !management || document.body.dataset.activePage!=='gpt-chat')return;
+                const next=pending;pending=null;
+                if(next==='home')management.close();else management.open(next);
+            }
+            function navigate(action){
+                if(frame.contentDocument?.querySelector('dialog:modal') && document.body.dataset.activePage==='gpt-chat'){
+                    frame.contentWindow.focus();return;
+                }
+                if(action==='canvas' || action==='smart-canvas'){pending=null;openCanvasHome(action);return;}
+                pending=action;
+                if(document.body.dataset.activePage!=='gpt-chat')switchUI(null,'gpt-chat');
+                enterChat();
+            }
+            rail.addEventListener('click',event=>{
+                const button=event.target.closest('[data-activity]');
+                if(!button)return;
+                const settings=document.querySelector('.agent-settings-dialog[open]');
+                if(settings){
+                    settings.addEventListener('close',()=>{sync();navigate(button.dataset.activity);if(!rail.hidden)button.focus();},{once:true});
+                    settings.close();
+                }else navigate(button.dataset.activity);
+            });
+            window.syncChatActivityRail=sync;
+            window.addEventListener('message',event=>{
+                if(event.origin!==location.origin || event.source!==frame.contentWindow)return;
+                if(event.data?.type==='studio-chat-ready'){sync();enterChat();}
+                if(event.data?.type==='studio-schedule-dialog' || event.data?.type==='studio-search-dialog')sync();
+                if(event.data?.type==='studio-chat-activity' && ['home','schedules','plugins'].includes(event.data.page)){
+                    current=event.data.page;sync();
+                }
+            });
+            document.addEventListener('toggle',event=>{if(event.target.matches?.('.agent-settings-dialog'))sync();},true);
+            document.addEventListener('close',event=>{if(event.target.matches?.('.agent-settings-dialog'))sync();},true);
+            wide.addEventListener('change',sync);frame.addEventListener('load',()=>{current='home';sync();});sync();
+        },{once:true});
+
+        function syncCanvasEditorStage() {
+            const frame = document.getElementById('frame-canvas');
+            let activePath = '';
+            try {
+                if(frame?.classList.contains('active')) activePath = frame.contentWindow.location.pathname;
+            } catch(e) {}
+            const smart = activePath === '/static/smart-canvas.html';
+            document.body.classList.toggle('canvas-editor-active', smart || activePath === '/static/canvas.html');
+            document.body.classList.toggle('smart-canvas-editor-active', smart);
+        }
+
+        function syncPageVisibility() {
+            syncCanvasEditorStage();
+            document.querySelectorAll('iframe').forEach(frame => {
+                if(frame.getAttribute('src')) frame.contentWindow?.postMessage({type:'studio-page-visibility',active:frame.classList.contains('active') && !document.hidden}, location.origin);
+            });
+        }
+        document.addEventListener('visibilitychange', syncPageVisibility);
+        function renderQueueStatus(data) {
+                const monitor = document.getElementById('nano-monitor');
+                const queueVal = document.getElementById('queue-val');
+                const logoDot = document.getElementById('logo-dot');
+                const total = data.total || 0;
+                const pos = data.position || 0;
+                monitor?.classList.toggle('is-busy', pos > 0);
+                if(queueVal) queueVal.innerText = pos > 0 ? `${pos}/${total}` : `${total}`;
+                if(logoDot) logoDot.style.backgroundColor = pos > 0 ? '#3b82f6' : 'var(--text)';
+        }
+        async function syncStatus() {
+            try {
+                const res = await fetch(`/api/queue_status?client_id=${CID}`);
+                const data = await res.json();
+                renderQueueStatus(data);
+            } catch (e) { }
+        }
+
+        const host = window.location.host;
+        if (host) {
+            const protocol = location.protocol === 'https:' ? 'wss' : 'ws';
+            let socket, retry = 1000;
+            function connectStatus() {
+            const ws = socket = new WebSocket(`${protocol}://${host}/ws/stats?client_id=${CID}`);
+            ws.onopen = () => { retry = 1000; };
+            ws.onclose = () => { setTimeout(connectStatus, retry); retry = Math.min(retry * 2, 15000); };
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                if (data.type === 'queue_status') {
+                    renderQueueStatus(data);
+                } else if (data.type === 'stats') {
+                    const ov = document.getElementById('online-val');
+                    if (ov) ov.innerText = data.online_count;
+                } else if (data.type === 'cloud_status') {
+                    const iframe = document.querySelector('iframe.active');
+                    if (iframe && iframe.contentWindow) {
+                        iframe.contentWindow.postMessage(data, '*');
+                    }
+                } else if (data.type === 'canvas_updated') {
+                    const iframe = document.querySelector('iframe.active');
+                    if (iframe && iframe.contentWindow) {
+                        iframe.contentWindow.postMessage(data, '*');
+                    }
+                } else if (data.type === 'asset_library_updated') {
+                    document.querySelectorAll('iframe').forEach(iframe => {
+                        if (iframe && iframe.contentWindow) iframe.contentWindow.postMessage(data, '*');
+                    });
+                }
+            };
+            }
+            connectStatus();
+            setInterval(() => { if(socket?.readyState !== WebSocket.OPEN && !document.hidden) syncStatus(); }, 10000);
+        }
+
+        // --- 夜间模式 ---
+
+        function syncThemeToFrame(iframe) {
+            const theme = (window.StudioTheme || {get: () => 'light'}).get();
+            try {
+                if (iframe && iframe.contentWindow) {
+                    iframe.contentWindow.postMessage({ type: 'studio-theme', theme }, '*');
+                }
+            } catch (e) {}
+        }
+
+        function syncScaleToFrame(iframe) {
+            const mode = (window.StudioScale || {getMode: () => 'auto'}).getMode();
+            const cssScale = Number(getComputedStyle(document.documentElement).getPropertyValue('--studio-ui-scale'));
+            const scale = Number.isFinite(cssScale) && cssScale > 0 ? cssScale : ((window.StudioScale || {getScale: () => 1}).getScale());
+            try {
+                if (iframe && iframe.contentWindow) {
+                    iframe.contentWindow.postMessage({ type: 'studio-ui-scale', mode, scale }, '*');
+                }
+            } catch (e) {}
+        }
+
+        function pauseScaleInFrame(frame, duration = 650) {
+            try {
+                frame?.contentWindow?.postMessage({ type:'studio-ui-scale-pause', duration }, '*');
+            } catch(e) {}
+        }
+
+        function pauseScaleInFrames(duration = 650) {
+            document.querySelectorAll('iframe').forEach(frame => pauseScaleInFrame(frame, duration));
+        }
+
+        function broadcastScaleToFrames() {
+            document.querySelectorAll('iframe').forEach(frame => syncScaleToFrame(frame));
+        }
+
+        function toggleLanguage() {
+            if(!window.StudioI18n) return;
+            window.StudioI18n.toggle();
+        }
+
+        function syncLanguageToFrame(frame) {
+            if(!window.StudioI18n) return;
+            try {
+                frame.contentWindow?.postMessage({ type:'studio-lang', lang:window.StudioI18n.lang() }, location.origin);
+            } catch(e) {}
+        }
+
+        function broadcastLanguage() {
+            document.querySelectorAll('iframe').forEach(syncLanguageToFrame);
+        }
+
+        window.addEventListener('studio-lang-change', () => {
+            broadcastLanguage();
+            const update = document.getElementById('update-now-btn');
+            if(update?.dataset.state) setUpdateButtonState(update.dataset.state, update.dataset.remoteVersion);
+        });
+
+        window.addEventListener('studio-ui-scale-change', () => {
+            broadcastScaleToFrames();
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            if(window.StudioI18n) window.StudioI18n.apply();
+            broadcastLanguage();
+            const sidebar = document.getElementById('studioSidebar');
+            if(sidebar) {
+                sidebar.addEventListener('mouseenter', () => pauseScaleInFrames());
+                sidebar.addEventListener('mouseleave', () => pauseScaleInFrames());
+            }
+            const interval = 30 * 60 * 1000;
+            const checkWhenDue = () => {
+                if(!document.hidden && Date.now() - lastUpdateCheck >= interval) checkForUpdates();
+            };
+            checkForUpdates();
+            setInterval(checkWhenDue, interval);
+            document.addEventListener('visibilitychange', checkWhenDue);
+        });
+
+        // sync theme when iframe loads
+        document.querySelectorAll('iframe').forEach(f => {
+            f.addEventListener('load', () => {
+                if(f.id==='frame-canvas' && document.body.dataset.activePage==='canvas'){
+                    const route=versionedCanvasFrameSrc(f.contentDocument?.URL);
+                    if(route)history.replaceState({...history.state,canvasFrame:route}, '');
+                    window.syncChatActivityRail?.();
+                }
+                syncThemeToFrame(f);
+                syncLanguageToFrame(f);
+                syncScaleToFrame(f);
+                syncPageVisibility();
+            });
+        });
+
+        function versionParts(value) {
+            return String(value || '').match(/\d+/g)?.map(Number) || [];
+        }
+
+        function compareVersions(a, b) {
+            const aa = versionParts(a);
+            const bb = versionParts(b);
+            const len = Math.max(aa.length, bb.length);
+            for(let i = 0; i < len; i++){
+                const diff = (aa[i] || 0) - (bb[i] || 0);
+                if(diff) return diff;
+            }
+            return 0;
+        }
+
+        function versionLabel(value) {
+            return 'v' + (String(value || '').trim().replace(/^v/i, '') || '-');
+        }
+
+        function setProjectVersionBadge(version) {
+            const btn = document.getElementById('update-now-btn');
+            if(!btn) return;
+            btn.dataset.version = String(version || '').trim();
+            setUpdateButtonState(btn.dataset.state || 'idle', btn.dataset.remoteVersion || '');
+        }
+
+        function setUpdateButtonState(state, remoteVersion = '') {
+            const btn = document.getElementById('update-now-btn');
+            if(!btn) return;
+            const isEn = window.StudioI18n?.lang?.() === 'en';
+            const knownVersion = String(appInfo.available_update?.version || '').trim();
+            if(state === 'idle' && ['updating', 'available'].includes(btn.dataset.state) && appInfo.update_enabled
+                    && btn.dataset.version && knownVersion && compareVersions(knownVersion, btn.dataset.version) > 0) {
+                state = 'available';
+                remoteVersion = knownVersion;
+            }
+            if(state === 'available' && (!btn.dataset.version || !remoteVersion || compareVersions(remoteVersion, btn.dataset.version) <= 0)) state = 'idle';
+            btn.dataset.state = state;
+            btn.dataset.remoteVersion = state === 'available' ? remoteVersion : '';
+            btn.hidden = state !== 'available';
+            btn.disabled = state === 'checking' || state === 'updating';
+            btn.setAttribute('aria-busy', String(btn.disabled));
+            if(!btn.hidden) {
+                const current = versionLabel(btn.dataset.version), target = versionLabel(remoteVersion);
+                btn.title = isEn ? `Current version: ${current} · update to ${target}` : `当前版本：${current} · 更新到 ${target}`;
+                btn.setAttribute('aria-label', btn.title);
+            }
+        }
+
+        function handleUpdateEntryClick() {
+            const btn = document.getElementById('update-now-btn');
+            if(btn?.dataset.state !== 'available' || btn.disabled) return;
+            document.querySelector('.agent-settings-dialog[open]')?.close();
+            return runProjectUpdate();
+        }
+
+        function showUpdateMessage(message) {
+            if(!message) return;
+            const modal = document.getElementById('studio-message');
+            const title = document.getElementById('studio-message-title');
+            const text = document.getElementById('studio-message-text');
+            const ok = document.getElementById('studio-message-ok');
+            const isEn = window.StudioI18n?.lang?.() === 'en';
+            if(title) title.textContent = isEn ? 'Notice' : '提示';
+            if(text) text.textContent = message;
+            if(ok) ok.textContent = isEn ? 'OK' : '确定';
+            if(modal) {
+                modal.hidden = false;
+                ok?.focus?.();
+            }
+        }
+
+        function closeStudioMessage() {
+            const modal = document.getElementById('studio-message');
+            if(modal) modal.hidden = true;
+        }
+
+        document.getElementById('studio-message')?.addEventListener('click', event => {
+            if(event.target?.id === 'studio-message') closeStudioMessage();
+        });
+        window.addEventListener('keydown', event => {
+            if(event.key === 'Escape') {
+                closeStudioMessage();
+            }
+        });
+
+        function describeNetworkError(err, isEn){
+            const msg = String(err?.message || err || '');
+            const isNetwork = (err instanceof TypeError) || /Failed to fetch|NetworkError|ERR_|timed? ?out|超时|无法连接|GitHub|HTTP 4|HTTP 5/i.test(msg);
+            if(isNetwork){
+                return isEn
+                    ? 'Cannot reach the update source. Check your network, proxy, or DNS, then try again.'
+                    : '无法连接更新源。请检查网络、代理或 DNS 后重试。';
+            }
+            return msg || (isEn ? 'Update failed' : '更新失败');
+        }
+
+        async function runProjectUpdate() {
+            const isEn = window.StudioI18n?.lang?.() === 'en';
+            try {
+                const info = await fetch('/api/app-info', { cache:'no-store' }).then(r => r.ok ? r.json() : {});
+                appInfo = {...appInfo, ...info};
+            } catch(e) {}
+            setProjectVersionBadge(appInfo.version || '');
+            if(!appInfo.update_enabled) {
+                showUpdateMessage(isEn
+                    ? 'The update source is not configured. Please contact the provider of this copy.'
+                    : '此版本尚未配置更新源，请联系提供此工作台的人补充更新配置。');
+                setUpdateButtonState('idle');
+                return;
+            }
+            if(document.getElementById('update-now-btn')?.dataset.state === 'available') await performProjectUpdate();
+        }
+
+        async function performProjectUpdate() {
+            await window.StudioUpdater.start({
+                source:appInfo.available_update?.source || appInfo.update_primary || 'modelscope',
+                expected_version:appInfo.available_update?.version || undefined,
+            });
+        }
+
+        let lastUpdateCheck = 0;
+        async function checkForUpdates(manual = false) {
+            if(window.StudioUpdater?.isRunning()) { setUpdateButtonState('updating'); return; }
+            if(document.getElementById('update-now-btn')?.dataset.state === 'checking') return;
+            lastUpdateCheck = Date.now();
+            const isEn = window.StudioI18n?.lang?.() === 'en';
+            setUpdateButtonState('checking');
+            try {
+                const info = await fetch('/api/app-info', { cache:'no-store' }).then(r => r.json()).catch(() => ({}));
+                appInfo = {...appInfo, ...info};
+                const r = await fetch('/api/check-update', { cache:'no-store' });
+                if(!r.ok) throw new Error('Update check failed');
+                const d = await r.json();
+                if(window.StudioUpdater?.isRunning()) { setUpdateButtonState('updating'); return; }
+                const current = String(d.current || appInfo.version || '').trim();
+                appInfo.version = current;
+                if(typeof d.config_enabled === 'boolean') appInfo.update_enabled = d.config_enabled;
+                setProjectVersionBadge(current);
+                if(!appInfo.update_enabled) {
+                    appInfo.available_update = null;
+                    setUpdateButtonState('idle');
+                    if(manual) showUpdateMessage(isEn ? 'Update source is not configured.' : '更新源未配置。');
+                    return;
+                }
+                const remote = String(d.latest?.version || '').trim();
+                const hasUpdate = !!(d.reachable !== false && d.update_available !== false && current && remote && compareVersions(remote, current) > 0);
+                appInfo.available_update = hasUpdate ? d.latest : null;
+                setUpdateButtonState(hasUpdate ? 'available' : 'idle', remote);
+                if(manual) {
+                    if(hasUpdate) {
+                        showUpdateMessage(isEn ? `New version found: ${versionLabel(remote)}.` : `发现新版本：${versionLabel(remote)}。`);
+                    } else if(d.reachable) {
+                        showUpdateMessage(isEn ? `You are on the latest version (${versionLabel(current)}).` : `已是最新版本（${versionLabel(current)}）。`);
+                    } else {
+                        showUpdateMessage(isEn ? 'Could not reach the update source.' : '无法连接更新源。');
+                    }
+                }
+            } catch(e) {
+                if(window.StudioUpdater?.isRunning()) { setUpdateButtonState('updating'); return; }
+                appInfo.available_update = null;
+                setUpdateButtonState('idle');
+                if(manual) showUpdateMessage(isEn ? 'Update check failed.' : '检测更新失败。');
+            }
+        }
+    </script>
+    <script src="/static/js/desktop-draft-resume.js?v=264792161de7"></script>
+    <script src="/static/js/workbench-session.js?v=a72ab21029c1"></script>
+    <script src="/static/js/workbench-updates.js?v=774d87986725"></script>
+    <script src="/static/js/windows-titlebar.js?v=9edc1b11f496"></script>
+</body>
+
+</html>

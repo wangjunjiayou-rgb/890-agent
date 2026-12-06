@@ -75,6 +75,7 @@ try {
       // Linux CI runners do not allow the Chromium sandbox's user namespaces.
       "--no-sandbox",
       "--remote-debugging-port=0",
+      "--user-data-dir=" + NodePath.join(home, "electron"),
     ],
     {
       stdio: ["ignore", "inherit", "pipe"],
@@ -85,6 +86,7 @@ try {
         XDG_CONFIG_HOME: NodePath.join(home, ".config"),
         XDG_DATA_HOME: NodePath.join(home, ".local/share"),
         T3CODE_HOME: t3Home,
+        AGENT890_HOME: t3Home,
         T3CODE_TELEMETRY_ENABLED: "false",
         T3CODE_DISABLE_AUTO_UPDATE: "true",
       },
@@ -103,6 +105,8 @@ try {
     step = `finding "${THREAD_TITLE}" in the sidebar`;
     const thread = page.locator("li[data-thread-item]", { hasText: THREAD_TITLE });
     await thread.waitFor({ timeout: STEP_TIMEOUT_MS });
+    const skipGuide = page.getByRole("button", {name: "跳过引导"});
+    if (await skipGuide.isVisible()) await skipGuide.click();
     step = "opening the thread";
     await thread.click();
     await page.getByText(THREAD_MESSAGE).waitFor({ timeout: STEP_TIMEOUT_MS });

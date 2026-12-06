@@ -1,3 +1,4 @@
+import { apimartCredentialAccount } from "@t3tools/shared/apimartRoutes";
 import { Buffer } from "node:buffer";
 import { createRequire } from "node:module";
 import type { Agent } from "undici";
@@ -43,7 +44,7 @@ export function readApimartKey(): string {
     const { Entry } = native(file) as {
       Entry: new (service: string, account: string) => { getPassword(): string | null };
     };
-    const key = new Entry("890-Agent-APIMart", "development").getPassword();
+    const key = new Entry("890-Agent-APIMart", apimartCredentialAccount(process.env)).getPassword();
     if (key) return key;
   }
   throw ApimartRemoteError.from("请在「设置 → API 设置」保存访问密钥。", "missing_key");

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN" data-studio-scale="off">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/static/images/logo.png" type="image/png">
+    <title>对话技能</title>
+    <script>
+        (function(){
+            try {
+                if(window.self === window.top) { window.location.replace('/?page=chat-skills'); return; }
+                var theme = localStorage.getItem('studio_theme') || localStorage.getItem('canvas_theme') || 'light';
+                if(theme === 'dark') document.documentElement.classList.add('studio-theme-dark');
+            } catch(e) {}
+        })();
+    </script>
+    <script src="/static/vendor/js/lucide.js?v=2026.09.29.1795445525"></script>
+    <script src="/static/js/theme.js?v=530dd721242f"></script>
+    <link rel="stylesheet" href="/static/css/workbench-components.css?v=adc6205fb732">
+    <link rel="stylesheet" href="/static/css/chat-skills.css?v=be8517ede414">
+<link rel="stylesheet" href="/static/vendor/openai-ui/tokens.css?v=2026.09.29.1795445529">
+<link rel="stylesheet" href="/static/css/ui-select.css?v=5851720f2a19">
+<script defer data-auto-enhance src="/static/js/ui-select.js?v=eaa8490a01a9"></script>
+</head>
+<body class="workbench-grid-background">
+    <main class="page-shell">
+        <section aria-label="技能目录">
+            <div class="catalog-toolbar">
+                <div id="scopeTabs" class="scope-tabs" role="group" aria-label="查看技能">
+                    <button type="button" data-scope="all" aria-pressed="true" class="active">全部</button>
+                    <button type="button" data-scope="mine" aria-pressed="false">我的</button>
+                    <button type="button" data-scope="favorites" aria-pressed="false">收藏</button>
+                </div>
+                <div class="catalog-tools"><label class="search-box"><i data-lucide="search"></i><input id="searchInput" type="search" placeholder="搜索技能" aria-label="搜索技能" autocomplete="off"></label><button id="createSkillBtn" class="button primary" type="button">创建技能</button></div>
+            </div>
+            <div id="categoryTabs" class="category-tabs" role="group" aria-label="技能分类"></div>
+            <p id="configurationNote" class="configuration-note" hidden>配置智能助手的 API 后即可运行技能。选择技能不会立即发送消息。</p>
+            <div id="catalogStatus" class="catalog-status" role="status" aria-live="polite">正在加载技能…</div>
+            <div id="skillGrid" class="skill-grid"></div>
+            <div id="emptyState" class="empty-state" hidden><i data-lucide="search-x"></i><h2>没有找到匹配技能</h2><p>换个关键词或分类试试，也可以创建自己的技能。</p><button id="resetFiltersBtn" type="button" class="button">查看全部技能</button></div>
+            <button id="retryLoadBtn" type="button" class="button" hidden>重新加载</button>
+        </section>
+    </main>
+    <dialog id="detailDialog" class="studio-dialog detail-dialog" aria-labelledby="detailTitle">
+        <div class="detail-scroll">
+            <div class="detail-media-shell"><div id="detailMedia" class="detail-media"></div><button type="button" class="detail-close" data-close="detailDialog" aria-label="关闭技能详情"><kbd>ESC</kbd> 关闭</button><div id="detailMediaNav" class="detail-media-nav" hidden><button id="previousMediaBtn" type="button" class="icon-button" aria-label="上一个案例"><i data-lucide="chevron-left"></i></button><span id="detailMediaCount"></span><button id="nextMediaBtn" type="button" class="icon-button" aria-label="下一个案例"><i data-lucide="chevron-right"></i></button></div></div>
+            <div class="detail-content"><div class="detail-title-row"><h2 id="detailTitle"></h2><button id="detailFavoriteBtn" type="button" class="detail-favorite favorite-button"><i data-lucide="star"></i><span>收藏</span></button></div><div id="detailMeta" class="detail-meta"></div><p id="detailDescription" class="detail-description"></p><div id="detailTags" class="detail-tags"></div><p id="detailSource" class="detail-source"></p><p id="detailStatus" class="detail-status" role="status"></p><button id="retryDetailBtn" type="button" class="button" hidden>重新加载详情</button><section id="detailFilesSection"><h3>完整技能内容</h3><div class="skill-file-browser"><nav id="detailFileTree" class="skill-file-tree" aria-label="技能文件目录"></nav><div class="skill-file-reading"><p id="detailFileName" class="skill-file-name"></p><article id="detailInstructions" class="skill-markdown" aria-label="技能文件内容" tabindex="0"></article></div></div></section></div>
+        </div>
+        <footer class="dialog-actions"><button id="deleteSkillBtn" class="button danger" type="button" hidden>删除技能</button><span class="action-spacer"></span><button id="editSkillBtn" class="button" type="button">创建副本</button><button id="useDetailBtn" class="button primary" type="button">立即使用<i data-lucide="corner-down-left"></i></button></footer>
+    </dialog>
+    <dialog id="editorDialog" class="studio-dialog" aria-labelledby="editorTitle">
+        <form id="skillForm">
+            <header class="dialog-head"><h2 id="editorTitle">创建技能</h2><button type="button" class="icon-button" data-close="editorDialog" aria-label="关闭技能编辑"><i data-lucide="x"></i></button></header>
+            <div class="dialog-body editor-fields">
+                <label>名称<input id="skillTitle" name="title" maxlength="60" required placeholder="例如：商品卖点提炼"></label>
+                <label>简介<textarea id="skillDescription" name="description" rows="2" maxlength="200" required placeholder="说明这个技能可以帮你完成什么"></textarea></label>
+                <div class="field-row"><label>分类<input id="skillCategory" name="category" list="categoryOptions" maxlength="30" required placeholder="例如：内容创作"><datalist id="categoryOptions"></datalist></label><label>所需输入<select id="skillInputMode" name="input_mode"><option value="text">文字</option><option value="image">图片</option><option value="text_or_image">文字或图片</option><option value="document">文档</option></select></label></div>
+                <label>封面图片<div class="media-input-row"><input id="skillCoverUrl" type="text" inputmode="url" placeholder="图片地址，也可以上传"><button id="uploadCoverBtn" type="button" class="button">上传封面</button></div><input id="coverUploadInput" type="file" accept="image/*" hidden></label>
+                <label>悬停预览视频（可选）<div class="media-input-row"><input id="skillPreviewUrl" type="text" inputmode="url" placeholder="视频地址"><button id="uploadPreviewBtn" type="button" class="button">上传视频</button></div><input id="previewUploadInput" type="file" accept="video/*" hidden></label>
+                <div class="editor-section-head"><h3>展示案例</h3><button id="addExampleBtn" type="button" class="button">添加案例</button><button id="uploadExamplesBtn" type="button" class="button">上传图片或视频</button><input id="examplesUploadInput" type="file" accept="image/*,video/*" multiple hidden></div><div id="exampleEditor" class="repeated-fields"></div>
+                <div class="field-row"><label>作者<input id="skillAuthor" maxlength="100" placeholder="你的名字或团队"></label><label>标签<input id="skillTags" placeholder="用逗号分隔，例如：电商，脚本"></label></div>
+                <label>输入指引<textarea id="skillPromptGuide" rows="2" placeholder="选择技能后显示在 智能助手输入框中，例如：介绍产品、人群和期望时长"></textarea></label>
+                <label>素材指引<textarea id="skillMaterialGuide" rows="2" placeholder="说明需要哪些图片或文档，可不填"></textarea></label>
+                <label>技能指令 · SKILL.md<textarea id="skillInstructions" name="instructions" rows="10" maxlength="128000" required placeholder="描述任务、分析步骤和你希望得到的中文输出格式"></textarea></label>
+                <div class="editor-section-head"><h3>参考文件</h3><button id="addReferenceBtn" type="button" class="button">添加文件</button><button id="importReferencesBtn" type="button" class="button">导入文本文件</button><input id="referencesUploadInput" type="file" accept=".md,.txt,.yaml,.yml" multiple hidden></div><div id="referenceEditor" class="repeated-fields"></div><p class="field-hint">参考资料使用 references/ 开头的文件路径，会和技能指令一同提供给智能助手。文字包最多 1 MiB，不会自动截短。</p>
+                <details class="source-fields"><summary>内容来源</summary><label>来源链接<input id="skillSourceUrl" type="url" placeholder="原始内容页面（可选）"></label><label>来源说明<textarea id="skillSourceNote" rows="2" placeholder="作者、授权或改写说明（可选）"></textarea></label></details>
+                <p class="field-hint">技能会结合对话内容和附件运行，你仍可在对话中补充要求。</p>
+                <p id="editorError" class="error-message" role="alert" hidden></p>
+            </div>
+            <footer class="dialog-actions"><button type="button" class="button" data-close="editorDialog">取消</button><button id="saveSkillBtn" type="submit" class="button primary">保存技能</button></footer>
+        </form>
+    </dialog>
+    <dialog id="deleteDialog" class="studio-dialog confirm-dialog" aria-labelledby="deleteTitle" aria-describedby="deleteDescription">
+        <header class="dialog-head"><h2 id="deleteTitle">删除技能？</h2><button type="button" class="icon-button" data-close="deleteDialog" aria-label="取消删除"><i data-lucide="x"></i></button></header>
+        <div class="dialog-body"><p id="deleteDescription"></p><p id="deleteError" class="error-message" role="alert" hidden></p></div>
+        <footer class="dialog-actions"><button type="button" class="button" data-close="deleteDialog" autofocus>取消</button><button id="confirmDeleteBtn" type="button" class="button danger">删除技能</button></footer>
+    </dialog>
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+    <script src="/static/js/workbench-session.js?v=2026.09.29.1795445524"></script>
+    <script src="/static/js/chat-skill-content.js?v=2026.09.29.1795445524"></script>
+    <script src="/static/js/chat-skills.js?v=47c774b536da"></script>
+</body>
+</html>

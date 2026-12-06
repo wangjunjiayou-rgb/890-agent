@@ -1,0 +1,19 @@
+.wb-bookmarks {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;}
+.wb-bookmarks > h2,.wb-bookmark-path,.wb-bookmark-rows,.wb-bookmarks > [role=status] {grid-column:1/-1;}
+.wb-bookmarks > button:first-child {justify-self:start;grid-column:1/-1;}
+.wb-bookmarks input,.wb-bookmark-editor input,.wb-bookmark-editor select {box-sizing:border-box;min-width:0;padding:7px 9px;color:inherit;background:var(--settings-card,var(--chat-panel,#fff));border:1px solid #8886;border-radius:7px;font:inherit;}
+.wb-bookmark-row {display:grid;grid-template-columns:minmax(80px,1fr) minmax(0,1fr) auto;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #8883;}
+.wb-bookmark-row > button,.wb-bookmark-path button,.wb-bookmark-bar button {color:inherit;background:transparent;border:0;border-radius:5px;cursor:pointer;text-align:start;font:inherit;}
+.wb-bookmark-row > button,.wb-bookmark-row > small,.wb-bookmark-bar-items > button {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.wb-bookmark-row > small {opacity:.68;}.wb-bookmark-more {position:relative;grid-column:3;}
+.wb-bookmark-menu {position:absolute;z-index:5;right:0;min-width:max-content;padding:4px;color:inherit;background:var(--settings-card,var(--chat-panel,#fff));border:1px solid #8884;border-radius:8px;box-shadow:0 4px 16px #0003;}
+.wb-bookmark-menu button {display:block;text-align:start;width:100%;padding:5px 8px;color:inherit;background:transparent;border:0;border-radius:4px;cursor:pointer;}
+.wb-bookmark-menu button:hover,.wb-bookmark-bar button:hover,.wb-bookmark-row > button:hover {background:#8882;}
+.wb-bookmark-editor {box-sizing:border-box;width:min(370px,90vw);padding:18px;color:inherit;background:var(--settings-card,var(--chat-panel,#fff));border:1px solid #8885;border-radius:12px;}
+.wb-bookmark-editor h3 {margin:0 0 12px;}.wb-bookmark-editor small {display:block;overflow-wrap:anywhere;opacity:.7;}
+.wb-bookmark-editor label {display:grid;gap:4px;margin:8px 0;}.wb-bookmark-actions {display:flex;justify-content:flex-end;gap:7px;}
+.wb-bookmark-bar {display:flex;align-items:center;gap:4px;position:relative;min-width:0;border-bottom:1px solid #8883;}
+.wb-bookmark-bar[hidden],.wb-bookmark-bar [hidden] {display:none;}
+.wb-bookmark-bar-items {display:flex;align-items:center;gap:4px;min-width:0;flex:1;}
+.wb-bookmark-bar-items > button {flex:none;max-width:140px;padding:4px 7px;}.wb-bookmark-bar-menu {top:100%;right:auto;}
+.wb-bookmark-star[aria-pressed=true] {color:var(--accent,#2981cf);}

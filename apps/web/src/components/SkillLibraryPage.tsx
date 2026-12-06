@@ -8,7 +8,7 @@ import { useScratchProject } from "../hooks/useScratchProject";
 import { usePrimaryEnvironmentId } from "../state/environments";
 import { resolveThreadRouteTarget } from "../threadRoutes";
 import { useComposerDraftStore } from "../composerDraftStore";
-import { domesticSkills, domesticSkillIds, type DomesticSkillId } from "@t3tools/contracts";
+import { domesticSkillMentionName, domesticSkills, domesticSkillIds, type DomesticSkillId } from "@t3tools/contracts";
 import { DomesticSkillRow } from "./DomesticSkillRow";
 import { useDomesticSkills, refreshSkills } from "./chat/domesticSkillState";
 import { attachLocalVideo } from "./chat/LocalVideoComposer";
@@ -564,7 +564,7 @@ export function SkillLibraryPage({ showConnected = false }: { showConnected?: bo
     return (
       (!addedOnly || skillState.rows.some((r) => r.id === id && r.installed)) &&
       (category === "全部" || spec.category === category) &&
-      [spec.name, spec.detail, id].join(" ").toLowerCase().includes(search)
+      [spec.title, spec.name, spec.detail, id].join(" ").toLowerCase().includes(search)
     );
   });
   const count = isSkills ? shownSkills.length : catalog.filter(visible).length;
@@ -617,8 +617,8 @@ export function SkillLibraryPage({ showConnected = false }: { showConnected?: bo
     const ref = target.kind === "draft" ? target.draftId : target.threadRef;
     const drafts = useComposerDraftStore.getState();
     const old = drafts.getComposerDraft(ref)?.prompt ?? "";
-    const prefix = "使用「" + domesticSkills[id].name + "」";
-    if (!old.startsWith(prefix)) drafts.setPrompt(ref, prefix + old);
+    const token = `$${domesticSkillMentionName(id)}`;
+    if (!old.split(/\s+/).includes(token)) drafts.setPrompt(ref, token + " " + old);
   };
   return (
     <SidebarInset className="h-dvh min-h-0">
@@ -636,7 +636,7 @@ export function SkillLibraryPage({ showConnected = false }: { showConnected?: bo
       </WorkspacePageHeader>
       <main className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col px-4 pt-5 sm:px-6">
         <div className="flex flex-wrap items-center gap-2 border-b pb-3">
-          <nav aria-label="技能库目录" className="flex gap-1 rounded-lg bg-muted p-1">
+          <nav aria-label="技能·连接器目录" className="flex gap-1 rounded-lg bg-muted p-1">
             {(["技能", "连接器"] as const).map((item) => (
               <Button
                 key={item}
@@ -667,7 +667,7 @@ export function SkillLibraryPage({ showConnected = false }: { showConnected?: bo
                 setQuery("");
               }}
             >
-              {isSkills ? "已安装" : "已添加"} {isSkills ? installedCount : addedCount} 个
+              已添加 {isSkills ? installedCount : addedCount} 个
             </Button>
           }
         </div>
@@ -720,7 +720,7 @@ export function SkillLibraryPage({ showConnected = false }: { showConnected?: bo
             <p className="px-3 py-6 text-sm text-muted-foreground">
               {addedOnly && (isSkills ? !installedCount : !addedCount)
                 ? isSkills
-                  ? "还没有安装技能。"
+                  ? "还没有添加技能。"
                   : "还没有添加连接器。"
                 : `没有找到匹配的${section}。`}
             </p>

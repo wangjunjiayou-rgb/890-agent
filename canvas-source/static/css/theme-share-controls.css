@@ -1,0 +1,15 @@
+.studio-theme-share { display:flex; align-items:center; gap:2px; }
+.studio-theme-share > button { display:grid; place-items:center; width:28px; height:28px; flex:none; padding:4px; border:0; border-radius:50%; background:transparent; color:var(--settings-muted); cursor:var(--cursor-interaction,pointer); }
+.studio-theme-share > button:hover { color:var(--settings-text); background:var(--settings-hover); }
+.studio-theme-share > button svg { width:20px; height:20px; }
+.studio-theme-import { width:min(440px,calc(100vw - 32px)); max-width:none; padding:0; border:1px solid var(--settings-line); border-radius:14px; color:var(--settings-text); background:var(--settings-card); box-shadow:0 16px 48px #0003; font:inherit; text-align:start; }
+.studio-theme-import::backdrop { background:#0006; }
+.studio-theme-import form { display:grid; gap:16px; padding:20px; }
+.studio-theme-import h2 { margin:0; font-size:var(--text-heading-sm,16px); }
+.studio-theme-import input { box-sizing:border-box; width:100%; padding:8px 10px; border:1px solid var(--settings-line); border-radius:8px; color:inherit; background:var(--settings-bg); font:var(--font-code-size,12px)/1.5 var(--studio-code-font,monospace); }
+.studio-theme-import [role=alert] { color:var(--studio-semantic-diffRemoved); }
+.studio-theme-import form > div:last-child { display:flex; justify-content:flex-end; gap:8px; }
+.studio-theme-import form button { border:0; border-radius:8px; padding:6px 12px; background:transparent; color:inherit; font:inherit; cursor:var(--cursor-interaction,pointer); }
+.studio-theme-import form button:hover { background:var(--settings-hover); }
+.studio-theme-import form button[type=submit] { color:var(--settings-card); background:var(--settings-text); }
+.studio-theme-import form button:disabled { opacity:.45; cursor:default; }

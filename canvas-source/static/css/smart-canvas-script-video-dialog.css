@@ -1,0 +1,143 @@
+dialog.script-batch-dialog {
+    box-sizing:border-box; width:min(800px,calc(100vw - 32px)); max-width:none; max-height:85vh;
+    margin:auto; padding:0; border:1px solid #ffffff1a; border-radius:12px;
+    background:#181818; color:#f7f7f7; color-scheme:dark;
+    box-shadow:0 12px 38px #0006; overflow:hidden; font:inherit;
+}
+.script-batch-dialog[open] { display:flex; flex-direction:column; }
+.script-batch-dialog::backdrop { background:#0009; }
+.script-batch-dialog [hidden] { display:none !important; }
+.script-batch-dialog > header {
+    display:flex; flex:none; align-items:center; justify-content:space-between; gap:12px;
+    height:auto; min-height:60px; padding:16px 11px 16px 16px; box-sizing:border-box;
+}
+.script-batch-dialog header strong { font-size:16px; font-weight:500; }
+.script-batch-dialog button,.script-batch-dialog select,.script-batch-dialog input,.script-batch-dialog textarea { font:inherit; }
+.script-batch-dialog button { color:inherit; cursor:pointer; }
+.script-batch-dialog :is(button,input,select,textarea,[tabindex]):focus-visible { outline:2px solid #9ee5f5; outline-offset:1px; }
+.script-batch-dialog .sv-close {
+    width:28px; height:28px; padding:0; border:0; border-radius:6px;
+    font:22px/1 sans-serif; color:#bbb; background:transparent;
+}
+.script-batch-dialog .sv-close:hover,.script-batch-dialog .sv-chip:hover { background:#ffffff10; color:#fff; }
+.script-batch-dialog .sv-body {
+    min-height:0; display:flex; flex-direction:column; padding:16px; overflow:auto;
+}
+.script-batch-dialog .sv-summary,.script-batch-dialog .sv-warning {
+    flex:none; margin:0 0 12px; padding:8px 12px; font-size:12px; line-height:16px;
+    border-radius:8px; background:#ffffff0a; color:#ffffffa6;
+}
+.script-batch-dialog .sv-warning { background:#f59e0b1a; color:#fcd34d; }
+.script-batch-dialog .sv-note { flex:none; margin:0 0 12px; font-size:11px; line-height:1.5; color:#ffffff80; }
+.script-batch-dialog .sv-rows {
+    min-height:44px; max-height:320px; margin-bottom:12px; overflow:auto; overscroll-behavior:contain;
+    scrollbar-gutter:stable;
+}
+.script-batch-dialog .sv-row { border:1px solid #ffffff1a; padding:8px 12px; margin-bottom:4px; border-radius:6px; }
+.script-batch-dialog .sv-row-line,.script-batch-dialog .sv-options,.script-batch-dialog footer,.script-batch-dialog .sv-all,.script-batch-dialog .sv-chip {
+    display:flex; align-items:center; gap:8px;
+}
+.script-batch-dialog .sv-row-line { align-items:flex-start; }
+.script-batch-dialog input[type=checkbox] { flex:none; width:14px; height:14px; margin:2px 0 0; accent-color:#fff; cursor:pointer; }
+.script-batch-dialog .sv-row-toggle {
+    display:block; flex:1; min-width:0; padding:0; background:transparent; border:0; text-align:left;
+}
+.script-batch-dialog .sv-row-name { display:block; font-size:12px; font-weight:500; line-height:16px; }
+.script-batch-dialog .sv-row-name::after {
+    content:''; display:inline-block; width:5px; height:5px; margin:0 0 3px 7px;
+    border-right:1px solid #aaa; border-bottom:1px solid #aaa; transform:rotate(45deg);
+}
+.script-batch-dialog [aria-expanded=true] .sv-row-name::after { transform:rotate(225deg); margin-bottom:0; }
+.script-batch-dialog .sv-preview { display:block; margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.script-batch-dialog .sv-preview,.script-batch-dialog .sv-all,.script-batch-dialog .sv-options small { font-size:11px; line-height:1.5; color:#ffffff99; }
+.script-batch-dialog .sv-seconds { position:relative; display:flex; align-items:center; font-size:12px; color:#bbb; }
+.script-batch-dialog .sv-seconds > span { position:absolute; left:calc(11px + 2ch); pointer-events:none; }
+.script-batch-dialog .sv-duration,.script-batch-dialog .sv-prompt {
+    color:#eee; background:#ffffff0a; border:1px solid #ffffff26; border-radius:5px;
+}
+.script-batch-dialog .sv-duration { width:80px; height:30px; padding:0 17px 0 10px; box-sizing:border-box; }
+.script-batch-dialog .sv-row-warning { padding:1px 5px; font-size:10px; font-weight:700; border-radius:50%; background:#fde68a; color:#92400e; }
+.script-batch-dialog .sv-prompt {
+    display:block; margin-top:8px; width:100%; box-sizing:border-box; padding:4px 8px;
+    resize:none; font-size:11px; line-height:16px; color:#ffffffa6; background:transparent;
+}
+.script-batch-dialog footer { flex:none; justify-content:space-between; gap:12px; margin-top:16px; }
+.script-batch-dialog .sv-options { flex:1; min-width:0; flex-wrap:wrap; }
+.script-batch-dialog .sv-all { gap:6px; cursor:pointer; }
+.script-batch-dialog .sv-all input { margin:0; }
+.script-batch-dialog .sv-chip { position:relative; gap:3px; border-radius:8px; }
+.script-batch-dialog .sv-chip select {
+    max-width:100%; height:32px; padding:0 5px; border:0; border-radius:8px;
+    color:#f7f7f7; background:transparent; cursor:pointer; font-size:13px;
+}
+.script-batch-dialog option { background:#242424; color:#f7f7f7; }
+.script-batch-dialog .sv-model-icon,.script-batch-dialog .sv-ratio-icon,.script-batch-dialog .sv-size-icon {
+    position:absolute; z-index:1; left:7px; top:9px; width:14px; height:14px; object-fit:contain; pointer-events:none;
+    display:grid; place-items:center;
+}
+.script-batch-dialog .sv-chip select { padding-left:26px; }
+.script-batch-dialog .sv-ratio-icon::before,.script-batch-dialog .sv-chip[data-setting=比例] option::before {
+    content:''; width:var(--sv-icon-width); height:var(--sv-icon-height); box-sizing:border-box; border:1.5px solid currentColor; border-radius:2px;
+}
+.script-batch-dialog .sv-size-icon::before,.script-batch-dialog .sv-chip[data-setting=清晰度] option::before {
+    content:''; width:13px; height:12px; box-sizing:border-box; border:1.5px solid currentColor; border-radius:2px;
+    mask:conic-gradient(at 4px 4px,#000 75%,transparent 0) 0 0/9px 8px;
+}
+@supports (appearance:base-select) {
+    .script-batch-dialog .sv-chip select,.script-batch-dialog .sv-chip select::picker(select) { appearance:base-select; }
+    .script-batch-dialog .sv-chip select { align-items:center; gap:4px; padding-right:8px; }
+    .script-batch-dialog .sv-chip select::picker-icon {
+        content:''; width:5px; height:5px; margin:0 2px 3px; border:solid #fff9; border-width:0 1.5px 1.5px 0; transform:rotate(45deg);
+    }
+    .script-batch-dialog .sv-chip select::picker(select) {
+        min-width:120px; max-height:min(300px,calc(100vh - 32px)); overflow:auto; margin-block:4px;
+        padding:4px; border:1px solid #ffffff1a; border-radius:8px; background:#1f1f1f; color:#f7f7f7; box-shadow:0 4px 10px #0004;
+    }
+    .script-batch-dialog .sv-chip option {
+        display:flex; align-items:center; gap:8px; padding:6px 10px; border-radius:4px; font-size:13px; background:transparent; color:#ffffffd9;
+    }
+    .script-batch-dialog .sv-chip option:is(:hover,:focus-visible) { background:#ffffff10; }
+    .script-batch-dialog .sv-chip option:checked { font-weight:500; color:#f7f7f7; }
+    .script-batch-dialog .sv-chip option::checkmark { order:1; margin-left:auto; color:#ffffffb3; }
+    .script-batch-dialog .sv-chip[data-setting$=模型] option::before {
+        content:''; width:14px; height:14px; background:var(--sv-brand) center/contain no-repeat;
+    }
+}
+.script-batch-dialog .sv-submit-box { position:relative; display:flex; flex:none; }
+.script-batch-dialog .sv-submit {
+    height:32px; padding:0 12px; border:0; border-radius:8px; color:#171717;
+    font-size:13px; background:#f7f7f7; white-space:nowrap;
+}
+.script-batch-dialog .sv-submit:hover:enabled { background:#fff; }
+.script-batch-dialog .sv-submit[aria-busy=true]::before {
+    content:''; display:inline-block; width:10px; height:10px; margin-right:6px; border:1px solid currentColor;
+    border-right-color:transparent; border-radius:50%; animation:script-video-spin .8s linear infinite;
+}
+@keyframes script-video-spin { to { transform:rotate(1turn); } }
+@media(prefers-reduced-motion:reduce) {
+    .script-batch-dialog .sv-submit[aria-busy=true]::before { animation:none; }
+}
+.script-batch-dialog button:disabled,.script-batch-dialog select:disabled { opacity:.5; cursor:not-allowed; }
+.script-batch-dialog .sv-tip {
+    position:absolute; z-index:1; bottom:calc(100% + 7px); right:0;
+    box-sizing:border-box; width:max-content; max-width:min(280px,calc(100vw - 64px));
+    padding:8px 12px; border:1px solid #ffffff1a; border-radius:6px; background:#303030;
+    font-size:12px; line-height:18px; color:#fff; pointer-events:none; visibility:hidden;
+}
+.script-batch-dialog .sv-submit-box:is(:hover,:focus-visible,:focus-within) .sv-tip { visibility:visible; }
+.script-batch-dialog .sv-error { margin:8px 0 0; color:#ffb8ae; font-size:12px; }
+@media(max-width:640px) {
+    .script-batch-dialog footer { flex-wrap:wrap; }
+    .script-batch-dialog .sv-options { flex-basis:100%; }
+    .script-batch-dialog .sv-submit-box { margin-left:auto; }
+}
+.script-image-dialog .sv-rows { margin-bottom:0; border:1px solid #363636; border-radius:8px; scrollbar-gutter:auto; }
+.script-image-dialog .si-row { display:flex; align-items:center; gap:16px; padding:12px; font-size:12px; line-height:16px; }
+.script-image-dialog .si-row + .si-row { border-top:1px solid #363636; }
+.script-image-dialog .si-row label { display:flex; flex:none; gap:8px; align-items:center; cursor:pointer; }
+.script-image-dialog .si-row input { margin:0; }
+.script-image-dialog .si-preview { flex:1; min-width:0; color:#919191; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.script-image-dialog .si-row.expanded { align-items:flex-start; }
+.script-image-dialog .si-row.expanded .si-preview { white-space:pre-wrap; overflow-wrap:anywhere; }
+.script-image-dialog .si-detail { flex:none; color:#919191; font-size:12px; padding:0; border:0; background:transparent; }
+.script-image-dialog .si-detail:hover { color:#f7f7f7; }

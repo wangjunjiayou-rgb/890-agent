@@ -1,0 +1,47 @@
+html.has-window-menu {
+    --window-bar-height:env(titlebar-area-height,43px);
+    --window-bar-bg:var(--sidebar-bg,#f7f7f7);
+}
+html.has-window-menu.theme-dark { --window-bar-bg:#121212; }
+.has-window-menu .app-shell { margin-top:var(--window-bar-height); height:calc(100% - var(--window-bar-height)); }
+.has-window-menu .app-shell > .sidebar { height:100%; max-height:100%; }
+.has-window-menu body.studio-scale-host .app-shell > .sidebar {
+    height:calc((100vh - var(--window-bar-height)) / var(--studio-ui-scale,1));
+    max-height:calc((100vh - var(--window-bar-height)) / var(--studio-ui-scale,1));
+}
+#workbenchWindowBar {
+    position:fixed; z-index:100; top:0; left:env(titlebar-area-x,0px);
+    width:env(titlebar-area-width,calc(100% - 150px)); height:var(--window-bar-height);
+    box-sizing:border-box; display:flex; align-items:center; padding:0 6px 6px; gap:2px;
+    background:var(--window-bar-bg); color:var(--text); app-region:drag; user-select:none;
+    font:inherit; font-size:14px;
+}
+#workbenchWindowBar [hidden] { display:none!important; }
+.theme-dark #workbenchWindowBar { color:#888; }
+#workbenchWindowBar button {
+    app-region:no-drag; font:inherit; color:inherit; cursor:default; border:0; background:transparent;
+    white-space:nowrap; border-radius:6px;
+}
+#workbenchWindowBar button:is(:hover,:focus-visible,[aria-expanded="true"]):enabled { background:var(--nav-hover-bg,#8882); }
+#workbenchWindowBar button:focus-visible { outline:1px solid currentColor; outline-offset:-2px; }
+#workbenchWindowBar button:disabled { opacity:.35; }
+#workbenchWindowBar > button { width:32px; height:30px; display:grid; place-items:center; padding:6px; }
+#workbenchWindowBar > button svg { width:16px; height:16px; stroke:currentColor; stroke-width:1.65; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+#workbenchWindowBar [role=menubar] { display:flex; margin-inline-start:3px; }
+.agent-settings-dialog #workbenchWindowBar [role=menubar] { margin-inline-start:-3px; }
+#workbenchWindowBar [role=menubar] > button { padding:5px 11.5px; }
+#workbenchWindowBar [role=menu] {
+    app-region:no-drag; position:fixed; min-width:190px; max-width:calc(100vw - 8px); max-height:calc(100vh - var(--window-bar-height) - 6px);
+    overflow:auto; padding:4px; border-radius:10px; border:1px solid var(--border,#8885);
+    color:var(--text); background:var(--settings-card,var(--bg,#fafafa)); box-shadow:0 8px 24px #0003;
+}
+#workbenchWindowBar [role=menu] button { width:100%; text-align:start; display:block; padding:6px 10px; }
+#workbenchWindowBar [role=separator] { height:1px; margin:4px 6px; background:var(--border,#8884); }
+@media (max-width:819px) {
+    .has-window-menu .agent-settings-dialog { margin-block:var(--window-bar-height) auto; max-height:calc(100dvh - var(--window-bar-height) - 24px); }
+}
+@media (max-width:620px) {
+    #workbenchWindowBar { padding-inline:2px; gap:0; font-size:13px; }
+    #workbenchWindowBar > button { width:24px; }
+    #workbenchWindowBar [role=menubar] > button { padding-inline:4px; }
+}

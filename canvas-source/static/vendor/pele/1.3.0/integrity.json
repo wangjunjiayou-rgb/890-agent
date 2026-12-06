@@ -1,0 +1,24 @@
+{
+  "name": "pele",
+  "version": "1.3.0",
+  "registry": "https://registry.npmjs.org/pele/1.3.0",
+  "tarball": "https://registry.npmjs.org/pele/-/pele-1.3.0.tgz",
+  "tarball_integrity": "sha512-Jz3SW2OYo4yLkrrNuQwfg93el1SEGsFVTd7c/XVvZEry6UfR8ncvxoZqAefEpXOFpJRwhmXwWq17aGHg8W0vuA==",
+  "files": {
+    "pele.js": {
+      "sha256": "b011f3814bfed4c01d4dc586ab960b2e533b8d51172ced65177531d4407ab330",
+      "bytes": 651850,
+      "tar_member": "package/dist/pele.js"
+    },
+    "LICENSE": {
+      "sha256": "311bccc30de6f7b9cbfb64232bb0c911ccb2191abe316550813ae25b2c7925b9",
+      "bytes": 1934,
+      "tar_member": "package/LICENSE"
+    },
+    "package.json": {
+      "sha256": "02b8a1afbfea15e874cce04b944e49feb8f07d7c993fa4360ec7c9567262dd0c",
+      "bytes": 2024,
+      "tar_member": "package/package.json"
+    }
+  }
+}

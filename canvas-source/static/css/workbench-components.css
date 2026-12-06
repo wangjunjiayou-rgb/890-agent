@@ -1,0 +1,516 @@
+/*
+ * 890 workbench canvas component layer.
+ *
+ * The node bodies remain owned by their existing feature implementations. This
+ * file only provides one shared visual contract for node chrome, ports, resize
+ * handles and connections so new canvas modules do not need one-off styling.
+ */
+:root {
+    --wb-node-radius:16px;
+    --wb-node-header-height:38px;
+    --wb-node-border:var(--line);
+    --wb-node-border-active:var(--strong);
+    --wb-node-shadow:0 20px 56px var(--shadow);
+    --wb-node-shadow-hover:0 18px 44px var(--shadow);
+    --wb-node-shadow-selected:0 0 0 1px var(--wb-node-border-active), 0 14px 36px var(--shadow);
+    --wb-port-size:68px;
+    --wb-chrome-size:26px;
+    --wb-resize-size:18px;
+}
+
+/* Reuse the existing canvas-list .ws-board dot/grid surface without its pan behavior. */
+.workbench-grid-background {
+    background-color:var(--page);
+    background-image:linear-gradient(rgba(102,102,102,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(102,102,102,.045) 1px, transparent 1px), radial-gradient(var(--grid) 1px, transparent 1px);
+    background-size:120px 120px, 120px 120px, 24px 24px;
+}
+
+/* Shared node shell: content remains visible; only secondary chrome is stateful. */
+.node.workbench-node {
+    border:1px solid var(--wb-node-border);
+    border-radius:var(--wb-node-radius);
+    background:var(--panel);
+    box-shadow:var(--wb-node-shadow);
+    outline:0;
+    transition:border-color .12s var(--ease), background .12s var(--ease);
+}
+.node.workbench-node::before {
+    border-radius:inherit;
+    background:var(--panel);
+}
+.node.workbench-node:hover {
+    border-color:var(--wb-node-border-active);
+    box-shadow:var(--wb-node-shadow-hover);
+}
+.node.workbench-node.selected {
+    border-color:var(--wb-node-border-active);
+    box-shadow:var(--wb-node-shadow-selected);
+    outline:0;
+    outline-offset:0;
+    z-index:12;
+}
+.node.workbench-node.dragging {
+    box-shadow:var(--wb-node-shadow-hover);
+}
+
+/* The studio theme has intentionally strong legacy node overrides. Keep the
+ * shared shell authoritative in dark mode without changing its palette. */
+html.studio-theme-dark body .shell .node.workbench-node,
+body.studio-theme-dark .shell .node.workbench-node {
+    background:var(--studio-dark-panel) !important;
+    border-color:rgba(170,170,170,.16) !important;
+    box-shadow:0 20px 56px rgba(0,0,0,.22) !important;
+}
+html.studio-theme-dark body .shell .node.workbench-node:hover,
+body.studio-theme-dark .shell .node.workbench-node:hover {
+    border-color:rgba(237,237,237,.72) !important;
+    box-shadow:0 18px 44px rgba(0,0,0,.24) !important;
+}
+html.studio-theme-dark body .shell .node.workbench-node.selected,
+body.studio-theme-dark .shell .node.workbench-node.selected {
+    border-color:rgba(237,237,237,.82) !important;
+    box-shadow:0 0 0 1px rgba(237,237,237,.72), 0 14px 36px rgba(0,0,0,.24) !important;
+    outline:0 !important;
+    outline-offset:0 !important;
+}
+
+/* Legacy header metrics also define the saved height contract. Module titles
+ * now share the image metadata row outside the frame (see below). */
+.node.workbench-node > .node-head {
+    height:var(--wb-node-header-height);
+    flex:0 0 var(--wb-node-header-height);
+    min-height:var(--wb-node-header-height);
+    padding:0 11px 0 13px;
+    gap:8px;
+    border-bottom:1px solid var(--line);
+    border-radius:calc(var(--wb-node-radius) - 1px) calc(var(--wb-node-radius) - 1px) 0 0;
+    background:transparent;
+    overflow:visible;
+}
+html.studio-theme-dark body .shell .node.workbench-node > .node-head,
+body.studio-theme-dark .shell .node.workbench-node > .node-head {
+    border-radius:15px 15px 0 0 !important;
+    overflow:visible !important;
+}
+.node.workbench-node > .node-head .node-title {
+    min-width:0;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    color:var(--muted);
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:.08em;
+}
+.node.workbench-node > .node-body {
+    border-radius:0 0 calc(var(--wb-node-radius) - 1px) calc(var(--wb-node-radius) - 1px);
+}
+
+/* Shared icon/delete button. Hidden until the surface is discoverably active. */
+.workbench-hover-delete {
+    width:var(--wb-chrome-size);
+    height:var(--wb-chrome-size);
+    flex:0 0 var(--wb-chrome-size);
+    padding:0;
+    border:1px solid var(--line);
+    border-radius:10px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--muted);
+    background:color-mix(in srgb, var(--panel) 92%, transparent);
+    box-shadow:0 8px 18px rgba(0,0,0,.12);
+    backdrop-filter:blur(10px);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .14s ease, color .14s ease, border-color .14s ease, background .14s ease, transform .14s ease;
+}
+.workbench-hover-delete:hover {
+    color:#dc2626;
+    border-color:#fecaca;
+    background:color-mix(in srgb, #fee2e2 84%, var(--panel));
+    transform:translateY(-1px);
+}
+.workbench-hover-delete i,
+.workbench-hover-delete svg {
+    width:14px;
+    height:14px;
+    stroke-width:2.4;
+}
+.node.workbench-node .node-delete-btn {
+    width:var(--wb-chrome-size);
+    height:var(--wb-chrome-size);
+    flex:0 0 var(--wb-chrome-size);
+    padding:0;
+    border:1px solid var(--line);
+    border-radius:10px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--muted);
+    background:color-mix(in srgb, var(--panel) 92%, transparent);
+    box-shadow:0 8px 18px rgba(0,0,0,.12);
+    backdrop-filter:blur(10px);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .14s ease, color .14s ease, border-color .14s ease, background .14s ease, transform .14s ease;
+}
+.node.workbench-node:hover .node-delete-btn,
+.node.workbench-node.selected .node-delete-btn {
+    opacity:1;
+    pointer-events:auto;
+}
+.node.workbench-node .node-delete-btn:hover {
+    color:#dc2626;
+    border-color:#fecaca;
+    background:color-mix(in srgb, #fee2e2 84%, var(--panel));
+    transform:translateY(-1px);
+}
+.node.workbench-node .node-delete-btn i,
+.node.workbench-node .node-delete-btn svg {
+    width:14px;
+    height:14px;
+    stroke-width:2.4;
+}
+
+/* One port contract for every node type: fixed geometry, no media-scale coupling. */
+.node.workbench-node > .port,
+.node.workbench-node.image-node.has-image > .port,
+.node.workbench-node.group-node > .port {
+    top:50%;
+    width:var(--wb-port-size);
+    height:var(--wb-port-size);
+    box-sizing:border-box;
+    border:0;
+    background:transparent;
+    box-shadow:none;
+    opacity:1;
+    pointer-events:auto;
+    scale:none;
+    transform:translateY(-50%);
+    transform-origin:50% 50%;
+    transition:opacity .14s ease;
+}
+.node.workbench-node > .port.in,
+.node.workbench-node.image-node.has-image > .port.in,
+.node.workbench-node.group-node > .port.in { left:-60px; }
+.node.workbench-node > .port.out,
+.node.workbench-node.image-node.has-image > .port.out,
+.node.workbench-node.group-node > .port.out { right:-60px; }
+/* A hidden visual remains reachable through its fixed transparent hit region. */
+body:not(.canvas-port-dragging) .node.workbench-node:hover:not(:has(> .port:hover)) > .port > .port-visual,
+.node.workbench-node.selected > .port > .port-visual,
+.node.workbench-node > .port:hover > .port-visual,
+.node.workbench-node > .port:focus-visible > .port-visual,
+.node.workbench-node > .port.is-active > .port-visual,
+.node.workbench-node > .port.is-link-source > .port-visual,
+.node.workbench-node > .port[aria-expanded="true"] > .port-visual {
+    opacity:1;
+    scale:1;
+}
+/* Resize is secondary chrome too; fixed size avoids small image nodes shrinking it. */
+.node.workbench-node > .resize-handle,
+.node.workbench-node.image-node.has-image > .resize-handle,
+.node.workbench-node.group-node > .resize-handle {
+    right:7px;
+    bottom:7px;
+    width:var(--wb-resize-size);
+    height:var(--wb-resize-size);
+    box-sizing:border-box;
+    border:1px solid var(--line);
+    border-radius:8px;
+    color:var(--muted);
+    background:color-mix(in srgb, var(--panel) 90%, transparent);
+    box-shadow:none;
+    opacity:0;
+    scale:none;
+    transform:none;
+}
+.node.workbench-node:hover > .resize-handle,
+.node.workbench-node.selected > .resize-handle {
+    opacity:1;
+}
+.node.workbench-node > .resize-handle:hover {
+    color:var(--text);
+    border-color:var(--strong);
+    background:var(--panel);
+}
+
+/* Existing explicit generator modules keep their complete bodies and controls. */
+.node.workbench-node.generator-node .generator-body,
+.node.workbench-node.video-node .generator-body,
+.node.workbench-node.loop-smart-node .loop-smart-body,
+.node.workbench-node.prompt-node .prompt-node-card,
+.node.workbench-node.output-node .output-grid {
+    visibility:visible;
+}
+.node.workbench-node .gen-settings,
+.node.workbench-node .loop-smart-panel,
+.node.workbench-node .prompt-node-card {
+    border-color:var(--line);
+    border-radius:13px;
+    background:color-mix(in srgb, var(--soft) 62%, transparent);
+    box-shadow:none;
+}
+.node.workbench-node .gen-btn,
+.node.workbench-node .comfy-run,
+.node.workbench-node .llm-run,
+.node.workbench-node .gen-cascade-btn {
+    border-radius:13px;
+}
+.node.workbench-node .blank-image,
+.node.workbench-node .output-img-wrap,
+.node.workbench-node .media-card {
+    border-radius:12px;
+}
+
+/* One media-frame contract: natural aspect ratio, one clipping radius and no
+   second inner frame. This keeps image/video outputs flush with their card. */
+.node.workbench-node.output-node .output-img-wrap {
+    aspect-ratio:var(--media-card-ratio, auto);
+    box-sizing:border-box;
+    overflow:hidden;
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:var(--soft);
+}
+.node.workbench-node.output-node .output-img-wrap > img,
+.node.workbench-node.output-node .output-img-wrap > video {
+    display:block;
+    width:100%;
+    height:100%;
+    max-width:none;
+    max-height:none;
+    border:0;
+    border-radius:13px;
+    object-fit:contain;
+    background:transparent;
+}
+.node.workbench-node.output-node .output-img-wrap:hover,
+.node.workbench-node.output-node .output-img-wrap.selected {
+    border-color:var(--wb-node-border-active);
+}
+
+/* Content-only image nodes still use the shared outer shell. Keeping the state
+ * ring on the node (instead of the bitmap) prevents rounded corners from
+ * breaking when natural image dimensions round differently from node sizes. */
+.node.workbench-node.image-node.has-image,
+body.theme-dark .node.workbench-node.image-node.has-image,
+html.theme-dark .node.workbench-node.image-node.has-image {
+    min-height:0;
+    box-sizing:border-box;
+    border:1px solid var(--wb-node-border) !important;
+    border-radius:var(--wb-node-radius);
+    background:transparent !important;
+    box-shadow:none !important;
+}
+.node.workbench-node.image-node.has-image::before { content:none; }
+html.studio-theme-dark body .shell .node.workbench-node.image-node.has-image,
+body.studio-theme-dark .shell .node.workbench-node.image-node.has-image {
+    background:transparent !important;
+    border-width:1px !important;
+    border-style:solid !important;
+    box-shadow:none !important;
+}
+.node.workbench-node.image-node.has-image:hover {
+    border-color:var(--wb-node-border-active) !important;
+    box-shadow:none !important;
+}
+.node.workbench-node.image-node.has-image.selected {
+    border-color:var(--wb-node-border-active) !important;
+    box-shadow:0 0 0 1px var(--wb-node-border-active) !important;
+}
+html.studio-theme-dark body .shell .node.workbench-node.image-node.has-image:hover,
+body.studio-theme-dark .shell .node.workbench-node.image-node.has-image:hover,
+html.studio-theme-dark body .shell .node.workbench-node.image-node.has-image.selected,
+body.studio-theme-dark .shell .node.workbench-node.image-node.has-image.selected {
+    border-color:rgba(237,237,237,.82) !important;
+}
+html.studio-theme-dark body .shell .node.workbench-node.image-node.has-image:hover,
+body.studio-theme-dark .shell .node.workbench-node.image-node.has-image:hover {
+    box-shadow:none !important;
+}
+html.studio-theme-dark body .shell .node.workbench-node.image-node.has-image.selected,
+body.studio-theme-dark .shell .node.workbench-node.image-node.has-image.selected {
+    box-shadow:0 0 0 1px rgba(237,237,237,.72) !important;
+}
+.node.workbench-node.image-node.has-image > .node-head {
+    display:none;
+    height:0;
+    min-height:0;
+    flex-basis:0;
+    padding:0;
+    border:0;
+}
+.node.workbench-node.image-node.has-image > .node-body {
+    width:100%;
+    height:100%;
+    min-height:0;
+    box-sizing:border-box;
+    border-radius:calc(var(--wb-node-radius) - 1px);
+    overflow:visible !important;
+}
+.node.workbench-node.image-node.has-image .image-wrap,
+.node.workbench-node.image-node.has-image .image-preview-wrap {
+    width:100%;
+    height:100%;
+    min-height:0;
+    box-sizing:border-box;
+    border-radius:calc(var(--wb-node-radius) - 1px);
+    overflow:visible;
+}
+.node.workbench-node.image-node.has-image .image-wrap > img {
+    width:100% !important;
+    height:100% !important;
+    box-sizing:border-box;
+    border-radius:calc(var(--wb-node-radius) - 1px);
+}
+.node.workbench-node.image-node.has-image .image-wrap > .media-card {
+    width:100%;
+    height:100%;
+    min-height:0;
+    box-sizing:border-box;
+    border:0;
+    border-radius:inherit;
+    box-shadow:none;
+}
+.node.workbench-node.image-node.has-image .media-card img,
+.node.workbench-node.image-node.has-image .media-card video {
+    border:0 !important;
+    box-shadow:none !important;
+    outline:0 !important;
+}
+.node.workbench-node.image-node.has-image .image-wrap > img {
+    border:0 !important;
+    box-shadow:none !important;
+    outline:0 !important;
+}
+.node.workbench-node.image-node.has-image:hover .image-wrap > img {
+    border:0 !important;
+}
+.node.workbench-node.image-node.has-image.selected .image-wrap > img {
+    border:0 !important;
+    box-shadow:none !important;
+}
+.node.workbench-node.image-node.has-image .image-resolution-badge,
+.node.workbench-node.image-node.has-image .image-wrap > .mini-x,
+.node.workbench-node.image-node.has-image .video-card > .mini-x {
+    scale:none;
+}
+.node.workbench-node.image-node.has-image:hover > .resize-handle,
+.node.workbench-node.image-node.has-image.selected > .resize-handle {
+    opacity:1 !important;
+}
+
+/* Groups reuse the same state ring without the old protruding outline. */
+.node.workbench-node.group-node {
+    border:1px solid rgba(119,119,119,.35);
+    border-radius:var(--wb-node-radius);
+    background:color-mix(in srgb, var(--panel) 46%, transparent);
+    box-shadow:0 10px 30px rgba(0,0,0,.06);
+    outline:0;
+}
+.node.workbench-node.group-node:hover { border-color:var(--strong); }
+.node.workbench-node.group-node.selected {
+    border-color:var(--strong);
+    box-shadow:var(--wb-node-shadow-selected);
+    outline:0;
+}
+.node.workbench-node.group-node > .node-head { display:none; }
+
+/* The same metadata typography and zoom as a filled image, with no
+ * header space taken from the module's existing controls. */
+.node.workbench-node.has-outside-module-head > .node-head.canvas-module-head {
+    position:absolute;
+    display:flex;
+    left:0;
+    right:0;
+    top:calc(-24px / var(--canvas-viewport-scale, 1));
+    height:calc(var(--canvas-image-meta-line-height) / var(--canvas-viewport-scale, 1));
+    min-height:0;
+    flex:none;
+    padding:0;
+    gap:calc(8px / var(--canvas-viewport-scale, 1));
+    border:0;
+    border-radius:0 !important;
+    background:transparent !important;
+    overflow:visible !important;
+    z-index:7;
+}
+.canvas-module-head.image-node-meta-row > .image-name-badge {
+    height:100%;
+    font:inherit;
+    letter-spacing:inherit;
+    text-transform:inherit;
+    color:inherit !important;
+    cursor:move;
+    opacity:1 !important;
+}
+.canvas-module-head-actions { display:contents; }
+.node.workbench-node.has-outside-module-head:hover > .node-head.canvas-module-head,
+.node.workbench-node.has-outside-module-head.selected > .node-head.canvas-module-head { padding-right:calc(34px / var(--canvas-viewport-scale, 1)); box-sizing:border-box; }
+.node.workbench-node.has-outside-module-head > .node-body,
+.node.workbench-node.has-outside-module-head > .canvas-compact-body { border-radius:calc(var(--wb-node-radius) - 1px); }
+.node.workbench-node.has-outside-module-head > .node-head .node-delete-btn {
+    position:absolute;
+    right:0;
+    top:auto;
+    /* Clear the node's world-space border even at the maximum canvas zoom. */
+    bottom:1px;
+    transform:none;
+    width:calc(var(--wb-chrome-size) / var(--canvas-viewport-scale, 1));
+    min-width:calc(var(--wb-chrome-size) / var(--canvas-viewport-scale, 1));
+    height:calc(var(--wb-chrome-size) / var(--canvas-viewport-scale, 1));
+    min-height:calc(var(--wb-chrome-size) / var(--canvas-viewport-scale, 1));
+    flex-basis:calc(var(--wb-chrome-size) / var(--canvas-viewport-scale, 1));
+    box-sizing:border-box;
+    padding:0;
+    border-width:calc(1px / var(--canvas-viewport-scale, 1));
+    border-radius:calc(10px / var(--canvas-viewport-scale, 1));
+}
+.node.workbench-node.has-outside-module-head > .node-head .node-delete-btn svg,
+.node.workbench-node.has-outside-module-head > .node-head .node-delete-btn i {
+    width:calc(14px / var(--canvas-viewport-scale, 1));
+    min-width:calc(14px / var(--canvas-viewport-scale, 1));
+    height:calc(14px / var(--canvas-viewport-scale, 1));
+    min-height:calc(14px / var(--canvas-viewport-scale, 1));
+}
+.node.workbench-node.image-node.has-outside-module-head { min-height:298px; }
+.node.workbench-node.prompt-node.has-outside-module-head { min-height:182px; }
+.node.workbench-node.generator-node.has-outside-module-head { min-height:320px; }
+.node.workbench-node.loop-smart-node.has-outside-module-head { min-height:170px; }
+.node.workbench-node.loop-smart-node.has-outside-module-head > .node-body { padding:12px; }
+
+/* Shared connection language, including a generous invisible hit target. */
+.links .link { stroke-width:1.6; }
+.links .link.link-active,
+.links .link.link-run-active { stroke-width:1.9; }
+.links .link-hit { stroke-width:14; }
+.link-delete {
+    width:16px;
+    height:16px;
+    border-radius:8px;
+    opacity:.58;
+}
+.link-delete.visible,
+.link-delete.hover { opacity:1; }
+
+/* Keep secondary chrome out of the way during board gestures. */
+body.canvas-board-pan .node.workbench-node .node-delete-btn,
+body.canvas-node-drag .node.workbench-node .node-delete-btn,
+body.canvas-node-resize .node.workbench-node .node-delete-btn,
+body.canvas-selecting .node.workbench-node .node-delete-btn,
+body.canvas-board-pan .node.workbench-node > .port,
+body.canvas-node-drag .node.workbench-node > .port,
+body.canvas-node-resize .node.workbench-node > .port,
+body.canvas-selecting .node.workbench-node > .port {
+    opacity:0 !important;
+    pointer-events:none !important;
+}
+
+:where(html[data-studio-reduced-motion="true"]) {
+    .node.workbench-node,
+    .node.workbench-node *,
+    .links .link,
+    .link-delete { transition-duration:.01ms !important; }
+}

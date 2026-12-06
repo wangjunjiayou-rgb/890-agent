@@ -1,0 +1,44 @@
+.la-browser-dialog { width:min(520px,calc(100vw - 28px)); max-height:calc(100dvh - 32px); }
+.la-browser-dialog[open] { display:flex; flex-direction:column; }
+@media(min-width:900px){
+    body.chat-content-full .la-browser-dialog[open]:not(:modal){width:calc(100% - var(--chat-rail-width,0px))}
+    body.chat-content-full:has(.la-browser-dialog[open]:not(:modal)) .chat-shell{margin-right:0}
+}
+.la-browser-dialog[open]:modal { margin-block:16px auto; }
+.la-browser-dialog .la-dialog-head { flex:none; padding:14px 16px; }
+.la-browser-dialog .la-dialog-head h2 { font-size:15px; font-weight:600; }
+.la-browser-dismiss { border:0; color:var(--chat-muted); background:transparent; }
+.la-browser-body { display:flex; flex-direction:column; gap:12px; min-height:0; overflow:auto; padding:16px; }
+.la-browser-navigation { display:flex; align-items:center; gap:4px; min-width:0; }
+.la-browser-navigation[hidden],.la-browser-nav-button[hidden] { display:none; }
+.la-browser-nav-button { display:grid; place-items:center; width:28px; height:28px; flex:none; padding:0; border:0; border-radius:6px; background:transparent; color:var(--chat-text); cursor:pointer; }
+.la-browser-nav-button:hover:not(:disabled) { background:var(--chat-soft); }
+.la-browser-nav-button:disabled { opacity:.4; cursor:default; }
+.la-browser-nav-button svg { width:16px; height:16px; }
+.la-browser-address { flex:1; min-width:0; height:30px; padding:0 9px; box-sizing:border-box; border:1px solid var(--chat-line); border-radius:7px; background:var(--chat-panel-2); color:var(--chat-text); font:inherit; }
+.la-browser-status { font-size:var(--text-base,14px); font-weight:550; }
+.la-browser-status:is([data-status="needs_review"],[data-status="interrupted"]) { color:#bb5a2a; }
+.la-browser-description,.la-browser-isolation { margin:0; color:var(--chat-muted); font-size:var(--text-sm,13px); line-height:1.65; overflow-wrap:anywhere; }
+.la-browser-isolation { font-size:var(--text-xs,12px); }
+.la-browser-tabs { display:flex; flex-direction:column; gap:6px; padding:0; margin:0; list-style:none; }
+.la-browser-tab { padding:10px 12px; min-width:0; border:1px solid var(--chat-line); border-radius:9px; background:var(--chat-panel-2); }
+.la-browser-tab-head { display:flex; align-items:center; gap:8px; min-width:0; }
+.la-browser-tab-head strong { flex:1; min-width:0; font-size:var(--text-sm,13px); font-weight:500; overflow-wrap:anywhere; }
+.la-browser-tab-current { flex:none; padding:2px 6px; border-radius:5px; background:var(--chat-active-bg); color:var(--chat-active-text); font-size:11px; }
+.la-browser-url { display:block; margin-top:4px; color:var(--chat-muted); font-size:var(--text-xs,12px); line-height:1.5; white-space:normal; overflow-wrap:anywhere; }
+.la-browser-review { display:flex; align-items:flex-start; gap:8px; padding:10px 12px; border:1px solid var(--chat-line-2); border-radius:9px; background:var(--chat-soft); font-size:var(--text-xs,12px); line-height:1.65; }
+.la-browser-review input { flex:none; margin:4px 0 0; accent-color:var(--chat-strong); }
+.la-browser-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.la-browser-foot { flex:none; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 16px; border-top:1px solid var(--chat-line); color:var(--chat-muted); font-size:11px; }
+.la-browser-foot .la-button { min-height:28px; border:0; background:transparent; color:var(--chat-muted); }
+.la-browser-viewport { position:relative; flex:none; overflow:hidden; background:var(--chat-panel-2); border-radius:6px; }
+.la-browser-viewport img { display:block; width:100%; height:auto; user-select:none; }
+.la-browser-viewport img.editable { touch-action:none; cursor:crosshair; }
+.la-browser-viewport [hidden], .la-browser-viewport[hidden] { display:none; }
+.la-browser-viewport-keyboard { position:absolute; top:0; left:0; width:1px; height:1px; opacity:0; padding:0; border:0; }
+.la-browser-viewport .la-hint { margin:12px; }
+@media (min-width:900px) {
+    dialog.la-browser-dialog[open]:not(:modal) { position:fixed; inset:0 0 0 auto; z-index:60; width:min(50vw,880px); height:100%; max-height:100%; max-width:none; box-sizing:border-box; margin:0; border-radius:0; }
+    body:has(.la-browser-dialog[open]:not(:modal)) .chat-shell { margin-right:min(50vw,880px); }
+    .la-browser-dialog[open]:not(:modal) .la-browser-body { flex:1; }
+}

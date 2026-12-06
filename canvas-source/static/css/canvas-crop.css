@@ -1,0 +1,36 @@
+.canvas-crop-overlay { position:fixed; z-index:180; overflow:visible; pointer-events:none; }
+body:has(> .canvas-crop-overlay) .node .unified-image-toolbar { visibility:hidden;pointer-events:none; }
+#nodes .node.image-node.has-image.canvas-crop-source-hidden,
+#nodes .canvas-crop-source-hidden.image-wrap,
+#nodes .canvas-crop-source-hidden.smart-group-media-item,
+#nodes .canvas-crop-source-hidden.smart-group-image-surface,
+#nodes .canvas-crop-source-hidden.output-img-wrap { border-color:transparent !important;outline:0 !important;box-shadow:none !important;background:transparent !important; }
+.canvas-crop-source-hidden > .port,
+.canvas-crop-source-hidden > .resize-handle,
+.canvas-crop-source-hidden > .mini-x { visibility:hidden !important;pointer-events:none !important; }
+.canvas-crop-surface { position:absolute; inset:0; overflow:hidden; pointer-events:auto; }
+.canvas-crop-surface img { display:block; width:100%; height:100%; user-select:none; pointer-events:none; }
+.canvas-crop-surface [data-shade] { position:absolute; background:rgba(0,0,0,.48); pointer-events:none; }
+.canvas-crop-frame { position:absolute; box-sizing:border-box; border:1px solid #438bfa; cursor:move; pointer-events:auto; touch-action:none; }
+.canvas-crop-grid { position:absolute; inset:0; pointer-events:none; background:linear-gradient(to right,transparent calc(33.333% - .5px),#ffffff80 calc(33.333% - .5px),#ffffff80 calc(33.333% + .5px),transparent calc(33.333% + .5px),transparent calc(66.666% - .5px),#ffffff80 calc(66.666% - .5px),#ffffff80 calc(66.666% + .5px),transparent calc(66.666% + .5px)),linear-gradient(to bottom,transparent calc(33.333% - .5px),#ffffff80 calc(33.333% - .5px),#ffffff80 calc(33.333% + .5px),transparent calc(33.333% + .5px),transparent calc(66.666% - .5px),#ffffff80 calc(66.666% - .5px),#ffffff80 calc(66.666% + .5px),transparent calc(66.666% + .5px)); }
+.canvas-crop-frame .canvas-crop-handle { position:absolute; box-sizing:border-box; width:10px; height:10px; min-height:0; padding:0; border:1px solid #666666; border-radius:50%; background:white; box-shadow:none; pointer-events:auto; touch-action:none; z-index:3; }
+.canvas-crop-handle.nw { left:-5px;top:-5px;cursor:nwse-resize; }.canvas-crop-handle.ne { right:-5px;top:-5px;cursor:nesw-resize; }.canvas-crop-handle.sw { left:-5px;bottom:-5px;cursor:nesw-resize; }.canvas-crop-handle.se { right:-5px;bottom:-5px;cursor:nwse-resize; }
+.canvas-crop-frame .canvas-crop-handle.n,.canvas-crop-frame .canvas-crop-handle.s { left:10px;right:10px;width:auto;height:8px;border:0;border-radius:0;background:transparent;cursor:ns-resize;z-index:2; }.canvas-crop-handle.n { top:-4px; }.canvas-crop-handle.s { bottom:-4px; }
+.canvas-crop-frame .canvas-crop-handle.w,.canvas-crop-frame .canvas-crop-handle.e { top:10px;bottom:10px;height:auto;width:8px;border:0;border-radius:0;background:transparent;cursor:ew-resize;z-index:2; }.canvas-crop-handle.w { left:-4px; }.canvas-crop-handle.e { right:-4px; }
+.canvas-crop-panel { position:fixed; z-index:190; display:flex; flex-direction:column; box-sizing:border-box; width:260px; padding:14px 12px 12px; border:1px solid var(--line); border-radius:16px; background:var(--card-solid); color:var(--text); box-shadow:0 12px 32px var(--shadow); font-family:inherit; font-size:13px; line-height:20px; font-weight:400; }
+.canvas-crop-panel header { flex:none; margin-bottom:14px; }.canvas-crop-panel h2 { margin:0;font-size:14px;line-height:20px;font-weight:750; }
+.canvas-crop-dimensions { display:flex; align-items:center; gap:5px; flex:none; margin-bottom:17px; }
+.canvas-crop-dimensions label { display:flex; align-items:center; min-width:0; flex:1; gap:6px; padding:7px 8px; border-radius:8px; background:var(--soft); color:var(--muted); }
+.canvas-crop-dimensions input { display:block; width:100%;min-width:0;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent;color:var(--text);font:inherit;appearance:textfield; }
+.canvas-crop-dimensions input::-webkit-inner-spin-button,.canvas-crop-dimensions input::-webkit-outer-spin-button { appearance:none;margin:0; }
+.canvas-crop-panel [data-crop-lock] { flex:none;display:flex;align-items:center;justify-content:center;width:24px;height:30px;min-height:0;padding:0;border:0;border-radius:6px;background:transparent;color:var(--muted);cursor:pointer; }
+.canvas-crop-panel [data-crop-lock][aria-pressed=true] { color:var(--text);background:var(--soft); }
+.canvas-crop-presets { min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin; }.canvas-crop-presets>p { margin:0 0 7px;color:var(--muted); }
+.canvas-crop-ratios { display:flex;flex-direction:column; }.canvas-crop-ratios button { display:flex;align-items:center;gap:8px;flex:none;height:31px;padding:2px 0;border:0;border-radius:7px;background:transparent;color:var(--text);font:inherit;text-align:left;cursor:pointer; }
+.canvas-crop-ratios button:hover { background:var(--soft); }.canvas-crop-check { width:14px;flex:none;text-align:center; }
+.canvas-crop-ratios i { width:18px;height:22px;position:relative;flex:none;background:var(--soft);border-radius:4px; }.canvas-crop-ratios i::after { content:'';position:absolute;width:min(12px,calc(14px * var(--ratio)));height:min(14px,calc(12px / var(--ratio)));left:50%;top:50%;transform:translate(-50%,-50%);border:1px solid var(--muted);border-radius:3px; }
+.canvas-crop-error { margin:8px 0 0;color:var(--muted);font-size:12px;line-height:18px; }.canvas-crop-error[hidden] { display:none; }
+.canvas-crop-panel footer { display:flex;gap:8px;flex:none;margin-top:14px; }.canvas-crop-panel footer button { flex:1;min-height:34px;border:1px solid var(--line);border-radius:9px;background:var(--card-solid);color:var(--text);font:inherit;cursor:pointer; }
+.canvas-crop-panel footer [data-crop-complete] { background:var(--strong);color:var(--strong-text,var(--card-solid));border-color:var(--strong); }
+.canvas-crop-panel footer button:hover { background:var(--soft); }.canvas-crop-panel footer [data-crop-complete]:hover { background:var(--strong);color:var(--strong-text,var(--card-solid));filter:brightness(1.08); }
+.canvas-crop-panel button:disabled,.canvas-crop-panel input:disabled { opacity:.45;cursor:default; }.canvas-crop-panel :focus-visible,.canvas-crop-handle:focus-visible { outline:2px solid #438bfa;outline-offset:2px; }

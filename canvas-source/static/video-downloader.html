@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN" data-studio-scale="off">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/static/images/logo.png" type="image/png">
+    <title>微信视频号/抖音视频下载</title>
+    <script>
+        (function(){
+            try {
+                if(window.self === window.top) {
+                    window.location.replace('/?page=video-downloader');
+                    return;
+                }
+                var theme = localStorage.getItem('studio_theme') || localStorage.getItem('canvas_theme') || 'light';
+                if(theme === 'dark') document.documentElement.classList.add('studio-theme-dark');
+            } catch(e) {}
+        })();
+    </script>
+    <script src="/static/vendor/js/lucide.js?v=2026.09.29.1795445525"></script>
+    <script src="/static/js/theme.js?v=530dd721242f"></script>
+    <link rel="stylesheet" href="/static/css/video-downloader.css?v=2026.09.29.1795445521">
+    <script src="/static/js/workbench-session.js?v=2026.09.29.1795445524"></script>
+<link rel="stylesheet" href="/static/vendor/openai-ui/tokens.css?v=2026.09.29.1795445529">
+<link rel="stylesheet" href="/static/css/ui-select.css?v=5851720f2a19">
+<script defer data-auto-enhance src="/static/js/ui-select.js?v=eaa8490a01a9"></script>
+</head>
+<body>
+    <main class="page-shell">
+        <button id="backToSkillMarket" class="skill-market-back" type="button"><i data-lucide="arrow-left"></i><span>返回技能广场</span></button>
+
+        <header class="page-head">
+            <div class="eyebrow">WECHAT CHANNEL / DOUYIN VIDEO DOWNLOADER</div>
+            <h1>微信视频号/抖音视频下载</h1>
+            <p>粘贴分享文案或链接，自动识别平台并直接保存 MP4 视频。</p>
+        </header>
+
+        <section class="download-card" aria-label="微信视频号或抖音视频下载">
+            <form id="downloadForm" class="download-form">
+                <label class="sr-only" for="shareText">微信视频号或抖音分享文案或链接</label>
+                <input id="shareText" type="text" maxlength="8000" autocomplete="off" placeholder="微信视频号或抖音分享文案/链接">
+                <button id="downloadBtn" class="primary-btn" type="submit"><i data-lucide="download"></i><span>下载</span></button>
+            </form>
+            <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+            <p class="legal-note">仅用于下载你拥有版权或已获授权的公开内容；图文、直播、合集和私密内容暂不支持。</p>
+        </section>
+    </main>
+    <script src="/static/js/video-downloader.js?v=2026.09.29.1795445524"></script>
+</body>
+</html>

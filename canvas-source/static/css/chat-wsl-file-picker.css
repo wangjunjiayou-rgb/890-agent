@@ -1,0 +1,10 @@
+.la-wsl-file-action[hidden] { display:none !important; }
+.la-wsl-file-picker { width:min(480px,calc(100vw - 32px)); }
+.la-wsl-file-picker .la-dialog-body { gap:12px; }
+.la-wsl-file-nav,.la-wsl-file-row { display:flex; align-items:center; gap:8px; }
+.la-wsl-file-nav input { min-width:0; flex:1; font:inherit; color:inherit; background:transparent; border:0; }
+.la-wsl-file-list { max-height:min(38vh,320px); overflow-y:auto; }
+.la-wsl-file-row { box-sizing:border-box; width:100%; padding:6px 8px; border:0; border-radius:6px; background:transparent; color:inherit; text-align:left; overflow-wrap:anywhere; cursor:pointer; font:inherit; }
+.la-wsl-file-row:hover,.la-wsl-file-row:focus-within { background:var(--chat-soft); }
+.la-wsl-file-row input { margin:0; }
+.la-wsl-folder-icon { width:13px; text-align:center; }

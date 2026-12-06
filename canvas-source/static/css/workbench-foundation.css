@@ -1,0 +1,53 @@
+/* Tool-page chrome shares the same type hierarchy as Agent. Media, canvas nodes,
+   document previews and editable/generated content retain their own typography. */
+html[data-studio-tools] {
+    --studio-ui-panel:var(--studio-light-panel);
+    --studio-ui-soft:var(--studio-light-input);
+    --studio-ui-line:var(--studio-light-line);
+    --studio-ui-text:var(--studio-light-text);
+    --studio-ui-muted:var(--studio-light-muted);
+    --studio-ui-strong:var(--studio-light-strong);
+    --studio-ui-on-strong:var(--studio-light-on-strong);
+}
+html[data-studio-tools]:is(.studio-theme-dark,.theme-dark) {
+    --studio-ui-panel:var(--studio-dark-panel);
+    --studio-ui-soft:var(--studio-dark-input);
+    --studio-ui-line:var(--studio-dark-line);
+    --studio-ui-text:var(--studio-dark-text);
+    --studio-ui-muted:var(--studio-dark-muted);
+    --studio-ui-strong:var(--studio-dark-strong);
+    --studio-ui-on-strong:var(--studio-dark-on-strong);
+}
+html[data-studio-tools] body :is(.container-box>header h1,.studio-head h1,.page-head h1,.page-head .title,.landing-copy>h1,.page-header h1,.asset-title) {
+    font-size:22px!important; font-weight:600!important; font-style:normal!important;
+    letter-spacing:0!important; line-height:1.35!important; text-transform:none!important;
+}
+html[data-studio-tools] body :is(.container-box>header p,.container-box>header nav,.eyebrow,.section-kicker,.page-head .sub,.panel-head>div>span,.context-panel header div>span,.dialog-head>div>span) {
+    font-size:12px!important; font-weight:400!important; letter-spacing:0!important;
+    font-style:normal!important; text-transform:none!important; color:var(--studio-ui-muted);
+}
+html[data-studio-tools] body :is(.container-box h2,.container-box h3,.panel-head h2,.catalog-heading h2,.editor-title,.panel-title strong,.side-title,.side-section-title,.card-title strong,.subsection-head strong,.context-title strong,.control-label):not(:where(#generatedText,.skill-markdown *,[data-history-ts] *)) {
+    font-size:14px!important; font-weight:600!important; letter-spacing:0!important;
+    font-style:normal!important; text-transform:none!important; line-height:1.5!important;
+}
+html[data-studio-tools] body :is(.container-box,.layout-container) :is(label,.uppercase):not(:where(#masonry *,[data-history-ts] *,#generatedText)) {
+    font-size:13px!important; font-weight:400!important; letter-spacing:0!important; text-transform:none!important;
+}
+html[data-studio-tools] body :is(.primary-btn,.secondary-btn,.action-btn,.small-action,.hbm-btn,.skill-market-back,.button,.asset-btn,.asset-tabs button,.scope-tabs button,.category-tabs button,.dialog-actions button,.container-box button,.layout-container button) {
+    font-size:13px!important; font-weight:500!important; letter-spacing:0!important; text-transform:none!important; font-style:normal!important;
+}
+html[data-studio-tools] body :is(.primary-btn,.secondary-btn,.action-btn,.small-action,.hbm-btn,.skill-market-back,.button,.asset-btn,.asset-tabs button,.dialog-actions button,.container-box button,.layout-container button)>:is(span,strong) {
+    font-size:inherit!important; font-weight:inherit!important; letter-spacing:0!important; text-transform:none!important;
+}
+html[data-studio-tools] body :is(.primary-btn,.secondary-btn,.action-btn,.small-action,.hbm-btn,.skill-market-back,.button,.asset-btn,.asset-tabs button,.dialog-actions button,.container-box button,.layout-container button)>svg.lucide {
+    width:16px!important; height:16px!important; stroke-width:1.75!important; color:inherit!important; flex:none;
+}
+html[data-studio-tools] body :is(.container-box,.layout-container) :is(input:not([type=range]):not([type=color]):not([type=checkbox]),textarea,select) {
+    font-size:14px!important; font-weight:400!important; letter-spacing:0!important;
+}
+html[data-studio-tools] body .hbm-btn:not(.hbm-danger) {
+    background:var(--studio-ui-panel)!important; color:var(--studio-ui-text)!important; border-color:var(--studio-ui-line)!important;
+}
+html[data-studio-tools] body .hbm-btn:not(.hbm-danger):hover { background:var(--studio-ui-soft)!important; }
+html[data-studio-tools] body .hbm-btn.hbm-primary { background:var(--studio-ui-strong)!important; color:var(--studio-ui-on-strong)!important; border-color:var(--studio-ui-strong)!important; }
+html[data-studio-tools] body .hbm-count { color:var(--studio-ui-muted)!important; font-size:12px!important; font-weight:400!important; letter-spacing:0!important; text-transform:none!important; }

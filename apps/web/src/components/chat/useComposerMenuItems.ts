@@ -67,6 +67,7 @@ const EMPTY_PULL_REQUEST_LIST_TARGETS: ReadonlyArray<EnvironmentQueryTarget<Pull
 export function useComposerMenuItems({
   domesticToolsAvailable,
   installedSkills,
+  domesticMentions,
   composerTrigger,
   environmentId,
   linkedEnvironments,
@@ -88,6 +89,7 @@ export function useComposerMenuItems({
   modelMentions,
 }: {
   readonly domesticToolsAvailable: boolean;
+  readonly domesticMentions: ServerProvider["skills"];
   readonly installedSkills: DomesticSkillState[];
   readonly composerTrigger: ComposerTrigger | null;
   readonly environmentId: EnvironmentId;
@@ -262,10 +264,10 @@ export function useComposerMenuItems({
       const builtInSlashCommandItems = [
         ...(domesticToolsAvailable && questionAttachmentTarget === null
           ? ([
-              ...installedSkills.filter(row=>row.installed).map(({id})=>({
-                id:"slash:"+id,type:"slash-command" as const,command:id,label:domesticSkills[id].name,
-                description:domesticSkills[id].name+" · "+domesticSkills[id].detail,
-              })),
+              ...(installedSkills.some((row) => row.id === "video" && row.installed)
+                ? [{ id: "slash:video", type: "slash-command" as const, command: "video" as const,
+                    label: domesticSkills.video.name, description: domesticSkills.video.name + " · " + domesticSkills.video.detail }]
+                : []),
               { id: "slash:mcp", type: "slash-command", command: "mcp", label: "查看连接器", description: "查看连接器 · 管理本机已添加的服务" },
             ] as const)
           : []),
@@ -340,13 +342,19 @@ export function useComposerMenuItems({
           (item.command.name !== "clear" || !freshSessionAvailable),
       );
       const slashCommandItems = slashCommandItemsForPromptPosition(
-        [...builtInSlashCommandItems, ...visibleProviderSlashCommandItems, ...skillItems],
+        [
+          ...(questionAttachmentTarget === null ? domesticMentions.map((skill) => ({
+            id: `skill:domestic:${skill.name}`, type: "skill" as const, provider: selectedProvider,
+            skill, label: formatProviderSkillDisplayName(skill), description: skill.description ?? "",
+          })) : []),
+          ...builtInSlashCommandItems, ...visibleProviderSlashCommandItems, ...skillItems,
+        ],
         composerTrigger.rangeStart === 0,
       );
       return searchSlashCommandItems(slashCommandItems, query);
     }
     if (composerTrigger.kind === "skill") {
-      return searchProviderSkills(selectedProviderSkills, composerTrigger.query).map((skill) => ({
+      return searchProviderSkills([...domesticMentions, ...selectedProviderSkills], composerTrigger.query).map((skill) => ({
         id: `skill:${selectedProvider}:${skill.name}`,
         type: "skill" as const,
         provider: selectedProvider,

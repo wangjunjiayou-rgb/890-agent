@@ -1,4 +1,5 @@
 import * as Apimart from "./methods/apimart.ts";
+import * as Canvas from "./methods/canvas.ts";
 import * as LocalVideo from "./methods/videoDownload.ts";
 import * as Skills from "./methods/domesticSkills.ts";
 import {initializeSkillProfile} from "./methods/skillStore.ts";
@@ -116,6 +117,7 @@ export const installDesktopIpcHandlers = Effect.fn("desktop.ipc.installHandlers"
   if (DesktopEnvironment.allowsDevelopmentApiSettings(skillEnvironment)) {
     yield* Effect.promise(()=>initializeSkillProfile(skillEnvironment.path.join(skillEnvironment.stateDir,"domestic-skills")));
     yield* ipc.handle(Apimart.isConfigured);
+    yield* ipc.handle(Canvas.control);
     yield* ipc.handle(Apimart.save);
     yield* ipc.handle(Apimart.test);
     yield* ipc.handle(Skills.list);

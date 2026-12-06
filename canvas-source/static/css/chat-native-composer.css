@@ -1,0 +1,9 @@
+body #messageInput.chat-native-composer {
+    box-sizing:border-box; flex:1 1 auto; width:100%; min-height:24px; margin:0; padding:0;
+    border:0; border-radius:0; outline:none; background:transparent; color:var(--chat-text);
+    font:inherit; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; overflow-y:auto;
+}
+body #messageInput.chat-native-composer[aria-disabled="true"] { cursor:default; }
+body #messageInputLegacy[hidden] { display:none; }
+.chat-native-composer .review-mention-chip[data-mention-kind="app"] { color:var(--studio-accent,#3478dc); font-weight:600; }
+.chat-native-composer .review-mention-chip[data-mention-kind="app"] .review-mention-icon svg { width:1em; height:1em; }

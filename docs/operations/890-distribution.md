@@ -42,11 +42,20 @@ Windows 安装包默认在源码所在卷的 `890-build-stage` 临时目录生�
 
 第一条命令核对清单、安装包内嵌版本、文件名、大小、SHA-512 和差分索引。第二条命令通过部署机上已配置的 SSH 身份暂存并上传版本文件，从公网直连核对安装包、差分索引和单段 Range 响应，然后一次切换更新清单和固定下载入口。脚本在两项公开入口均通过回读后输出 `Published and verified`。连接中断时可对同一候选重跑第二条命令。已公开的同版本文件受到内容校验保护，低于当前内测版本的清单也会被拒绝。
 
-使用上海下载线路时，先把带版本号的 Windows 安装包及其同名 .blockmap 上传至发行方自己的上海存储桶，并为这两个发行文件开启公开读取。发布命令追加 -ShanghaiMirror，将校验上海文件，再切换官网入口。官网继续提供 latest.yml。要为某一版恢复香港下载，可移除服务器该版本 .releases/<版本> 目录内的 .shanghai 标记。
+使用上海下载线路时，先把带版本号的 Windows 安装包及其同名 .blockmap 上传至上海专用存储桶 890agent-desktop-releases-1310714116，并为这两个发行文件开启公开读取。发布命令追加 -ShanghaiMirror，将校验上海文件，再切换官网入口。官网继续提供 latest.yml。要为某一版恢复香港下载，可移除服务器该版本 .releases/<版本> 目录内的 .shanghai 标记。
 
 发布验证成功后，把固定下载链接发给首次安装的 Windows x64 客户。后续发布继续使用同一链接，已安装该内测版的客户可以在应用内获取更新。[下载 890 Agent Windows x64 内测版](https://890agent.com/updates/desktop/beta/windows-x64/download.exe)
 
-## 在 890 自有 Mac 上构建官网内测包
+## Windows 和两种 Mac 的内测维护
+
+一个内测版本对应一个源码提交和一份中文更新说明。共用的聊天、技能库和连接器逻辑改一次。涉及本机可执行文件、系统权限和安装升级的改动，分别检查 Windows x64、Mac arm64 和 Mac x64。为每个包记录版本、提交、目标架构和最终文件的 SHA-256。某个平台重试时继续使用同一提交；如果改了源码，将所有拟作为同版分发的候选从新提交重建。
+
+1. 从经凭据检查的候选创建构建分支，例如 `build/internal-mac/1.0.0-dev.2`。分支最后一段是内测版本。两个标准 macOS runner 各自从此次推送的提交生成一个临时签名的 DMG。Windows 使用同一提交和版本，沿用 Windows NSIS 构建及验证流程。
+2. 两个 Mac 作业分别挂载自己的 DMG，检查应用签名、内嵌版本、应用及引擎的 CPU 架构，再运行内置引擎。GitHub Actions 仅保存三天的加密 DMG 和校验文件。仓库变量 `INTERNAL_DMG_CERT` 只放接收方的 PEM 公钥证书。保管私钥的内测负责人使用 `openssl cms -decrypt -binary -inform DER -in 文件.dmg.cms -recip 公钥证书.pem -inkey 私钥.pem -out 文件.dmg` 解包，并对照 SHA-256。
+3. 内测人员打开「关于本机」看芯片。Apple M 系列使用 arm64，Intel 使用 x64。将 DMG 中的应用拖到「应用程序」。未公证版本第一次打开时可能需要在系统设置中对已核实来源的应用点「仍要打开」。受管理设备遵循公司的安装策略。
+4. 本次国内测试版在 Windows x64、Mac arm64 和 Mac x64 均通过整体验收后一起发布。Windows 沿用应用内更新。两种 Mac 沿用 GitHub Actions 临时签名 DMG，通过官网按芯片手动下载安装。分别验证全新安装和覆盖旧版后能启动、原有项目可打开，再从官网匿名回读并校验两个 DMG 的 SHA-256。官网升级说明写明 Mac 需要手动下载。仅发布 DMG 时保留原有自动更新清单。
+
+## 在 890 自有 Mac 上构建支持应用内更新的签名包
 
 使用包含当次 890 改动的本地源码。在构建机安装仓库锁定的 Node 和 pnpm、Vite+、Xcode 命令行工具及 Rust。运行 `vp install --frozen-lockfile` 安装依赖，运行 `rustup target add aarch64-apple-darwin x86_64-apple-darwin` 安装两种桌面架构所需的 Rust 目标。可分别在对应架构的 Mac 上运行同一入口。
 

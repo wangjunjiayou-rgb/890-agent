@@ -1,0 +1,11 @@
+.canvas-text-result { position:absolute; z-index:13; overflow:hidden; border:1px solid var(--line); border-radius:16px; background:linear-gradient(125deg, var(--soft-2), var(--card-solid) 46%, var(--line)); color:var(--text); display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:10px; padding:20px; box-shadow:0 8px 30px var(--shadow); }
+.canvas-text-result[hidden] { display:none; }
+.canvas-text-result[data-status="running"]::before { content:''; position:absolute; inset:0; background:linear-gradient(110deg, transparent 20%, color-mix(in srgb, var(--card-solid) 65%, transparent) 48%, transparent 75%); transform:translateX(-100%); animation:canvas-text-result-shimmer 2.4s ease-in-out infinite; pointer-events:none; }
+.canvas-text-result-label { position:relative; padding:7px 14px; border:1px solid var(--line); border-radius:999px; background:var(--panel); color:var(--muted); font-size:14px; line-height:1.3; font-weight:650; box-shadow:0 3px 12px var(--shadow); }
+.canvas-text-result-message { position:relative; max-width:100%; text-align:center; font-size:13px; line-height:1.5; color:var(--muted); overflow-wrap:anywhere; }
+.canvas-text-result button { position:relative; min-height:34px; border:1px solid var(--line-2); border-radius:10px; padding:7px 14px; color:var(--text); background:var(--card-solid); font-size:13px; font-weight:650; cursor:pointer; }
+.canvas-text-result button:hover { background:var(--soft); }
+.canvas-text-result button:focus-visible { outline:2px solid var(--strong); outline-offset:3px; }
+.canvas-text-result button[hidden], .canvas-text-result-message[hidden] { display:none; }
+@keyframes canvas-text-result-shimmer { to { transform:translateX(100%); } }
+:where(html[data-studio-reduced-motion="true"]) { .canvas-text-result[data-status="running"]::before { animation:none; } }

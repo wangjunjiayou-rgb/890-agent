@@ -1,0 +1,62 @@
+/* Installed desktop 26.1007.71326 inline editor; evidence in the R21 frontend QA report. */
+html body:not(.chat-embed-panel) .bubble.user.chat-latest-edit-bubble {
+    width:100%; max-width:100%!important; padding:1px!important;
+    background:transparent!important; color:var(--chat-text); border-radius:0;
+}
+body .chat-latest-edit-form {
+    display:flex; position:relative; flex-direction:column; width:100%; min-width:0;
+    margin:0; border:0; border-radius:20px; color:var(--chat-text);
+    background:color-mix(in oklab,var(--chat-text) 5%,transparent);
+}
+html:is(.studio-theme-dark,.theme-dark) .chat-latest-edit-form,
+body:is(.studio-theme-dark,.theme-dark) .chat-latest-edit-form { background:#303030; }
+body .chat-latest-edit-input {
+    display:block; box-sizing:border-box; width:100%; min-width:0; min-height:45px;
+    margin:0 0 8px; padding:12px 12px 0; border:0; border-radius:inherit;
+    background:transparent; color:inherit; font:inherit; font-size:var(--text-base,14px); line-height:21px;
+    field-sizing:content; resize:none; overflow-wrap:anywhere; outline:none;
+}
+body .chat-latest-edit-actions { display:flex; justify-content:flex-end; gap:6px; padding:0 12px 12px; }
+body .chat-latest-edit-rich-input { white-space:pre-wrap; overflow-wrap:anywhere; cursor:text; }
+body .chat-latest-edit-rich-input:focus-visible { outline:none; }
+body .chat-latest-edit-rich-input .chat-latest-edit-text-link { color:var(--color-text-info,var(--chat-accent,#0285ff)); text-decoration:underline; text-underline-offset:2px; }
+body :is(.chat-latest-edit-cancel,.chat-latest-edit-send) {
+    display:inline-flex; align-items:center; justify-content:center; gap:4px;
+    height:28px; padding:0 8px; border:1px solid var(--chat-line); border-radius:10px;
+    font:inherit; font-size:var(--text-sm,13px); line-height:18px; white-space:nowrap; cursor:var(--cursor-interaction,pointer);
+}
+body .chat-latest-edit-cancel { background:color-mix(in oklab,var(--chat-text) 2%,transparent); color:var(--chat-text); }
+body .chat-latest-edit-cancel:hover:not(:disabled) { background:#0000000d; }
+body .chat-latest-edit-send { background:var(--chat-text); color:#fff; }
+body .chat-latest-edit-send:hover:not(:disabled) { background:color-mix(in oklab,var(--chat-text) 80%,transparent); }
+html:is(.studio-theme-dark,.theme-dark) .chat-latest-edit-cancel,
+body:is(.studio-theme-dark,.theme-dark) .chat-latest-edit-cancel { background:color-mix(in oklab,#fff 3%,transparent); }
+html:is(.studio-theme-dark,.theme-dark) .chat-latest-edit-cancel:hover:not(:disabled),
+body:is(.studio-theme-dark,.theme-dark) .chat-latest-edit-cancel:hover:not(:disabled) { background:#ffffff1a; }
+html:is(.studio-theme-dark,.theme-dark) .chat-latest-edit-send,
+body:is(.studio-theme-dark,.theme-dark) .chat-latest-edit-send { color:#0d0d0d; }
+body :is(.chat-latest-edit-cancel,.chat-latest-edit-send):disabled { opacity:.4; cursor:default; }
+body .chat-latest-edit-send[aria-busy="true"]::before {
+    content:""; width:12px; height:12px; box-sizing:border-box; border:1.5px solid currentColor;
+    border-right-color:transparent; border-radius:50%; animation:chat-latest-edit-spin 1s linear infinite;
+}
+body .chat-latest-edit-trigger {
+    display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px;
+    padding:4px; border:1px solid transparent; border-radius:6px; background:transparent; color:var(--chat-muted);
+}
+body .chat-latest-edit-trigger svg { width:16px; height:16px; }
+body .chat-latest-edit-trigger[hidden],body .chat-latest-edit-status[hidden] { display:none; }
+body .chat-latest-edit-form[data-submitting="true"] > :is(.chat-latest-edit-input,.chat-latest-edit-actions) { display:none; }
+body .chat-latest-edit-submitted { padding:12px; white-space:pre-wrap; overflow-wrap:anywhere; }
+body :is(.chat-latest-edit-trigger,.chat-latest-edit-cancel,.chat-latest-edit-send):focus-visible { outline:2px solid var(--codex-focus-ring,#339cff); outline-offset:0; }
+body .chat-latest-edit-status { margin:0; padding:0 12px 12px; color:var(--chat-muted); font-size:var(--text-sm,13px); line-height:20px; }
+body .chat-latest-edit-recovery { margin-bottom:8px; }
+body .chat-latest-edit-recovery > .chat-latest-edit-status:first-child { padding:12px 12px 0; }
+body .chat-latest-edit-recovery .chat-latest-edit-input { max-height:160px; overflow:auto; }
+body .chat-latest-edit-recovery .chat-latest-edit-send[hidden] { display:none; }
+@supports (corner-shape:superellipse(1.5)) {
+    body .chat-latest-edit-form { border-radius:25px; corner-shape:superellipse(1.5); }
+    body :is(.chat-latest-edit-cancel,.chat-latest-edit-send) { border-radius:12.5px; corner-shape:superellipse(1.5); }
+}
+@keyframes chat-latest-edit-spin { to { transform:rotate(360deg); } }
+:where(html[data-studio-reduced-motion="true"]) { body .chat-latest-edit-send[aria-busy="true"]::before { animation:none; } }

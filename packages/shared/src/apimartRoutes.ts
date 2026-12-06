@@ -1,3 +1,8 @@
+// Isolated internal previews use their own system keyring account.
+export function apimartCredentialAccount(env: NodeJS.ProcessEnv): string {
+  return env.AGENT890_TEST_PROFILE ? `preview-${env.AGENT890_TEST_PROFILE}` : "development";
+}
+
 export const APIMART_ORIGINS = [
   "https://api.aiuxu.com",
   "https://api.apib.ai",

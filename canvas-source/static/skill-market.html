@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN" data-studio-scale="off">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/static/images/logo.png" type="image/png">
+    <title>技能广场</title>
+    <script>
+        (function(){
+            try {
+                if(window.self === window.top) {
+                    window.location.replace('/?page=skill-market');
+                    return;
+                }
+                var theme = localStorage.getItem('studio_theme') || localStorage.getItem('canvas_theme') || 'light';
+                if(theme === 'dark') document.documentElement.classList.add('studio-theme-dark');
+            } catch(e) {}
+        })();
+    </script>
+    <script src="/static/vendor/js/lucide.js?v=2026.09.29.1795445525"></script>
+    <script src="/static/js/theme.js?v=530dd721242f"></script>
+    <link rel="stylesheet" href="/static/css/skill-market.css?v=2026.09.29.1795445521">
+<link rel="stylesheet" href="/static/vendor/openai-ui/tokens.css?v=2026.09.29.1795445529">
+<link rel="stylesheet" href="/static/css/ui-select.css?v=5851720f2a19">
+<script defer data-auto-enhance src="/static/js/ui-select.js?v=eaa8490a01a9"></script>
+</head>
+<body>
+    <main class="page-shell">
+        <section id="catalogView">
+            <header class="hero">
+                <div class="eyebrow">SKILL MARKETPLACE</div>
+                <h1>技能广场</h1>
+                <p>发现适合你的智能技能，从内容创作到视频、音乐与效率工具，按需进入使用。</p>
+            </header>
+
+            <section class="catalog" aria-labelledby="catalogTitle">
+                <div class="catalog-toolbar">
+                    <div class="catalog-heading">
+                        <h2 id="catalogTitle">发现技能</h2>
+                        <p>选择一个技能，直接进入使用。</p>
+                    </div>
+                    <label class="search-box">
+                        <i data-lucide="search"></i>
+                        <input id="searchInput" type="text" autocomplete="off" placeholder="搜索技能、场景或用途" aria-label="搜索技能、场景或用途">
+                        <button id="searchClearBtn" class="field-icon-btn" type="button" aria-label="清空搜索" hidden><i data-lucide="x"></i></button>
+                    </label>
+                </div>
+                <div id="availabilityTabs" class="category-tabs" role="tablist" aria-label="接入状态">
+                    <button type="button" role="tab" data-status="available" class="active" aria-selected="true">已接入</button>
+                    <button type="button" role="tab" data-status="coming_soon" aria-selected="false">规划中</button>
+                    <button type="button" role="tab" data-status="all" aria-selected="false">全部</button>
+                </div>
+                <div id="categoryTabs" class="category-tabs" role="tablist" aria-label="技能分类"></div>
+                <div id="catalogNote" class="catalog-note" aria-live="polite"></div>
+                <div id="skillGrid" class="skill-grid"></div>
+                <div id="emptyState" class="empty-state" hidden>
+                    <span class="empty-icon"><i data-lucide="search-x"></i></span>
+                    <h3>没有找到匹配技能</h3>
+                    <p>换个关键词或分类试试。</p>
+                    <button id="resetFiltersBtn" type="button">查看全部技能</button>
+                </div>
+            </section>
+        </section>
+
+    </main>
+    <script src="/static/js/workbench-session.js?v=2026.09.29.1795445524"></script>
+    <script src="/static/js/skill-market.js?v=2026.09.29.1795445524"></script>
+</body>
+</html>

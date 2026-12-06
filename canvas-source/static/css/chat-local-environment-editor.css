@@ -1,0 +1,42 @@
+.local-environment-editor{width:min(720px,calc(100vw - 32px));max-height:calc(100dvh - 48px);border:1px solid var(--chat-line,#dedede);border-radius:16px;padding:24px;color:var(--chat-text,#202020);background:var(--chat-panel,#fff);font:inherit;overflow:auto}
+.local-environment-editor::backdrop{background:#0006}
+.local-environment-editor.lee-compact{width:min(379px,calc(100vw - 32px));padding:20px}
+.lee-form,.lee-fields{display:flex;flex-direction:column;gap:24px}
+.lee-fields{padding:0;margin:0;border:0;min-width:0}
+.lee-header,.lee-section-heading,.lee-action-name,.lee-action-bottom,.lee-footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lee-header{margin-bottom:-18px}
+.lee-title{margin:0;font-size:var(--text-heading-sm,18px);font-weight:600}
+.lee-section-heading h3{margin:0;font-size:var(--text-base,14px);font-weight:500}
+.lee-description{font-size:var(--text-sm,13px);line-height:1.5;color:var(--chat-muted,#666);margin:0}
+.lee-close,.lee-settings{border:0;background:none;color:inherit;font:inherit;cursor:var(--cursor-interaction,pointer)}
+.lee-close{font-size:var(--text-heading-lg,24px);line-height:1;padding:3px}
+.lee-field{display:flex;flex-direction:column;gap:8px;min-width:0;flex:1}
+.lee-label{color:var(--chat-muted,#666);font-size:var(--text-xs,12px);font-weight:500}
+.lee-input,.lee-code{width:100%;box-sizing:border-box;border:1px solid var(--chat-line,#dedede);border-radius:8px;background:var(--chat-soft,#fafafa);color:inherit;padding:9px 10px;font:inherit;font-size:13px}
+.lee-code{font-family:var(--font-mono,Consolas,monospace);resize:vertical;min-height:80px;line-height:1.5}
+.lee-section{display:flex;flex-direction:column;gap:10px}
+.lee-button,.lee-icon-button,.lee-platform{font:inherit;font-size:var(--text-xs,12px);color:inherit;border:1px solid var(--chat-line,#dedede);border-radius:7px;background:var(--chat-panel,#fff);padding:6px 10px;cursor:var(--cursor-interaction,pointer)}
+.lee-primary{background:var(--chat-text,#202020);color:var(--chat-panel,#fff);border-color:transparent}
+.lee-footer{justify-content:flex-end}
+.lee-settings{margin-right:auto;padding:0;font-size:var(--text-xs,12px)}
+.lee-platforms{display:inline-flex;align-self:flex-start;border:1px solid var(--chat-line,#dedede);border-radius:8px;padding:2px;gap:2px}
+.lee-platform{border:0;background:none;padding:4px 8px}
+.lee-platform[aria-pressed=true]{background:var(--chat-soft,#ededed)}
+.lee-action-card{display:flex;flex-direction:column;gap:12px;border:1px solid var(--chat-line,#dedede);border-radius:8px;padding:12px;background:var(--chat-soft,#fafafa)}
+.lee-compact .lee-action-card{padding:0;border:0;background:none}
+.lee-action-name{align-items:flex-end}
+.lee-icon-picker{position:relative}
+.lee-icon-button{display:flex;align-items:center;padding:8px}
+.lee-icon-menu{position:absolute;z-index:2;top:100%;left:0;min-width:112px;background:var(--chat-panel,#fff);border:1px solid var(--chat-line,#dedede);border-radius:8px;padding:4px;box-shadow:0 4px 14px #0002}
+.lee-icon-choice{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;color:inherit;padding:6px;font:inherit;font-size:var(--text-xs,12px);cursor:var(--cursor-interaction,pointer)}
+.lee-icon-choice:hover,.lee-button:not(.lee-primary):hover{background:var(--chat-soft,#ededed)}
+.lee-icon-menu[hidden],.lee-variables[hidden],.lee-discard[hidden]{display:none}
+.lee-status,.lee-discard{margin:0;font-size:var(--text-sm,13px);line-height:1.5}
+.lee-status:empty{display:none}
+.lee-field-error{color:var(--color-danger,#b42318);font-size:var(--text-xs,12px)}
+.lee-field-error:empty{display:none}
+.lee-variables{padding:12px;border:1px solid var(--chat-line,#dedede);border-radius:8px;font-size:var(--text-xs,12px)}
+.lee-variables p{margin:10px 0 3px;color:var(--chat-muted,#666)}
+.lee-variables code{font-family:var(--font-mono,Consolas,monospace)}
+.local-environment-editor button:disabled{opacity:.5;cursor:default}
+.local-environment-editor :focus-visible{outline:2px solid var(--chat-text);outline-offset:2px}

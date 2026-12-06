@@ -145,8 +145,9 @@ async function authorize(id: CliId, attempt: Attempt) {
   }
 }
 export function start(id: Id): Result {
-  if (process.platform !== "win32" || process.arch !== "x64")
-    return { ok: false, message: "扫码授权当前支持 Windows x64 国内测试版。" };
+  if (!(process.platform === "win32" && process.arch === "x64") &&
+      !(process.platform === "darwin" && ["arm64", "x64"].includes(process.arch)))
+    return { ok: false, message: "此平台暂不支持扫码授权。" };
   const active = attempts.get(id);
   if (active?.result.waiting) return active.result;
   const attempt: Attempt = {

@@ -66,6 +66,7 @@ import { freshSessionBannerItem } from "./chat/ComposerFreshSession";
 import { heldComposerSendBannerItem } from "./chat/ComposerHeldSendBanner";
 import { armFreshSession, disarmFreshSession, useFreshSessionArmed } from "./chat/freshSessionArms";
 import { cancelHeldComposerSend, useComposerSendHeld } from "./chat/preparingComposerImages";
+import { installedOfficeSkillMentions, useDomesticSkills } from "./chat/domesticSkillState";
 import { is890Desktop } from "../env";
 import { useUsageLimitsPanel } from "./chat/useUsageLimitsPanel";
 import { useWorktreeSetup } from "./chat/useWorktreeSetup";
@@ -2928,9 +2929,13 @@ export default function ChatView(props: ChatViewProps) {
     isDesktop: isElectron,
   });
   const getShortcutContextStable = useStableCallback(getShortcutContext);
-  const timelineSkills = activeProviderStatus
+  const domesticToolsAvailable = is890Desktop && !embedded && environmentId === hostEnvironmentId;
+  const officeSkills = useDomesticSkills(domesticToolsAvailable);
+  const domesticMentions = domesticToolsAvailable ? installedOfficeSkillMentions(officeSkills.rows) : [];
+  const providerTimelineSkills = activeProviderStatus
     ? resolveProviderSkillsForCwd(activeProviderStatus, gitCwd)
     : EMPTY_PROVIDER_SKILLS;
+  const timelineSkills = domesticMentions.length ? [...domesticMentions, ...providerTimelineSkills] : providerTimelineSkills;
   const threadFindEnabled = isServerThread && serverConfig?.threadFind === true;
   const isThreadFindActive = useThreadFindOpen(activeThreadRef, threadFindEnabled);
   const openThreadFindStable = useStableCallback((threadRef: ScopedThreadRef) => {
@@ -3866,7 +3871,9 @@ export default function ChatView(props: ChatViewProps) {
                               <LocalVideoComposer threadKey={videoThreadKey} />
                             ) : !composerMounted ? null : (
                               <ChatComposer
-                                domesticToolsAvailable={is890Desktop && !embedded && environmentId === hostEnvironmentId}
+                                domesticToolsAvailable={domesticToolsAvailable}
+                                officeSkills={officeSkills}
+                                domesticMentions={domesticMentions}
                                 canOperateThread={canOperateThread}
                                 reportedModelSelection={reportedModelSelection}
                                 multipleModelSelections={multipleModelSelections}

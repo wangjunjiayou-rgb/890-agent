@@ -1,0 +1,19 @@
+.canvas-erase-overlay { position:fixed; z-index:180; overflow:hidden; touch-action:none; cursor:none; user-select:none; }
+body:has(> .canvas-erase-overlay:not([hidden])) .node .unified-image-toolbar { visibility:hidden;pointer-events:none; }
+.canvas-erase-overlay[hidden],.canvas-erase-panel[hidden],.canvas-erase-cursor[hidden],.canvas-erase-panel [hidden] { display:none; }
+.canvas-erase-overlay canvas { display:block; width:100%; height:100%; opacity:.5; pointer-events:none; }
+.canvas-erase-cursor { position:absolute; box-sizing:border-box; transform:translate(-50%,-50%); border:1px solid #fff; border-radius:50%; box-shadow:0 0 0 1px #11182780; pointer-events:none; }
+.canvas-erase-panel { position:fixed; z-index:190; width:240px; box-sizing:border-box; padding:14px 12px 12px; overflow:auto; overscroll-behavior:contain; border:1px solid var(--line); border-radius:16px; background:var(--card-solid); color:var(--text); box-shadow:0 12px 32px var(--shadow); font-size:13px; line-height:20px; font-weight:400; }
+.canvas-erase-panel header { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 20px; }
+.canvas-erase-panel h2 { margin:0; font-size:14px; line-height:20px; font-weight:750; }
+.canvas-erase-panel header button { display:flex; align-items:center; justify-content:center; width:24px; height:24px; padding:3px; border:0; border-radius:6px; background:transparent; color:var(--muted); cursor:pointer; }
+.canvas-erase-panel header button:hover { background:var(--soft); color:var(--text); }
+.canvas-erase-brush { display:grid; grid-template-columns:1fr auto; gap:7px 10px; color:var(--muted); }
+.canvas-erase-brush output { color:var(--text); font-variant-numeric:tabular-nums; }
+.canvas-erase-brush input { grid-column:1/-1; width:100%; margin:0; accent-color:var(--strong); cursor:pointer; }
+.canvas-erase-error { margin:10px 0 0; color:var(--muted); font-size:12px; line-height:1.5; }
+.canvas-erase-panel footer { display:flex; gap:8px; margin-top:20px; }
+.canvas-erase-panel footer button { flex:1; min-height:34px; padding:5px 8px; border:1px solid var(--line); border-radius:9px; background:var(--card-solid); color:var(--text); font:inherit; cursor:pointer; }
+.canvas-erase-panel footer [data-generate] { background:var(--strong); color:var(--strong-text,var(--card-solid)); border-color:var(--strong); }
+.canvas-erase-panel button:disabled { opacity:.38; cursor:default; }
+.canvas-erase-panel :focus-visible { outline:2px solid #438bfa; outline-offset:2px; }

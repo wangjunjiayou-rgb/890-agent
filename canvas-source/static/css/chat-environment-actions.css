@@ -1,0 +1,24 @@
+.environment-actions{position:relative;display:inline-flex;align-items:center;color:var(--chat-text);font:inherit}
+.environment-actions[hidden]{display:none}
+.ea-run,.ea-toggle{height:30px;background:transparent;border:1px solid var(--chat-line,#dedede);color:inherit;font:inherit;font-size:var(--text-xs,12px);cursor:var(--cursor-interaction,pointer)}
+.ea-run{padding:0 10px;border-radius:7px 0 0 7px}
+.ea-toggle{padding:0 7px;border-left:0;border-radius:0 7px 7px 0}
+.ea-run::before{content:"";display:inline-block;width:0;height:0;border-top:4px solid transparent;border-bottom:4px solid transparent;border-left:6px solid currentColor;margin-right:7px}
+.ea-menu{position:absolute;right:0;top:calc(100% + 7px);z-index:1400;min-width:230px;max-width:min(360px,calc(100vw - 24px));padding:6px;border:1px solid var(--chat-line,#dedede);border-radius:10px;background:var(--chat-panel,#fff);box-shadow:0 5px 20px #0002}
+.ea-menu[hidden],.ea-item[hidden],.ea-environment[hidden]{display:none}
+.ea-heading{padding:6px 8px;color:var(--chat-muted,#666);font-size:var(--text-xs,12px)}
+.ea-items{max-height:160px;overflow:auto}
+.ea-item{display:block;width:100%;padding:7px 8px;border:0;border-radius:5px;background:transparent;color:inherit;font:inherit;font-size:var(--text-sm,13px);text-align:left;cursor:var(--cursor-interaction,pointer)}
+.ea-item:hover,.ea-run:hover,.ea-toggle:hover{background:var(--chat-soft,#ededed)}
+.ea-item:disabled,.ea-run:disabled,.ea-toggle:disabled{opacity:.5;cursor:default}
+.ea-item:focus-visible,.ea-run:focus-visible,.ea-toggle:focus-visible,.ea-environment:focus-visible{outline:2px solid var(--chat-text);outline-offset:1px}
+.ea-message{margin:5px 8px;max-width:330px;color:var(--chat-muted,#666);font-size:var(--text-xs,12px);line-height:1.5;white-space:normal;overflow-wrap:anywhere}
+.ea-message:empty{display:none}
+.ea-environment{width:100%;margin:3px 0 5px;padding:5px;background:var(--chat-panel,#fff);color:inherit;border:1px solid var(--chat-line,#dedede);border-radius:5px;font:inherit;font-size:var(--text-xs,12px)}
+
+/* Source action controls are two separate icon buttons, with the current action glyph. */
+.ea-run,.ea-toggle{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:3px;border:0;border-radius:6px}
+.ea-run::before{display:none}
+.ea-run[hidden]{display:none}
+.ea-item{display:flex;align-items:center;gap:8px}
+.ea-item svg{flex:none}

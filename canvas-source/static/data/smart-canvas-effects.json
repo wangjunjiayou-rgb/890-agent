@@ -1,0 +1,1266 @@
+[
+  {
+    "id": "lifting-the-curtain",
+    "name": "掀开幕布",
+    "author": "vibe fckuing",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/lifting-the-curtain.webp",
+    "width": 600,
+    "height": 600,
+    "sourceUseCount": 46,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/54be0abc72bb9913.webp"
+  },
+  {
+    "id": "windows-desktop",
+    "name": "Windows桌面",
+    "author": "vibe fckuing",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/windows-desktop.webp",
+    "width": 600,
+    "height": 600,
+    "sourceUseCount": 35,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/54be0abc72bb9913.webp"
+  },
+  {
+    "id": "4c641da7d9df11f1978d00163e3aa580",
+    "name": "瞬息万变",
+    "author": "vibe fckuing",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/4c641da7d9df11f1978d00163e3aa580.webp",
+    "width": 600,
+    "height": 600,
+    "sourceUseCount": 112,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/54be0abc72bb9913.webp"
+  },
+  {
+    "id": "57b73535d9df11f1978d00163e3aa580",
+    "name": "平行宇宙",
+    "author": "vibe fckuing",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/57b73535d9df11f1978d00163e3aa580.webp",
+    "width": 600,
+    "height": 600,
+    "sourceUseCount": 171,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/54be0abc72bb9913.webp"
+  },
+  {
+    "id": "630c3703d9df11f1978d00163e3aa580",
+    "name": "美食飞溅",
+    "author": "vibe fckuing",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/630c3703d9df11f1978d00163e3aa580.webp",
+    "width": 600,
+    "height": 600,
+    "sourceUseCount": 43,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/54be0abc72bb9913.webp"
+  },
+  {
+    "id": "6e6c8cdbd9df11f1978d00163e3aa580",
+    "name": "意外升格镜头",
+    "author": "vibe fckuing",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/6e6c8cdbd9df11f1978d00163e3aa580.webp",
+    "width": 600,
+    "height": 600,
+    "sourceUseCount": 111,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/54be0abc72bb9913.webp"
+  },
+  {
+    "id": "79c9d9e9d9df11f1978d00163e3aa580",
+    "name": "光影同行",
+    "author": "vibe fckuing",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/79c9d9e9d9df11f1978d00163e3aa580.webp",
+    "width": 600,
+    "height": 600,
+    "sourceUseCount": 20,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/54be0abc72bb9913.webp"
+  },
+  {
+    "id": "85258289d9df11f1978d00163e3aa580",
+    "name": "心动瞬间",
+    "author": "vibe fckuing",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/85258289d9df11f1978d00163e3aa580.webp",
+    "width": 600,
+    "height": 600,
+    "sourceUseCount": 136,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/54be0abc72bb9913.webp"
+  },
+  {
+    "id": "9079817ed9df11f1978d00163e3aa580",
+    "name": "时空切换转场",
+    "author": "vibe fckuing",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/9079817ed9df11f1978d00163e3aa580.webp",
+    "width": 600,
+    "height": 600,
+    "sourceUseCount": 67,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/54be0abc72bb9913.webp"
+  },
+  {
+    "id": "9bc774d9d9df11f1978d00163e3aa580",
+    "name": "建筑重构FPV",
+    "author": "vibe fckuing",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/9bc774d9d9df11f1978d00163e3aa580.webp",
+    "width": 600,
+    "height": 600,
+    "sourceUseCount": 108,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/54be0abc72bb9913.webp"
+  },
+  {
+    "id": "a7121be3d9df11f1978d00163e3aa580",
+    "name": "电风扇换装",
+    "author": "vibe fckuing",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/a7121be3d9df11f1978d00163e3aa580.webp",
+    "width": 600,
+    "height": 600,
+    "sourceUseCount": 121,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/54be0abc72bb9913.webp"
+  },
+  {
+    "id": "b2739d96d9df11f1978d00163e3aa580",
+    "name": "巨手穿搭",
+    "author": "vibe fckuing",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/b2739d96d9df11f1978d00163e3aa580.webp",
+    "width": 600,
+    "height": 600,
+    "sourceUseCount": 1200,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/54be0abc72bb9913.webp"
+  },
+  {
+    "id": "bdd2fd2bd9df11f1978d00163e3aa580",
+    "name": "鼠标变装",
+    "author": "vibe fckuing",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/bdd2fd2bd9df11f1978d00163e3aa580.webp",
+    "width": 600,
+    "height": 600,
+    "sourceUseCount": 45,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/54be0abc72bb9913.webp"
+  },
+  {
+    "id": "c9266569d9df11f1978d00163e3aa580",
+    "name": "物体悬浮",
+    "author": "vibe fckuing",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/c9266569d9df11f1978d00163e3aa580.webp",
+    "width": 600,
+    "height": 600,
+    "sourceUseCount": 67,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/54be0abc72bb9913.webp"
+  },
+  {
+    "id": "d4791905d9df11f1978d00163e3aa580",
+    "name": "3D广告牌",
+    "author": "vibe fckuing",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/d4791905d9df11f1978d00163e3aa580.webp",
+    "width": 600,
+    "height": 600,
+    "sourceUseCount": 97,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/54be0abc72bb9913.webp"
+  },
+  {
+    "id": "dfcedb9cd9df11f1978d00163e3aa580",
+    "name": "微缩世界",
+    "author": "vibe fckuing",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/dfcedb9cd9df11f1978d00163e3aa580.webp",
+    "width": 600,
+    "height": 600,
+    "sourceUseCount": 30,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/54be0abc72bb9913.webp"
+  },
+  {
+    "id": "eb3d4cd1d9df11f1978d00163e3aa580",
+    "name": "迷你小人",
+    "author": "vibe fckuing",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/eb3d4cd1d9df11f1978d00163e3aa580.webp",
+    "width": 600,
+    "height": 600,
+    "sourceUseCount": 22,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/54be0abc72bb9913.webp"
+  },
+  {
+    "id": "f6943151d9df11f1978d00163e3aa580",
+    "name": "芭比变身",
+    "author": "vibe fckuing",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/f6943151d9df11f1978d00163e3aa580.webp",
+    "width": 600,
+    "height": 600,
+    "sourceUseCount": 16,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/54be0abc72bb9913.webp"
+  },
+  {
+    "id": "01f16fc7d9e011f1978d00163e3aa580",
+    "name": "水墨画风转变",
+    "author": "vibe fckuing",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/01f16fc7d9e011f1978d00163e3aa580.webp",
+    "width": 600,
+    "height": 600,
+    "sourceUseCount": 13,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/54be0abc72bb9913.webp"
+  },
+  {
+    "id": "0d53d705d9e011f1978d00163e3aa580",
+    "name": "无限影棚",
+    "author": "vibe fckuing",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/0d53d705d9e011f1978d00163e3aa580.webp",
+    "width": 600,
+    "height": 600,
+    "sourceUseCount": 23,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/54be0abc72bb9913.webp"
+  },
+  {
+    "id": "18ac2c99d9e011f1978d00163e3aa580",
+    "name": "粒子变身",
+    "author": "vibe fckuing",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/18ac2c99d9e011f1978d00163e3aa580.webp",
+    "width": 600,
+    "height": 600,
+    "sourceUseCount": 17,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/54be0abc72bb9913.webp"
+  },
+  {
+    "id": "240b6595d9e011f1978d00163e3aa580",
+    "name": "巨构充气产品",
+    "author": "vibe fckuing",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/240b6595d9e011f1978d00163e3aa580.webp",
+    "width": 600,
+    "height": 600,
+    "sourceUseCount": 53,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/54be0abc72bb9913.webp"
+  },
+  {
+    "id": "2f75b67bd9e011f1978d00163e3aa580",
+    "name": "礼盒产品弹出",
+    "author": "vibe fckuing",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/2f75b67bd9e011f1978d00163e3aa580.webp",
+    "width": 600,
+    "height": 600,
+    "sourceUseCount": 42,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/54be0abc72bb9913.webp"
+  },
+  {
+    "id": "3addf147d9e011f1978d00163e3aa580",
+    "name": "反重力换装",
+    "author": "vibe fckuing",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/3addf147d9e011f1978d00163e3aa580.webp",
+    "width": 600,
+    "height": 600,
+    "sourceUseCount": 26,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/54be0abc72bb9913.webp"
+  },
+  {
+    "id": "46438426d9e011f1978d00163e3aa580",
+    "name": "房间弹出",
+    "author": "vibe fckuing",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/46438426d9e011f1978d00163e3aa580.webp",
+    "width": 600,
+    "height": 600,
+    "sourceUseCount": 26,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/54be0abc72bb9913.webp"
+  },
+  {
+    "id": "519e0173d9e011f1978d00163e3aa580",
+    "name": "服装解构",
+    "author": "vibe fckuing",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/519e0173d9e011f1978d00163e3aa580.webp",
+    "width": 600,
+    "height": 600,
+    "sourceUseCount": 37,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/54be0abc72bb9913.webp"
+  },
+  {
+    "id": "5d050a43d9e011f1978d00163e3aa580",
+    "name": "隐身产品",
+    "author": "vibe fckuing",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/5d050a43d9e011f1978d00163e3aa580.webp",
+    "width": 600,
+    "height": 600,
+    "sourceUseCount": 13,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/54be0abc72bb9913.webp"
+  },
+  {
+    "id": "685ed9fbd9e011f1978d00163e3aa580",
+    "name": "雷霆开场",
+    "author": "vibe fckuing",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/685ed9fbd9e011f1978d00163e3aa580.webp",
+    "width": 600,
+    "height": 600,
+    "sourceUseCount": 19,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/54be0abc72bb9913.webp"
+  },
+  {
+    "id": "73b43ec4d9e011f1978d00163e3aa580",
+    "name": "望远镜放大",
+    "author": "vibe fckuing",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/73b43ec4d9e011f1978d00163e3aa580.webp",
+    "width": 600,
+    "height": 600,
+    "sourceUseCount": 17,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/54be0abc72bb9913.webp"
+  },
+  {
+    "id": "7f0b22a7d9e011f1978d00163e3aa580",
+    "name": "异次元登台",
+    "author": "vibe fckuing",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/7f0b22a7d9e011f1978d00163e3aa580.webp",
+    "width": 600,
+    "height": 600,
+    "sourceUseCount": 15,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/54be0abc72bb9913.webp"
+  },
+  {
+    "id": "495570fc2c6d4c5c8cf0bde5a9e8b906",
+    "name": "穿梭机运镜",
+    "author": "vibe fckuing",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/495570fc2c6d4c5c8cf0bde5a9e8b906.webp",
+    "width": 960,
+    "height": 960,
+    "sourceUseCount": 4500,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/54be0abc72bb9913.webp"
+  },
+  {
+    "id": "94d2aa99aa204ac5841721223263ac65",
+    "name": "穿云而入",
+    "author": "管夯工作台",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/94d2aa99aa204ac5841721223263ac65.webp",
+    "width": 960,
+    "height": 960,
+    "sourceUseCount": 1900,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/3d0e5169082d3906.webp"
+  },
+  {
+    "id": "e0d8ce3a93f742ebad8daa60a2ac7477",
+    "name": "飞跃地平线",
+    "author": "vibe fckuing",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/e0d8ce3a93f742ebad8daa60a2ac7477.webp",
+    "width": 1080,
+    "height": 1080,
+    "sourceUseCount": 3400,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/54be0abc72bb9913.webp"
+  },
+  {
+    "id": "c17de154c3904daabf0c0c5eca48cddc",
+    "name": "逆转引力",
+    "author": "omom",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/c17de154c3904daabf0c0c5eca48cddc.webp",
+    "width": 960,
+    "height": 960,
+    "sourceUseCount": 670,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/4240f92cd6e3cbc8.webp"
+  },
+  {
+    "id": "96f32a2126a446c5a8c50086363c44ba",
+    "name": "地球缩放",
+    "author": "孤雌的白日梦",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/96f32a2126a446c5a8c50086363c44ba.webp",
+    "width": 720,
+    "height": 720,
+    "sourceUseCount": 709,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/250558007c866ccf.webp"
+  },
+  {
+    "id": "b87680033800458f800ee98fb295129e",
+    "name": "环球缩放",
+    "author": "苏打绿豆",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/b87680033800458f800ee98fb295129e.webp",
+    "width": 960,
+    "height": 960,
+    "sourceUseCount": 697,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/d4b8ea515ebda041.webp"
+  },
+  {
+    "id": "07faf57627d64b84824451e12113a562",
+    "name": "瞳孔推镜",
+    "author": "消息免打扰",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/07faf57627d64b84824451e12113a562.webp",
+    "width": 1440,
+    "height": 1440,
+    "sourceUseCount": 999,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/b65e04ad1666c99c.webp"
+  },
+  {
+    "id": "08df93f7f40f4d54953a39ec6c307268",
+    "name": "俯冲地球",
+    "author": "没有工作的天",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/08df93f7f40f4d54953a39ec6c307268.webp",
+    "width": 960,
+    "height": 960,
+    "sourceUseCount": 1000,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/263ee93ce6a4c2ff.webp"
+  },
+  {
+    "id": "34d3d85fa99949b39a48c980f844ad31",
+    "name": "产品扫光",
+    "author": "鱿鱼chill",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/34d3d85fa99949b39a48c980f844ad31.webp",
+    "width": 960,
+    "height": 960,
+    "sourceUseCount": 3900,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/5cff5521127dc1fa.webp"
+  },
+  {
+    "id": "4fec256fd7e749e1a54ce060a89651c7",
+    "name": "普拉达换装",
+    "author": "omom",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/4fec256fd7e749e1a54ce060a89651c7.webp",
+    "width": 720,
+    "height": 720,
+    "sourceUseCount": 182,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/4240f92cd6e3cbc8.webp"
+  },
+  {
+    "id": "533a81c2788f46fc994f595dcbead1ab",
+    "name": "多角度定点",
+    "author": "AI萨大法官",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/533a81c2788f46fc994f595dcbead1ab.webp",
+    "width": 960,
+    "height": 960,
+    "sourceUseCount": 2400,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/bbd48005e107d253.webp"
+  },
+  {
+    "id": "5d3da66e98e74107abf0ab9679790f27",
+    "name": "水下慢镜头",
+    "author": "AI萨大法官",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/5d3da66e98e74107abf0ab9679790f27.webp",
+    "width": 960,
+    "height": 960,
+    "sourceUseCount": 739,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/bbd48005e107d253.webp"
+  },
+  {
+    "id": "22288c145cde4e7daf27ac0501850c46",
+    "name": "试妆特写",
+    "author": "捏捏AI",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/22288c145cde4e7daf27ac0501850c46.webp",
+    "width": 960,
+    "height": 960,
+    "sourceUseCount": 237,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/6e4bf1c92469a2a3.webp"
+  },
+  {
+    "id": "fcc7bec4d7064f72a32105999c7357d0",
+    "name": "悬浮缓入",
+    "author": "捏捏AI",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/fcc7bec4d7064f72a32105999c7357d0.webp",
+    "width": 3840,
+    "height": 3840,
+    "sourceUseCount": 535,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/6e4bf1c92469a2a3.webp"
+  },
+  {
+    "id": "b5a4ecc4b88149ab894ad617c1d93fe9",
+    "name": "微距推镜",
+    "author": "可可大王",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/b5a4ecc4b88149ab894ad617c1d93fe9.webp",
+    "width": 3840,
+    "height": 3840,
+    "sourceUseCount": 990,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/ffc473033fb6a6a3.webp"
+  },
+  {
+    "id": "f7cef379de324a48bb72592b0a3b3209",
+    "name": "直升机揭幕",
+    "author": "汪往旺",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/f7cef379de324a48bb72592b0a3b3209.webp",
+    "width": 960,
+    "height": 960,
+    "sourceUseCount": 205,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/3b36540b96ad4d8b.webp"
+  },
+  {
+    "id": "68564bcf8d454f369852b6ab35c52e45",
+    "name": "山路追击",
+    "author": "AI萨大法官",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/68564bcf8d454f369852b6ab35c52e45.webp",
+    "width": 960,
+    "height": 960,
+    "sourceUseCount": 599,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/bbd48005e107d253.webp"
+  },
+  {
+    "id": "b50dcab992b04293968496967b2fbee8",
+    "name": "雪地赛车",
+    "author": "可可大王",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/b50dcab992b04293968496967b2fbee8.webp",
+    "width": 960,
+    "height": 960,
+    "sourceUseCount": 322,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/ffc473033fb6a6a3.webp"
+  },
+  {
+    "id": "35e7d6963fc44257a4c8ba5e25716c77",
+    "name": "City Drive",
+    "author": "捏捏AI",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/35e7d6963fc44257a4c8ba5e25716c77.webp",
+    "width": 960,
+    "height": 960,
+    "sourceUseCount": 236,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/6e4bf1c92469a2a3.webp"
+  },
+  {
+    "id": "d8df24a6ab254bc1b7ced20c49309824",
+    "name": "3D解构",
+    "author": "大葱同学",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/d8df24a6ab254bc1b7ced20c49309824.webp",
+    "width": 960,
+    "height": 960,
+    "sourceUseCount": 1100,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/0e14e56663c19c7c.webp"
+  },
+  {
+    "id": "7aeaa109cfe54ad19aa485d0c91a5143",
+    "name": "面部环拍",
+    "author": "苏打绿豆",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/7aeaa109cfe54ad19aa485d0c91a5143.webp",
+    "width": 1440,
+    "height": 1440,
+    "sourceUseCount": 488,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/d4b8ea515ebda041.webp"
+  },
+  {
+    "id": "524585349f184d0eaf0dd549d005e61d",
+    "name": "Showroom",
+    "author": "可可大王",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/524585349f184d0eaf0dd549d005e61d.webp",
+    "width": 960,
+    "height": 960,
+    "sourceUseCount": 229,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/ffc473033fb6a6a3.webp"
+  },
+  {
+    "id": "9a4e4b8c501548868f7d8b8549c73620",
+    "name": "饰品特写",
+    "author": "江户川阿伟",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/9a4e4b8c501548868f7d8b8549c73620.webp",
+    "width": 1440,
+    "height": 1440,
+    "sourceUseCount": 158,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/d269f3e3716740cb.webp"
+  },
+  {
+    "id": "34182fbcf55a494199a4de9ddda6e253",
+    "name": "巨人俯瞰",
+    "author": "大葱同学",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/34182fbcf55a494199a4de9ddda6e253.webp",
+    "width": 960,
+    "height": 960,
+    "sourceUseCount": 235,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/0e14e56663c19c7c.webp"
+  },
+  {
+    "id": "75caa0256e6745e78168e3ec88cc39a5",
+    "name": "Runway",
+    "author": "AI搬砖侠",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/75caa0256e6745e78168e3ec88cc39a5.webp",
+    "width": 1440,
+    "height": 1440,
+    "sourceUseCount": 151,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/a1681863c54ea282.webp"
+  },
+  {
+    "id": "8e3977794e3e44618051ca036a92c7cb",
+    "name": "AI 编舞",
+    "author": "苏打绿豆",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/8e3977794e3e44618051ca036a92c7cb.webp",
+    "width": 1440,
+    "height": 1440,
+    "sourceUseCount": 1100,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/d4b8ea515ebda041.webp"
+  },
+  {
+    "id": "673b518b25174a838f2583e32bfb68d6",
+    "name": "机械姬",
+    "author": "汪往旺",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/673b518b25174a838f2583e32bfb68d6.webp",
+    "width": 720,
+    "height": 720,
+    "sourceUseCount": 396,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/3b36540b96ad4d8b.webp"
+  },
+  {
+    "id": "90ae4deab3424d72a54bb67a8febb9d0",
+    "name": "巨星名场面",
+    "author": "管夯工作台",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/90ae4deab3424d72a54bb67a8febb9d0.webp",
+    "width": 3840,
+    "height": 3840,
+    "sourceUseCount": 201,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/3d0e5169082d3906.webp"
+  },
+  {
+    "id": "2eb4cb4ea8754fc9af8bd78a2edd91a7",
+    "name": "镜面分身",
+    "author": "vibe fckuing",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/2eb4cb4ea8754fc9af8bd78a2edd91a7.webp",
+    "width": 1440,
+    "height": 1440,
+    "sourceUseCount": 101,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/54be0abc72bb9913.webp"
+  },
+  {
+    "id": "d11ba6246d124a90ae82b847ce05d123",
+    "name": "瞳孔异变",
+    "author": "孤雌的白日梦",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/d11ba6246d124a90ae82b847ce05d123.webp",
+    "width": 1080,
+    "height": 1080,
+    "sourceUseCount": 115,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/250558007c866ccf.webp"
+  },
+  {
+    "id": "3a686ea431bb473f835167be23ed248c",
+    "name": "红毯闪光灯",
+    "author": "汪往旺",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/3a686ea431bb473f835167be23ed248c.webp",
+    "width": 1440,
+    "height": 1440,
+    "sourceUseCount": 202,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/3b36540b96ad4d8b.webp"
+  },
+  {
+    "id": "90c315c72a4d442aa956b824045c3e5a",
+    "name": "赛博化妆师",
+    "author": "AI搬砖侠",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/90c315c72a4d442aa956b824045c3e5a.webp",
+    "width": 1440,
+    "height": 1440,
+    "sourceUseCount": 42,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/a1681863c54ea282.webp"
+  },
+  {
+    "id": "d68061f72a644589970397900bd54cb9",
+    "name": "星云漩涡",
+    "author": "没有工作的天",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/d68061f72a644589970397900bd54cb9.webp",
+    "width": 960,
+    "height": 960,
+    "sourceUseCount": 335,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/263ee93ce6a4c2ff.webp"
+  },
+  {
+    "id": "56c93dc93f374c24a82a00ac0ebeaed8",
+    "name": "控雨术",
+    "author": "AI搬砖侠",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/56c93dc93f374c24a82a00ac0ebeaed8.webp",
+    "width": 960,
+    "height": 960,
+    "sourceUseCount": 195,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/a1681863c54ea282.webp"
+  },
+  {
+    "id": "bac0680bd0c147ada99d6f07ece6d142",
+    "name": "燃烧开场",
+    "author": "大葱同学",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/bac0680bd0c147ada99d6f07ece6d142.webp",
+    "width": 960,
+    "height": 960,
+    "sourceUseCount": 191,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/0e14e56663c19c7c.webp"
+  },
+  {
+    "id": "02008fc6414d404390818f03d5d0f494",
+    "name": "全景相机",
+    "author": "消息免打扰",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/02008fc6414d404390818f03d5d0f494.webp",
+    "width": 960,
+    "height": 960,
+    "sourceUseCount": 105,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/b65e04ad1666c99c.webp"
+  },
+  {
+    "id": "9c8655bd6eb24146b9465fe5dbcb5235",
+    "name": "星尘降临",
+    "author": "管夯工作台",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/9c8655bd6eb24146b9465fe5dbcb5235.webp",
+    "width": 960,
+    "height": 960,
+    "sourceUseCount": 291,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/3d0e5169082d3906.webp"
+  },
+  {
+    "id": "5498fb617de74c6080e10c4c6063f17c",
+    "name": "涡轮运镜",
+    "author": "江户川阿伟",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/5498fb617de74c6080e10c4c6063f17c.webp",
+    "width": 960,
+    "height": 960,
+    "sourceUseCount": 253,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/d269f3e3716740cb.webp"
+  },
+  {
+    "id": "db362e705e9e498ab7ff910b9591309a",
+    "name": "流光展翼",
+    "author": "vibe fckuing",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/db362e705e9e498ab7ff910b9591309a.webp",
+    "width": 960,
+    "height": 960,
+    "sourceUseCount": 81,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/54be0abc72bb9913.webp"
+  },
+  {
+    "id": "50138b4de38148398884c09a5220fe47",
+    "name": "机甲变身",
+    "author": "凌晨四点实验室",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/50138b4de38148398884c09a5220fe47.webp",
+    "width": 960,
+    "height": 960,
+    "sourceUseCount": 248,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/4b983a13900c29fc.webp"
+  },
+  {
+    "id": "746637068f044a358d22c95530fafb29",
+    "name": "升格爆炸",
+    "author": "孤雌的白日梦",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/746637068f044a358d22c95530fafb29.webp",
+    "width": 960,
+    "height": 960,
+    "sourceUseCount": 252,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/250558007c866ccf.webp"
+  },
+  {
+    "id": "b5c79c1af2454a9f83419d36fc3d53b9",
+    "name": "子弹时间",
+    "author": "汪往旺",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/b5c79c1af2454a9f83419d36fc3d53b9.webp",
+    "width": 1920,
+    "height": 1920,
+    "sourceUseCount": 685,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/3b36540b96ad4d8b.webp"
+  },
+  {
+    "id": "6f684240ac5f4e2c931f3351f7b4410d",
+    "name": "小蜜蜂运镜",
+    "author": "凌晨四点实验室",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/6f684240ac5f4e2c931f3351f7b4410d.webp",
+    "width": 960,
+    "height": 960,
+    "sourceUseCount": 1000,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/4b983a13900c29fc.webp"
+  },
+  {
+    "id": "375ad5806da142d1b27693b3199de6b8",
+    "name": "反派登场",
+    "author": "江户川阿伟",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/375ad5806da142d1b27693b3199de6b8.webp",
+    "width": 720,
+    "height": 720,
+    "sourceUseCount": 591,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/d269f3e3716740cb.webp"
+  },
+  {
+    "id": "b93156a679df45b788e21a708f52ec6b",
+    "name": "双人对打",
+    "author": "AI萨大法官",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/b93156a679df45b788e21a708f52ec6b.webp",
+    "width": 960,
+    "height": 960,
+    "sourceUseCount": 883,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/bbd48005e107d253.webp"
+  },
+  {
+    "id": "a93d6b97b951484ca4a37bbd7573318b",
+    "name": "升格KO",
+    "author": "管夯工作台",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/a93d6b97b951484ca4a37bbd7573318b.webp",
+    "width": 960,
+    "height": 960,
+    "sourceUseCount": 302,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/3d0e5169082d3906.webp"
+  },
+  {
+    "id": "f5a2ed2644f248b89f04e01d1466c875",
+    "name": "驯龙高手",
+    "author": "鱿鱼chill",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/f5a2ed2644f248b89f04e01d1466c875.webp",
+    "width": 1080,
+    "height": 1080,
+    "sourceUseCount": 251,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/5cff5521127dc1fa.webp"
+  },
+  {
+    "id": "6c2f3aafbccf4155aa15e9eaf379550e",
+    "name": "深海巨兽",
+    "author": "AI搬砖侠",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/6c2f3aafbccf4155aa15e9eaf379550e.webp",
+    "width": 960,
+    "height": 960,
+    "sourceUseCount": 228,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/a1681863c54ea282.webp"
+  },
+  {
+    "id": "4afdc57b30d644e2bf2feaa0a2b5484e",
+    "name": "飞鸟解体",
+    "author": "没有工作的天",
+    "kind": "image",
+    "models": [
+      "Seedance 2.0",
+      "Kling 3.0",
+      "Kling O3"
+    ],
+    "url": "/static/images/canvas-cast/effects/4afdc57b30d644e2bf2feaa0a2b5484e.webp",
+    "width": 960,
+    "height": 960,
+    "sourceUseCount": 335,
+    "sourceAvatar": "/static/images/canvas-cast/effect-authors/263ee93ce6a4c2ff.webp"
+  }
+]

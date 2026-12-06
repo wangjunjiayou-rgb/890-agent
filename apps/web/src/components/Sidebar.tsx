@@ -261,6 +261,7 @@ import {
 import { SidebarContent, SidebarGroup, SidebarMenuButton, useSidebar } from "./ui/sidebar";
 import { SidebarChromeFooter, SidebarChromeHeader } from "./sidebar/SidebarChrome";
 import { SkillLibraryEntry } from "./sidebar/SkillLibraryEntry";
+import { PanelsTopLeftIcon } from "lucide-react";
 
 
 import { SidebarHeaderIconButton, SidebarThreadHeader } from "./sidebar/SidebarThreadHeader";
@@ -3348,6 +3349,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               activeSearchResultIndex={activeSearchResultIndex}
               onClearSearch={clearThreadSearch}
             />
+            {is890Desktop && window.desktopBridge?.canvas && (
+              <SidebarMenuButton type="button" className="gap-2 px-2" onClick={() => void window.desktopBridge?.canvas?.("open")}>
+                <PanelsTopLeftIcon className="size-4 text-(--sidebar-icon-color)" />
+                <span>智能画布</span>
+              </SidebarMenuButton>
+            )}
             {is890Desktop && window.desktopBridge?.localVideo && (
               <SkillLibraryEntry onOpen={() => void router.navigate({ to: "/skills" })} />
             )}

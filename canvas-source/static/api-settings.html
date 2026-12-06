@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-studio-scale="off">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API 设置</title>
+    <script>
+        (function(){
+            try {
+                document.documentElement.dataset.studioFitScale = 'off';
+                if(new URLSearchParams(location.search).get('embed') === 'agent-settings') document.documentElement.classList.add('api-settings-embedded');
+                var theme = localStorage.getItem('studio_theme') || localStorage.getItem('canvas_theme') || 'light';
+                if(theme === 'dark') {
+                    document.documentElement.classList.add('studio-theme-dark');
+                    document.documentElement.classList.add('theme-dark');
+                }
+            } catch(e) {}
+        })();
+    </script>
+    <link rel="stylesheet" href="/static/css/workbench-utilities.css?v=2026.09.29.1795445522">
+    <script src="/static/vendor/js/lucide.js?v=2026.09.29.1795445525"></script>
+    <script src="/static/js/theme.js?v=530dd721242f"></script>
+    <link rel="stylesheet" href="/static/css/api-settings.css?v=c2456f97c4f9">
+    <script src="/static/js/workbench-session.js?v=2026.09.29.1795445524"></script>
+<link rel="stylesheet" href="/static/vendor/openai-ui/tokens.css?v=2026.09.29.1795445529">
+<link rel="stylesheet" href="/static/css/ui-select.css?v=5851720f2a19">
+<script defer data-auto-enhance src="/static/js/ui-select.js?v=eaa8490a01a9"></script>
+</head>
+<body class="api-settings-page">
+    <div class="page">
+        <div class="wrap">
+            <header class="page-head">
+                <div>
+                    <div class="title">API 设置</div>
+                    <div class="sub">管理工作台和跨境数据源的 API 凭证。完整凭证仅保存在本机。</div>
+                </div>
+                <div id="status" class="status"></div>
+            </header>
+
+            <div class="layout api-module-layout">
+                <aside class="sidebar api-module-sidebar" aria-label="API 配置模块">
+                    <div class="side-section-title">配置模块</div>
+                    <div class="provider-list api-module-list" role="tablist" aria-orientation="vertical">
+                        <button id="apiModuleWorkbench" class="provider-card api-module-item active" type="button" role="tab" aria-selected="true" aria-controls="workbench-api" data-api-module="workbench">
+                            <span class="provider-mark api-module-mark"><i data-lucide="key-round"></i></span>
+                            <span class="provider-info api-module-copy">
+                                <span class="provider-name">智能体工作台 API</span>
+                                <span class="provider-meta">GPT、图片、视频与画布</span>
+                            </span>
+                            <span class="provider-side-meta">
+                                <span id="workbenchModuleState" class="provider-protocol-pill api-module-state pending">读取中</span>
+                            </span>
+                        </button>
+                        <button id="apiModuleCrossBorder" class="provider-card api-module-item" type="button" role="tab" aria-selected="false" aria-controls="cross-border-api" data-api-module="cross-border">
+                            <span class="provider-mark api-module-mark"><i data-lucide="globe-2"></i></span>
+                            <span class="provider-info api-module-copy">
+                                <span class="provider-name">跨境数据源 API / MCP</span>
+                                <span class="provider-meta">Sorftime 等跨境数据源</span>
+                            </span>
+                            <span class="provider-side-meta">
+                                <span id="crossBorderModuleState" class="provider-protocol-pill api-module-state pending">读取中</span>
+                            </span>
+                        </button>
+                    </div>
+                    <div class="api-module-sidebar-note">
+                        <i data-lucide="shield-check"></i>
+                        <span>完整凭证仅保存在本机</span>
+                    </div>
+                </aside>
+
+                <main class="content api-module-content">
+                    <section id="workbench-api" class="api-module-panel" role="tabpanel" aria-labelledby="apiModuleWorkbench" data-api-panel="workbench">
+                        <div class="content-head api-module-content-head">
+                            <div>
+                                <div class="editor-title">智能体工作台 API</div>
+                                <div class="editor-sub">用于对话、图片、视频和画布生成。已保存的密钥不会完整显示。</div>
+                            </div>
+                        </div>
+                        <section class="block api-key-only-card api-module-settings-card">
+                            <label class="field full api-key-field">
+                                <span class="label">API Key</span>
+                                <div class="key-panel">
+                                    <div class="key-input-line">
+                                        <div class="field-frame">
+                                            <input id="keyInput" type="password" autocomplete="off" placeholder="粘贴你的 API Key">
+                                        </div>
+                                        <div class="key-actions">
+                                            <button id="clearBtn" class="action-btn danger-btn api-page-delete-btn" type="button">
+                                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>清空</span>
+                                            </button>
+                                            <button id="saveBtn" class="action-btn save-btn api-page-save-btn" type="button">
+                                                <i data-lucide="save" class="w-3.5 h-3.5"></i><span>保存</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div id="keyHint" class="hint"></div>
+                                </div>
+                            </label>
+                        </section>
+                    </section>
+                    <section id="cross-border-api" class="api-module-panel" role="tabpanel" aria-labelledby="apiModuleCrossBorder" data-api-panel="cross-border" hidden>
+                        <div class="content-head api-module-content-head">
+                            <div>
+                                <div class="editor-title">跨境数据源 API / MCP</div>
+                                <div class="editor-sub">自动模式优先使用官方 MCP，未覆盖时回退 API。完整凭证只保存在服务端，页面不会回显。</div>
+                            </div>
+                            <span id="crossBorderConfigured" class="cross-border-count">0 / 5 已配置</span>
+                        </div>
+                        <section class="block cross-border-api-card api-module-settings-card">
+                            <div id="crossBorderProviders" class="cross-border-provider-grid"></div>
+                        </section>
+                    </section>
+                </main>
+            </div>
+        </div>
+    </div>
+    <script src="/static/js/api-settings.js?v=2026.09.29.1796132321"></script>
+</body>
+</html>

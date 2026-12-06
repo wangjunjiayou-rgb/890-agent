@@ -3,7 +3,9 @@ import { T, useGT } from "gt-react";
 import { MessageSquareDashedIcon, PlusIcon } from "lucide-react";
 
 import { openCommandPalette } from "../commandPaletteBus";
-import { isElectron } from "../env";
+import { useEffect } from "react";
+import { FirstChatTip, guideStep, guideUnseen, setGuideStep, useGuideStep } from "./FirstChatGuide";
+import { is890Desktop, isElectron } from "../env";
 import { useScratchProject } from "../hooks/useScratchProject";
 import { usePrimaryEnvironmentId } from "../state/environments";
 import { Button } from "./ui/button";
@@ -11,12 +13,24 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "./ui/empty";
 import { SidebarInset } from "./ui/sidebar";
 import { WorkspacePageHeader } from "./WorkspacePageHeader";
 
-export function NoProjectsHero() {
+export function NoProjectsHero({ firstVisit }: { firstVisit: boolean }) {
   const gt = useGT();
   const contentArea = workspaceAreaProps("home", 1, gt("Home"));
   const primaryEnvironmentId = usePrimaryEnvironmentId();
   const { scratchEnvironmentId, startScratchThread } = useScratchProject();
   const scratchTargetEnvironmentId = scratchEnvironmentId(primaryEnvironmentId);
+
+  const step = useGuideStep();
+  useEffect(() => {
+    if (!is890Desktop) return;
+    if (guideStep() === 2) setGuideStep(1);
+    if (!firstVisit || !guideUnseen() || guideStep()) return;
+    let active = true;
+    void window.desktopBridge?.apimart?.isConfigured().then((configured) => {
+      if (active && !guideStep() && guideUnseen()) setGuideStep(configured ? 0 : 1);
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, [firstVisit]);
 
   return (
     <SidebarInset
@@ -47,7 +61,10 @@ export function NoProjectsHero() {
                   <Button
                     size="sm"
                     variant="outline"
-                    onClick={() => void startScratchThread(scratchTargetEnvironmentId)}
+                    data-first-chat="3"
+                    onClick={() => void startScratchThread(scratchTargetEnvironmentId, () => {
+                      if (guideStep() === 3) setGuideStep(0);
+                    })}
                   >
                     <MessageSquareDashedIcon className="size-4" />
                     {gt("New thread")}
@@ -57,6 +74,7 @@ export function NoProjectsHero() {
             </EmptyHeader>
           </div>
         </Empty>
+        {step === 1 || (step === 3 && scratchTargetEnvironmentId) ? <FirstChatTip current={step} /> : null}
       </div>
     </SidebarInset>
   );

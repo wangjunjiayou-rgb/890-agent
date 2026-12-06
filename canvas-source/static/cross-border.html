@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN" data-studio-scale="off">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/static/images/logo.png" type="image/png">
+    <title>跨境专区</title>
+    <script>
+        (function(){
+            try {
+                if(window.self === window.top) {
+                    window.location.replace('/?page=cross-border');
+                    return;
+                }
+                var theme = localStorage.getItem('studio_theme') || localStorage.getItem('canvas_theme') || 'light';
+                if(theme === 'dark') document.documentElement.classList.add('studio-theme-dark');
+            } catch(e) {}
+        })();
+    </script>
+    <script defer src="/static/vendor/js/lucide.js?v=2026.09.29.1795445525"></script>
+    <script defer src="/static/js/theme.js?v=530dd721242f"></script>
+    <link rel="stylesheet" href="/static/css/cross-border.css?v=2026.09.29.1795445521">
+<link rel="stylesheet" href="/static/vendor/openai-ui/tokens.css?v=2026.09.29.1795445529">
+<link rel="stylesheet" href="/static/css/ui-select.css?v=5851720f2a19">
+<script defer data-auto-enhance src="/static/js/ui-select.js?v=eaa8490a01a9"></script>
+</head>
+<body>
+    <main class="page-shell">
+        <header class="hero">
+            <div>
+                <div class="eyebrow">CROSS-BORDER WORKSPACE</div>
+                <h1>跨境专区</h1>
+                <p>选一个技能，输入链接、ASIN 或关键词，剩下的流程交给工作台。</p>
+            </div>
+            <div class="hero-actions">
+                <button id="historyBtn" class="ghost-btn" type="button"><i data-lucide="history"></i>历史记录</button>
+            </div>
+        </header>
+
+        <section id="runner" class="runner" aria-label="运行技能">
+            <div class="runner-top">
+                <div id="inputHint" class="input-hint">点击下方技能卡片即可开始。</div>
+                <div id="providerBadges" class="provider-badges"></div>
+            </div>
+            <div class="composer">
+                <div class="composer-input-wrap">
+                    <i data-lucide="sparkles"></i>
+                    <textarea id="mainInput" rows="3" autocomplete="off" placeholder="输入商品链接、ASIN、关键词，也可以继续说明你关注的重点"></textarea>
+                </div>
+                <div class="composer-footer">
+                    <div class="composer-tools">
+                        <div class="skill-picker">
+                            <span class="sr-only">当前技能</span>
+                            <div id="skillCombobox" class="skill-combobox">
+                                <div class="skill-picker-field">
+                                    <i data-lucide="workflow"></i>
+                                    <input id="skillSelect" type="text" autocomplete="off" placeholder="选择当前技能" role="combobox" aria-expanded="false" aria-controls="skillOptions" aria-autocomplete="list">
+                                    <button id="skillToggleBtn" class="field-icon-btn toggle-btn" type="button" aria-label="展开技能列表" aria-expanded="false"><i data-lucide="chevron-down"></i></button>
+                                </div>
+                                <div id="skillMenu" class="skill-menu" hidden>
+                                    <div id="skillOptions" class="skill-options" role="listbox"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="site-field" data-ui-field="site" title="选择要查询的平台国家或地区站点">
+                            <span class="sr-only">站点</span>
+                            <div id="siteCombobox" class="site-combobox">
+                                <input id="siteInput" type="hidden" value="US">
+                                <button id="siteToggle" class="site-select-trigger" type="button" aria-label="查询站点" aria-haspopup="listbox" aria-expanded="false">
+                                    <i data-lucide="globe-2"></i><span id="siteLabel" class="site-select-label">US</span><i data-lucide="chevron-down"></i>
+                                </button>
+                                <div id="siteMenu" class="site-select-menu" hidden>
+                                    <label class="site-select-search"><span class="search-leading-icon"><i data-lucide="search"></i></span><input id="siteSearch" type="text" autocomplete="off" placeholder="搜索站点" aria-label="搜索站点"></label>
+                                    <div id="siteOptions" class="site-select-options" role="listbox" aria-label="站点列表"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="conditionsPopover" class="conditions-popover">
+                            <button id="moreConditionsBtn" class="composer-chip" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="advancedFields" hidden><i data-lucide="sliders-horizontal"></i><span>更多条件</span><i data-lucide="chevron-down"></i></button>
+                            <div id="advancedFields" class="advanced-fields" role="dialog" aria-label="更多运行条件" hidden>
+                                <label data-ui-field="page" title="选择分页结果中的第几页"><span>页码</span><input id="pageInput" type="number" min="1" value="1" aria-label="结果页码"></label>
+                                <label data-ui-field="limit" title="设置最终最多生成多少条相关结果"><span>生成结果数量</span><input id="limitInput" type="number" min="1" max="100" step="1" value="20" inputmode="numeric" aria-label="生成结果数量"><small>默认 20，可输入 1–100</small></label>
+                                <div id="dynamicFields" class="dynamic-fields"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <button id="runBtn" class="run-btn" type="button" aria-label="开始运行" title="开始运行"><i data-lucide="send"></i></button>
+                </div>
+            </div>
+            <div id="deliveryHint" class="delivery-hint" role="status" hidden></div>
+            <div id="runStatus" class="run-status" hidden>
+                <div class="status-line"><div><strong id="statusTitle">正在运行</strong><span id="statusStage"></span></div></div>
+                <div class="progress"><span id="progressBar"></span></div>
+            </div>
+        </section>
+
+        <section id="resultPanel" class="result-panel" hidden>
+            <div class="section-head">
+                <div><span class="section-kicker">RESULT</span><h2 id="resultTitle">运行结果</h2></div>
+                <div id="artifactButtons" class="artifact-buttons"></div>
+            </div>
+            <div id="resultSummary" class="result-summary"></div>
+            <iframe id="resultFrame" title="报告预览"></iframe>
+        </section>
+
+        <section class="catalog">
+            <div class="catalog-toolbar">
+                <div class="availability-tabs" id="availabilityTabs">
+                    <button class="active" type="button" data-status="available">已验证可用 <strong id="availableCount">0</strong></button>
+                    <button type="button" data-status="configured_unverified">已配置待验证 <strong id="unverifiedCount">0</strong></button>
+                    <button type="button" data-status="blocked">缺接口 <strong id="blockedCount">0</strong></button>
+                    <button type="button" data-status="all">全部 <strong id="totalCount">0</strong></button>
+                    <button type="button" data-status="pending">待接入 <strong id="pendingCount">0</strong></button>
+                </div>
+                <label class="search-box"><span class="search-leading-icon"><i data-lucide="search"></i></span><input id="searchInput" type="text" autocomplete="off" placeholder="搜索技能、平台或用途"><button id="searchClearBtn" class="field-icon-btn clear-btn" type="button" aria-label="清空目录搜索" hidden><i data-lucide="x"></i></button></label>
+            </div>
+            <div id="categoryTabs" class="category-tabs"></div>
+            <div id="catalogNote" class="catalog-note"></div>
+            <div id="skillGrid" class="skill-grid"></div>
+            <div id="loadMoreSentinel" class="load-more-sentinel" aria-hidden="true" hidden></div>
+        </section>
+    </main>
+
+    <div id="historyDrawer" class="drawer" hidden>
+        <button class="drawer-backdrop" data-close-drawer type="button" aria-label="关闭"></button>
+        <aside class="drawer-panel">
+            <div class="drawer-head"><div><span class="section-kicker">HISTORY</span><h2>运行历史</h2></div><button class="icon-btn" data-close-drawer type="button"><i data-lucide="x"></i></button></div>
+            <div id="historyList" class="history-list"></div>
+        </aside>
+    </div>
+
+    <dialog id="deleteRunDialog" class="workbench-dialog" aria-labelledby="deleteRunDialogTitle" aria-describedby="deleteRunDialogMessage">
+        <div class="workbench-dialog-panel">
+            <div class="workbench-dialog-head">
+                <span class="workbench-dialog-icon" aria-hidden="true"><i data-lucide="trash-2"></i></span>
+                <div>
+                    <h2 id="deleteRunDialogTitle">删除运行记录</h2>
+                    <p id="deleteRunDialogSkill" class="workbench-dialog-skill"></p>
+                </div>
+            </div>
+            <p id="deleteRunDialogMessage" class="workbench-dialog-message">将同时删除运行结果文件，删除后无法恢复。</p>
+            <div class="workbench-dialog-actions">
+                <button id="deleteRunCancelBtn" class="dialog-btn dialog-cancel" type="button">取消</button>
+                <button id="deleteRunConfirmBtn" class="dialog-btn dialog-danger" type="button"><i data-lucide="trash-2"></i><span>删除</span></button>
+            </div>
+        </div>
+    </dialog>
+
+    <div id="toast" class="toast" hidden></div>
+    <script defer src="/static/js/workbench-session.js?v=2026.09.29.1795445524"></script>
+    <script defer src="/static/js/cross-border.js?v=2026.09.29.1795445524"></script>
+</body>
+</html>

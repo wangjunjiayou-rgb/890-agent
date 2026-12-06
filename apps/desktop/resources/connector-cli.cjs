@@ -14,7 +14,8 @@ function command(id, base, directory, args, { signal, onOutput, timeout = 45000 
     NO_COLOR: "1",
   });
   return new Promise((resolve, reject) => {
-    const child = spawn(path.join(base, id + "-cli.exe"), args, {
+    const executable = id + "-cli" + (process.platform === "win32" ? ".exe" : "");
+    const child = spawn(path.join(base, executable), args, {
       cwd: directory,
       env,
       signal,

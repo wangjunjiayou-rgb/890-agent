@@ -1,0 +1,10 @@
+.la-ultra-confirm { width:min(512px,calc(100vw - 32px)); }
+.la-ultra-confirm .la-dialog-head { border:0; padding:24px 24px 0; align-items:flex-start; }
+.la-ultra-confirm .la-dialog-head h2 { font-size:var(--text-heading-md,20px); line-height:28px; }
+.la-ultra-confirm .la-dialog-head button { padding:0 6px; color:var(--chat-muted); }
+.la-ultra-confirm .la-dialog-body { padding:16px 24px 24px; color:var(--chat-muted); font-size:var(--text-base,14px); line-height:21px; }
+.la-ultra-confirm .la-dialog-body p { margin:0; }
+.la-ultra-confirm .la-dialog-foot { border:0; padding:0 24px 24px; gap:12px; }
+.la-ultra-confirm .la-dialog-foot button { flex:1; justify-content:center; padding:10px 14px; border-radius:24px; }
+.la-ultra-confirm .la-danger { background:#c62d36; border-color:#c62d36; color:#fff; }
+.chat-reasoning-usage-warning { color:var(--chat-muted); }

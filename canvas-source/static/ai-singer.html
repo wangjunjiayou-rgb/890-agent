@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN" data-studio-scale="off">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/static/images/logo.png" type="image/png">
+    <title>AI歌手工坊</title>
+    <script>
+        (function(){
+            try {
+                if(window.self === window.top) { window.location.replace('/?page=ai-singer'); return; }
+                var theme = localStorage.getItem('studio_theme') || localStorage.getItem('canvas_theme') || 'light';
+                if(theme === 'dark') document.documentElement.classList.add('studio-theme-dark');
+            } catch(e) {}
+        })();
+    </script>
+    <script src="/static/vendor/js/lucide.js?v=2026.09.29.1795445525"></script>
+    <script src="/static/js/theme.js?v=530dd721242f"></script>
+    <link rel="stylesheet" href="/static/css/ai-singer.css?v=2026.09.29.1795445520">
+<link rel="stylesheet" href="/static/vendor/openai-ui/tokens.css?v=2026.09.29.1795445529">
+<link rel="stylesheet" href="/static/css/ui-select.css?v=5851720f2a19">
+<script defer data-auto-enhance src="/static/js/ui-select.js?v=eaa8490a01a9"></script>
+</head>
+<body>
+    <main class="studio-shell">
+        <button id="backToSkillMarket" class="skill-market-back" type="button"><i data-lucide="arrow-left"></i><span>返回技能广场</span></button>
+        <header class="studio-head">
+            <div>
+                <div class="eyebrow">AI SINGER STUDIO</div>
+                <h1>AI歌手工坊</h1>
+                <p>从声音参考到歌曲与人物演唱视频，用一个清晰流程完成完整作品。</p>
+            </div>
+            <div class="head-actions">
+                <label class="project-select-wrap"><span>当前作品</span><select id="projectSelect" aria-label="当前作品"></select></label>
+                <button id="newProjectBtn" class="secondary-btn" type="button"><i data-lucide="plus"></i><span>新建作品</span></button>
+            </div>
+        </header>
+
+        <section class="project-strip" aria-label="项目状态">
+            <label class="project-title-field"><span>作品名称</span><input id="projectTitle" type="text" maxlength="80" autocomplete="off" placeholder="未命名作品"></label>
+            <div id="saveState" class="save-state"><i data-lucide="cloud-check"></i><span>已保存</span></div>
+            <div class="service-states">
+                <button id="workbenchApiState" class="service-pill pending" type="button"><i data-lucide="music-2"></i><span>音乐 API 读取中</span></button>
+                <button id="avatarApiState" class="service-pill pending" type="button"><i data-lucide="video"></i><span>视频 API 读取中</span></button>
+            </div>
+        </section>
+
+        <nav id="stepRail" class="step-rail" aria-label="创作步骤">
+            <button type="button" data-step="1" class="active"><span class="step-number">1</span><span class="step-copy"><strong>选择歌手</strong><small>建立可复用声音档案</small></span><i data-lucide="check"></i></button>
+            <button type="button" data-step="2"><span class="step-number">2</span><span class="step-copy"><strong>准备歌曲</strong><small>歌词与参考旋律</small></span><i data-lucide="check"></i></button>
+            <button type="button" data-step="3"><span class="step-number">3</span><span class="step-copy"><strong>生成演唱</strong><small>固定歌手完成翻唱</small></span><i data-lucide="check"></i></button>
+            <button type="button" data-step="4"><span class="step-number">4</span><span class="step-copy"><strong>制作视频</strong><small>图片与音频生成成片</small></span><i data-lucide="check"></i></button>
+        </nav>
+
+        <div class="workspace-grid">
+            <section class="main-workspace">
+                <section class="step-panel active" data-step-panel="1" aria-labelledby="stepOneTitle">
+                    <header class="panel-head"><span class="panel-icon"><i data-lucide="user-round"></i></span><div><span>STEP 01</span><h2 id="stepOneTitle">创建或选择固定歌手</h2><p>用一段连续单人人声建立歌手档案，以后可以重复用于不同作品。</p></div></header>
+                    <div class="two-column-form">
+                        <section class="form-card">
+                            <div class="card-title"><div><strong>新建歌手档案</strong><span>建议上传 20–30 秒、同一人的清晰演唱</span></div><i data-lucide="mic-2"></i></div>
+                            <label class="drop-field" id="singerDrop"><input id="singerFile" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg"><i data-lucide="upload-cloud"></i><strong>拖入声音参考</strong><span>MP3、WAV、M4A · 最大 220MB</span><em id="singerFileName">尚未选择文件</em></label>
+                            <audio id="singerAudioPreview" class="upload-audio-preview" controls preload="metadata" data-studio-audio hidden></audio><div class="audio-error" hidden><span>音频加载失败，请重试</span><button type="button" data-reload-audio>重新加载</button></div>
+                            <div class="form-row three">
+                                <label><span>歌手名称</span><input id="singerName" type="text" maxlength="60" placeholder="例如：参考人声"></label>
+                                <label><span>开始时间</span><input id="vocalStart" type="number" min="0" step="0.5" value="0"></label>
+                                <label><span>结束时间</span><input id="vocalEnd" type="number" min="10" step="0.5" value="20"></label>
+                            </div>
+                            <label class="switch-row"><span><strong>按官方流程提取人声</strong><small>固定启用，用于生成 Persona 所需的人声编号</small></span><input id="isolateVoice" type="checkbox" checked disabled><span class="switch"></span></label>
+                            <label class="consent-row"><input id="voiceAuthorized" type="checkbox"><span>该声音属于本人，或我已获得声音所有者的明确授权</span></label>
+                            <button id="createSingerBtn" class="primary-btn wide" type="button"><i data-lucide="wand-sparkles"></i><span>创建固定歌手</span></button>
+                        </section>
+                        <section class="library-card">
+                            <div class="card-title"><div><strong>歌手资源库</strong><span>选择已经完成建档的歌手继续创作</span></div><i data-lucide="library"></i></div>
+                            <div id="singerLibrary" class="resource-list"></div>
+                        </section>
+                    </div>
+                </section>
+
+                <section class="step-panel" data-step-panel="2" aria-labelledby="stepTwoTitle">
+                    <header class="panel-head"><span class="panel-icon"><i data-lucide="notebook-pen"></i></span><div><span>STEP 02</span><h2 id="stepTwoTitle">准备歌词与参考歌曲</h2><p>先确定表达内容，再导入需要继承旋律、节奏和结构的参考歌曲。</p></div></header>
+                    <div class="two-column-form">
+                        <section class="form-card">
+                            <div class="card-title"><div><strong>歌词创作</strong><span>生成后仍可继续修改，最终以编辑框内容为准</span></div><i data-lucide="sparkles"></i></div>
+                            <label><span>创作主题</span><textarea id="lyricsPrompt" rows="4" placeholder="例如：写一首关于深夜城市与重新出发的流行歌曲"></textarea></label>
+                            <div class="inline-actions"><label class="compact-select"><span>歌词模型</span><select id="lyricsModel"><option value="classic">经典</option><option value="remi">创意</option></select></label><button id="generateLyricsBtn" class="primary-btn" type="button"><i data-lucide="wand-sparkles"></i><span>生成歌词</span></button></div>
+                            <label><span>作品歌词</span><textarea id="projectLyrics" rows="12" placeholder="生成歌词，或直接在这里粘贴并编辑……"></textarea></label>
+                        </section>
+                        <section class="form-card">
+                            <div class="card-title"><div><strong>参考歌曲</strong><span>只继承旋律和节奏，不改变固定歌手声音</span></div><i data-lucide="audio-waveform"></i></div>
+                            <label class="drop-field"><input id="referenceFile" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg"><i data-lucide="upload-cloud"></i><strong>拖入参考歌曲</strong><span>MP3、WAV、M4A · 最大 220MB</span><em id="referenceFileName">尚未选择文件</em></label>
+                            <audio id="referenceAudioPreview" class="upload-audio-preview" controls preload="metadata" data-studio-audio hidden></audio><div class="audio-error" hidden><span>音频加载失败，请重试</span><button type="button" data-reload-audio>重新加载</button></div>
+                            <label><span>参考歌曲名称</span><input id="referenceName" type="text" maxlength="100" placeholder="默认使用文件名"></label>
+                            <button id="importReferenceBtn" class="primary-btn wide" type="button"><i data-lucide="folder-down"></i><span>导入参考歌曲</span></button>
+                            <div class="subsection-head"><strong>参考歌曲库</strong><span>选择本作品使用的旋律</span></div>
+                            <div id="referenceLibrary" class="resource-list compact"></div>
+                        </section>
+                    </div>
+                </section>
+
+                <section class="step-panel" data-step-panel="3" aria-labelledby="stepThreeTitle">
+                    <header class="panel-head"><span class="panel-icon"><i data-lucide="audio-lines"></i></span><div><span>STEP 03</span><h2 id="stepThreeTitle">生成固定歌手演唱</h2><p>确认歌手、旋律和歌词，生成多个候选版本并选定正式音轨。</p></div></header>
+                    <section class="form-card performance-card">
+                        <div class="form-row two">
+                            <label><span>固定歌手</span><select id="coverSingerSelect"></select></label>
+                            <label><span>参考歌曲</span><select id="coverReferenceSelect"></select></label>
+                        </div>
+                        <label><span>演唱歌词</span><textarea id="coverLyrics" rows="10" placeholder="留空时沿用参考歌曲原词；填写时建议保持原歌段落和句数"></textarea></label>
+                        <div class="cover-parameters" aria-label="翻唱自定义参数">
+                            <label class="parameter-control"><span><strong>音频权重</strong><small>越高越接近参考歌曲的旋律、节奏与整体结构；越低改编空间越大。</small></span><div><input id="audioWeightSlider" type="range" min="0" max="1" step="0.1" value="0.85"><input id="audioWeight" type="number" min="0" max="1" step="0.1" value="0.85" aria-label="音频权重数值"></div></label>
+                            <label class="parameter-control"><span><strong>创意度</strong><small>越高生成变化和意外感越强；越低结果越稳定、保守。</small></span><div><input id="creativitySlider" type="range" min="0" max="1" step="0.1" value="0.15"><input id="creativity" type="number" min="0" max="1" step="0.1" value="0.15" aria-label="创意度数值"></div></label>
+                            <label class="parameter-control"><span><strong>风格权重</strong><small>越高目标风格对结果影响越强；越低更多沿用参考音频本身的风格。</small></span><div><input id="styleWeightSlider" type="range" min="0" max="1" step="0.1" value="0.50"><input id="styleWeight" type="number" min="0" max="1" step="0.1" value="0.50" aria-label="风格权重数值"></div></label>
+                        </div>
+                        <div class="run-summary"><div><span>本次将使用</span><strong id="coverSummary">请选择歌手和参考歌曲</strong></div><button id="createCoverBtn" class="primary-btn cover-submit" type="button"><i data-lucide="mic-vocal"></i><span>生成演唱</span></button></div>
+                    </section>
+                    <section class="results-section"><div class="subsection-head"><strong>演唱版本</strong><span>完成后选择一个版本用于人物视频</span></div><div id="performanceResults" class="result-grid"></div></section>
+                </section>
+
+                <section class="step-panel" data-step-panel="4" aria-labelledby="stepFourTitle">
+                    <header class="panel-head"><span class="panel-icon"><i data-lucide="clapperboard"></i></span><div><span>STEP 04</span><h2 id="stepFourTitle">制作人物演唱视频</h2><p>选择正式音轨与清晰人物图片，自由截取最长 34 秒的演唱片段。</p></div></header>
+                    <div class="two-column-form video-form-grid">
+                        <section class="form-card">
+                            <div class="card-title"><div><strong>演唱音频</strong><span>使用已完成的演唱版本</span></div><i data-lucide="music"></i></div>
+                            <label><span>音频版本</span><select id="videoAudioSelect"></select></label>
+                            <audio id="videoAudioPreview" controls preload="metadata" data-studio-audio></audio><div class="audio-error" hidden><span>音频加载失败，请重试</span><button type="button" data-reload-audio>重新加载</button></div>
+                            <div class="form-row two"><label><span>开始时间（秒）</span><input id="clipStart" type="number" min="0" step="0.5" value="0"></label><label><span>结束时间（秒）</span><input id="clipEnd" type="number" min="1" step="0.5" value="34"></label></div>
+                            <div id="clipHint" class="field-hint">当前片段 34 秒，单次最长 34 秒。</div>
+                        </section>
+                        <section class="form-card">
+                            <div class="card-title"><div><strong>人物图片</strong><span>建议使用单人、正面、清晰且无遮挡的图片</span></div><i data-lucide="image"></i></div>
+                            <label class="drop-field image-drop"><input id="avatarImage" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png"><i data-lucide="image-up"></i><strong>拖入人物图片</strong><span>JPG、PNG · 最大 10MB</span><em id="avatarFileName">尚未选择文件</em><img id="avatarPreview" alt="人物图片预览" hidden></label>
+                            <label class="consent-row"><input id="imageAuthorized" type="checkbox"><span>我拥有该人物图片与形象的合法使用权</span></label>
+                        </section>
+                    </div>
+                    <button id="createVideoBtn" class="primary-btn wide final-run" type="button"><i data-lucide="workflow"></i><span>生成人物演唱视频</span></button>
+                    <section class="results-section"><div class="subsection-head"><strong>视频结果</strong><span>任务会保存到当前作品，关闭页面后仍可恢复</span></div><div id="videoResults" class="result-grid video-results"></div></section>
+                </section>
+
+                <footer class="step-footer"><button id="previousStepBtn" class="secondary-btn" type="button"><i data-lucide="arrow-left"></i><span>上一步</span></button><button id="nextStepBtn" class="primary-btn" type="button"><span>下一步</span><i data-lucide="arrow-right"></i></button></footer>
+            </section>
+
+            <aside class="context-panel">
+                <header><div><span>PROJECT CONTEXT</span><h2>当前作品</h2></div><span id="projectProgress" class="progress-badge">25%</span></header>
+                <div class="progress-track"><span id="projectProgressBar"></span></div>
+                <div id="projectSummary" class="project-summary"></div>
+                <div class="context-divider"></div>
+                <div class="context-title"><strong>本步骤任务</strong><span id="taskCount">0 个</span></div>
+                <div id="taskList" class="task-list"></div>
+            </aside>
+        </div>
+    </main>
+
+    <div id="toast" class="toast" hidden></div>
+    <div id="loadingMask" class="loading-mask" hidden><div><i data-lucide="loader-circle"></i><strong id="loadingText">正在处理…</strong><span>完成后会自动保存到当前作品</span></div></div>
+    <script src="/static/js/workbench-session.js?v=2026.09.29.1795445524"></script>
+    <script src="/static/js/ai-singer.js?v=2026.09.29.1795445524"></script>
+</body>
+</html>

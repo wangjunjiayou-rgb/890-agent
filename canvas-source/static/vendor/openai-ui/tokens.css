@@ -1,0 +1,19 @@
+/* Adapted from OpenAI Apps SDK UI (MIT), commit 0f00143c7a639906f1621fe58e1b6be7b5bea46d.
+ * Source: src/styles/variables-semantic.css and variables-components.css.
+ * Namespaced and converted from Tailwind spacing() to standalone CSS pixels.
+ * Copyright (c) OpenAI. See LICENSE and README.md in this directory.
+ */
+:root {
+    --oai-font-sans:ui-sans-serif,-apple-system,system-ui,"Segoe UI","Noto Sans","Helvetica","Arial","Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol",sans-serif;
+    --oai-font-mono:ui-monospace,"SFMono-Regular","SF Mono","Menlo","Monaco","Consolas","Liberation Mono","DejaVu Sans Mono","Courier New",monospace;
+    --oai-menu-radius:12px;
+    --oai-menu-gutter:6px;
+    --oai-menu-font-size:14px;
+    --oai-menu-line-height:20px;
+    --oai-menu-item-padding:6px 8px;
+    --oai-menu-item-gap:6px;
+    --oai-switch-track-width:32px;
+    --oai-switch-track-height:19px;
+    --oai-switch-thumb-offset:3px;
+    --oai-switch-thumb-size:13px;
+}

@@ -45,11 +45,17 @@ jobs:
           node-version-file: package.json
           run-install: false
           cache: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
       - name: Build the installer
         env:
           AGENT890_MAC_INTERNAL: '1'
         run: |
           set -euo pipefail
+          python -m venv "$RUNNER_TEMP/canvas-python"
+          "$RUNNER_TEMP/canvas-python/bin/python" -m pip install -r canvas-source/tools/desktop-canvas-requirements.txt
+          "$RUNNER_TEMP/canvas-python/bin/python" canvas-source/tools/build_desktop_canvas.py "$PWD/.generated/canvas-build"
           rustup target add "${{ matrix.target }}"
           vp install --frozen-lockfile --filter=@t3tools/desktop... --filter=@t3tools/web... --filter=t3... --filter=@t3tools/scripts...
           node scripts/build-desktop-artifact.ts --platform mac --target dmg --arch "$ARCH" --build-version "$VERSION" --output-dir "$RUNNER_TEMP/output"
@@ -75,6 +81,15 @@ jobs:
           engine="$app/Contents/Resources/agent890-engine/darwin-$ARCH/bin/codex"
           lipo "$engine" -verify_arch "$CPU"
           "$engine" --version
+          for cli in feishu wecom; do
+            tool="$app/Contents/Resources/agent890-engine/$cli-cli"
+            lipo "$tool" -verify_arch "$CPU"
+            test -x "$tool"
+          done
+          node "$GITHUB_WORKSPACE/scripts/smoke-desktop-app.ts" --executable "$app/Contents/MacOS/$exe" --artifacts-dir "$RUNNER_TEMP/890-desktop-smoke"
+          canvas="$app/Contents/Resources/890-canvas/890-canvas"
+          lipo "$canvas" -verify_arch "$CPU"
+          "$RUNNER_TEMP/canvas-python/bin/python" "$GITHUB_WORKSPACE/canvas-source/tools/verify_desktop_canvas.py" "$canvas"
           shasum -a 256 "$dmg" > "$dmg.sha256"
           printf '%s\n' "$RECIPIENT" > "$RUNNER_TEMP/recipient.pem"
           "$(brew --prefix openssl@3)/bin/openssl" cms -encrypt -binary -stream -aes-256-cbc -in "$dmg" -out "$dmg.cms" -outform DER "$RUNNER_TEMP/recipient.pem"

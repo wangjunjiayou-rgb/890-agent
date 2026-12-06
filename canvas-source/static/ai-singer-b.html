@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN" data-studio-scale="off">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/static/images/logo.png" type="image/png">
+    <title>AI歌手工坊 B · Mureka 对比版</title>
+    <script>
+        (function(){
+            try {
+                if(window.self === window.top) { window.location.replace('/?page=ai-singer-b'); return; }
+                var theme = localStorage.getItem('studio_theme') || localStorage.getItem('canvas_theme') || 'light';
+                if(theme === 'dark') document.documentElement.classList.add('studio-theme-dark');
+            } catch(e) {}
+        })();
+    </script>
+    <script src="/static/vendor/js/lucide.js?v=2026.09.29.1795445525"></script>
+    <script src="/static/js/theme.js?v=530dd721242f"></script>
+    <link rel="stylesheet" href="/static/css/ai-singer.css?v=2026.09.29.1795445520">
+    <style>
+        .comparison-badge{display:inline-flex;margin-left:8px;padding:5px 8px;border:1px solid var(--line);border-radius:999px;color:var(--green);font-size:9px;vertical-align:middle}.policy-note{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--muted);font-size:9.5px;line-height:1.6}.model-note{display:flex;align-items:center;gap:8px;color:var(--faint);font-size:9px}.resource-error{grid-column:1/-1;color:var(--red);font-size:9px;line-height:1.5}.settings-link{border:0;background:transparent;color:inherit;text-decoration:underline;cursor:pointer}.review-message{color:var(--red)!important;font-weight:800}.download-link{display:inline-flex;align-items:center;height:30px;padding:0 9px;border:1px solid var(--line);border-radius:8px;color:var(--text);text-decoration:none;font-size:9px;font-weight:850}.generation-mode{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px;padding:5px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}.generation-mode button{min-height:42px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--muted);font:inherit;font-size:10px;font-weight:850;cursor:pointer}.generation-mode button.active{border-color:var(--line);background:var(--panel);color:var(--text);box-shadow:0 4px 14px rgba(0,0,0,.07)}.generation-mode button span{display:block;margin-top:2px;color:var(--faint);font-size:8px;font-weight:650}.mode-hint{margin:-5px 0 13px;color:var(--muted);font-size:9px;line-height:1.6}.style-prompt-row{display:block;margin:12px 0}.style-prompt-row input:disabled{opacity:.58;cursor:not-allowed}.audio-version-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.audio-version-badge{padding:3px 7px;border-radius:999px;background:color-mix(in srgb,var(--green) 10%,var(--soft));color:var(--green);font-size:8px;font-weight:850}.full-version{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}.full-version summary{color:var(--muted);font-size:9px;font-weight:800;cursor:pointer}.full-version audio{margin-top:8px}.result-meta{display:block;margin:5px 0 8px;color:var(--faint);font-size:8.5px}
+    </style>
+<link rel="stylesheet" href="/static/vendor/openai-ui/tokens.css?v=2026.09.29.1795445529">
+<link rel="stylesheet" href="/static/css/ui-select.css?v=5851720f2a19">
+<script defer data-auto-enhance src="/static/js/ui-select.js?v=eaa8490a01a9"></script>
+</head>
+<body>
+    <main class="studio-shell">
+        <button id="backToSkillMarket" class="skill-market-back" type="button"><i data-lucide="arrow-left"></i><span>返回技能广场</span></button>
+        <header class="studio-head">
+            <div>
+                <div class="eyebrow">AI SINGER STUDIO B</div>
+                <h1>AI歌手工坊 B <span class="comparison-badge">Mureka 对比版</span></h1>
+                <p>用 Mureka 完成固定音色、参考旋律与演唱，人物视频继续复用现有火山引擎链路。</p>
+            </div>
+            <div class="head-actions">
+                <label class="project-select-wrap"><span>当前作品</span><select id="projectSelect" aria-label="当前作品"></select></label>
+                <button id="newProjectBtn" class="secondary-btn" type="button"><i data-lucide="plus"></i><span>新建作品</span></button>
+            </div>
+        </header>
+
+        <section class="project-strip" aria-label="项目状态">
+            <label class="project-title-field"><span>作品名称</span><input id="projectTitle" type="text" maxlength="80" autocomplete="off" placeholder="未命名作品"></label>
+            <div id="saveState" class="save-state"><i data-lucide="cloud-check"></i><span>已保存</span></div>
+            <div class="service-states">
+                <button id="musicApiState" class="service-pill pending" type="button"><i data-lucide="music-2"></i><span>Mureka API 读取中</span></button>
+                <button id="avatarApiState" class="service-pill pending" type="button"><i data-lucide="video"></i><span>视频 API 读取中</span></button>
+            </div>
+        </section>
+
+        <nav id="stepRail" class="step-rail" aria-label="创作步骤">
+            <button type="button" data-step="1" class="active"><span class="step-number">1</span><span class="step-copy"><strong>克隆固定音色</strong><small>10–30 秒授权人声</small></span><i data-lucide="check"></i></button>
+            <button type="button" data-step="2"><span class="step-number">2</span><span class="step-copy"><strong>歌词与参考歌曲</strong><small>严格 30 秒参考片段</small></span><i data-lucide="check"></i></button>
+            <button type="button" data-step="3"><span class="step-number">3</span><span class="step-copy"><strong>生成演唱</strong><small>V9 / V9.5 · 每次 1 首</small></span><i data-lucide="check"></i></button>
+            <button type="button" data-step="4"><span class="step-number">4</span><span class="step-copy"><strong>制作视频</strong><small>复用火山引擎链路</small></span><i data-lucide="check"></i></button>
+        </nav>
+
+        <div class="workspace-grid">
+            <section class="main-workspace">
+                <section class="step-panel active" data-step-panel="1">
+                    <header class="panel-head"><span class="panel-icon"><i data-lucide="user-round"></i></span><div><span>STEP 01</span><h2>克隆或选择固定音色</h2><p>自动提取人声默认开启；已经是干净单人人声时可以关闭。</p></div></header>
+                    <div class="two-column-form">
+                        <section class="form-card">
+                            <div class="card-title"><div><strong>新建 Mureka 固定音色</strong><span>连续 10–30 秒、同一人的清晰演唱</span></div><i data-lucide="mic-2"></i></div>
+                            <label class="drop-field"><input id="singerFile" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg"><i data-lucide="upload-cloud"></i><strong>拖入声音参考</strong><span>MP3、WAV、M4A · 本地先截取并转为小于 10MB 的 MP3</span><em id="singerFileName">尚未选择文件</em></label>
+                            <audio id="singerAudioPreview" class="upload-audio-preview" controls preload="metadata" hidden></audio>
+                            <div class="form-row three">
+                                <label><span>歌手名称</span><input id="singerName" type="text" maxlength="60" placeholder="例如：参考人声"></label>
+                                <label><span>开始时间</span><input id="vocalStart" type="number" min="0" step="0.5" value="0"></label>
+                                <label><span>结束时间</span><input id="vocalEnd" type="number" min="10" step="0.5" value="20"></label>
+                            </div>
+                            <label class="switch-row"><span><strong>自动提取人声</strong><small>先调用 Mureka 人声分离，再提交音色克隆</small></span><input id="isolateVoice" type="checkbox" checked><span class="switch"></span></label>
+                            <label class="consent-row"><input id="voiceAuthorized" type="checkbox"><span>该声音属于本人，或我已获得声音所有者的明确授权</span></label>
+                            <button id="createSingerBtn" class="primary-btn wide music-action" type="button"><i data-lucide="wand-sparkles"></i><span>创建固定音色</span></button>
+                        </section>
+                        <section id="singerLibraryCard" class="library-card">
+                            <div class="card-title"><div><strong>固定音色库</strong><span>支持导入团队音色包，也可拖入 .890voice 文件</span></div><div class="card-title-actions"><button id="importSingerBtn" class="small-action" type="button"><i data-lucide="file-up"></i><span>导入音色</span></button><i data-lucide="library"></i></div></div>
+                            <input id="singerImportFile" type="file" accept=".890voice,application/vnd.890.voice+json" hidden>
+                            <div id="singerLibrary" class="resource-list"></div>
+                        </section>
+                    </div>
+                </section>
+
+                <section class="step-panel" data-step-panel="2">
+                    <header class="panel-head"><span class="panel-icon"><i data-lucide="notebook-pen"></i></span><div><span>STEP 02</span><h2>歌词与参考歌曲</h2><p>参考歌曲用于旋律走向、结构和风格，不承诺逐音符复刻。</p></div></header>
+                    <div class="two-column-form">
+                        <section class="form-card">
+                            <div class="card-title"><div><strong>Mureka 歌词创作</strong><span>生成后可继续编辑，也可以直接粘贴成稿</span></div><i data-lucide="sparkles"></i></div>
+                            <label><span>创作主题</span><textarea id="lyricsPrompt" rows="4" placeholder="例如：写一首关于深夜城市与重新出发的流行歌曲"></textarea></label>
+                            <div class="inline-actions"><span class="model-note">接口：/v1/lyrics/generate</span><button id="generateLyricsBtn" class="primary-btn music-action" type="button"><i data-lucide="wand-sparkles"></i><span>生成歌词</span></button></div>
+                            <label><span>作品歌词</span><textarea id="projectLyrics" rows="12" placeholder="生成歌词，或直接在这里粘贴并编辑……"></textarea></label>
+                        </section>
+                        <section class="form-card">
+                            <div class="card-title"><div><strong>30 秒参考歌曲</strong><span>开始时间由你设置，结束时间自动固定为开始后 30 秒</span></div><i data-lucide="audio-waveform"></i></div>
+                            <label class="drop-field"><input id="referenceFile" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg"><i data-lucide="upload-cloud"></i><strong>拖入参考歌曲</strong><span>素材必须能完整覆盖所选 30 秒片段</span><em id="referenceFileName">尚未选择文件</em></label>
+                            <audio id="referenceAudioPreview" class="upload-audio-preview" controls preload="metadata" hidden></audio>
+                            <div class="form-row two"><label><span>参考歌曲名称</span><input id="referenceName" type="text" maxlength="100" placeholder="默认使用文件名"></label><label><span>开始时间（秒）</span><input id="referenceStart" type="number" min="0" step="0.5" value="0"></label></div>
+                            <div id="referenceEndHint" class="field-hint">结束时间：30 秒</div>
+                            <label class="consent-row"><input id="referenceAuthorized" type="checkbox"><span>我拥有该参考歌曲及所选片段的合法使用权</span></label>
+                            <div class="policy-note">该模式只参考旋律走向、段落结构和整体风格，不保证、也不用于逐音符复刻原曲。</div>
+                            <button id="importReferenceBtn" class="primary-btn wide music-action" type="button"><i data-lucide="folder-down"></i><span>截取并上传参考歌曲</span></button>
+                            <div class="subsection-head"><strong>参考歌曲库</strong><span>失败记录可直接删除</span></div>
+                            <div id="referenceLibrary" class="resource-list compact"></div>
+                        </section>
+                    </div>
+                </section>
+
+                <section class="step-panel" data-step-panel="3">
+                    <header class="panel-head"><span class="panel-icon"><i data-lucide="audio-lines"></i></span><div><span>STEP 03</span><h2>生成演唱</h2><p>固定音色模式优先保持木兰女声；旋律优先模式更贴近参考旋律，但不使用固定音色。</p></div></header>
+                    <section class="form-card performance-card">
+                        <div class="generation-mode" role="group" aria-label="生成模式">
+                            <button id="generationModeFixed" type="button" data-generation-mode="fixed_voice"><strong>固定音色</strong><span>木兰女声 · 参考风格</span></button>
+                            <button id="generationModeMelody" type="button" data-generation-mode="melody_first"><strong>旋律优先</strong><span>贴近旋律 · 音色不固定</span></button>
+                        </div>
+                        <p id="generationModeHint" class="mode-hint"></p>
+                        <div class="form-row three">
+                            <label><span id="coverSingerLabel">固定音色</span><select id="coverSingerSelect"></select></label>
+                            <label><span>参考歌曲</span><select id="coverReferenceSelect"></select></label>
+                            <label><span>Mureka 模型</span><select id="murekaModel"><option value="mureka-9">V9（默认）</option><option value="mureka-9.5">V9.5</option></select></label>
+                        </div>
+                        <label id="stylePromptWrap" class="style-prompt-row"><span>风格补充</span><input id="stylePrompt" type="text" maxlength="1024" placeholder="例如：电子舞曲/DJ，贴近参考歌曲节奏和能量感"></label>
+                        <div class="lyrics-field">
+                            <div class="lyrics-field-head"><label for="coverLyrics"><span>演唱歌词</span><small>可手动填写，或从当前参考歌曲识别后继续修改</small></label><button id="recognizeReferenceLyricsBtn" class="small-action music-action" type="button" title="会调用一次 Mureka 歌曲识别接口，仅回填歌词，不自动生成演唱" data-ready-title="会调用一次 Mureka 歌曲识别接口，仅回填歌词，不自动生成演唱"><i data-lucide="scan-text"></i><span>识别参考歌曲歌词</span></button></div>
+                            <textarea id="coverLyrics" rows="10" placeholder="请填写最终演唱歌词"></textarea>
+                        </div>
+                        <div class="run-summary"><div><span>本次固定生成</span><strong id="coverSummary">请选择音色和参考歌曲 · 1 首</strong></div><button id="createCoverBtn" class="primary-btn cover-submit music-action" type="button"><i data-lucide="mic-vocal"></i><span>生成 1 首演唱</span></button></div>
+                    </section>
+                    <section class="results-section"><div class="subsection-head"><strong>演唱版本</strong><span>审核中可重新查询；失败后才允许手动重试</span></div><div id="performanceResults" class="result-grid"></div></section>
+                </section>
+
+                <section class="step-panel" data-step-panel="4">
+                    <header class="panel-head"><span class="panel-icon"><i data-lucide="clapperboard"></i></span><div><span>STEP 04</span><h2>制作人物演唱视频</h2><p>沿用 A 版已跑通的图片授权、34 秒限制、火山引擎提交与下载逻辑。</p></div></header>
+                    <div class="two-column-form video-form-grid">
+                        <section class="form-card">
+                            <div class="card-title"><div><strong>演唱音频</strong><span>使用 B 版已完成并缓存的 Mureka 音轨</span></div><i data-lucide="music"></i></div>
+                            <label><span>音频版本</span><select id="videoAudioSelect"></select></label>
+                            <audio id="videoAudioPreview" controls preload="metadata"></audio>
+                            <div class="form-row two"><label><span>开始时间（秒）</span><input id="clipStart" type="number" min="0" step="0.5" value="0"></label><label><span>结束时间（秒）</span><input id="clipEnd" type="number" min="1" step="0.5" value="34"></label></div>
+                            <div id="clipHint" class="field-hint">当前片段 34 秒，单次最长 34 秒。</div>
+                        </section>
+                        <section class="form-card">
+                            <div class="card-title"><div><strong>人物图片</strong><span>建议使用单人、正面、清晰且无遮挡的图片</span></div><i data-lucide="image"></i></div>
+                            <label class="drop-field image-drop"><input id="avatarImage" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png"><i data-lucide="image-up"></i><strong>拖入人物图片</strong><span>JPG、PNG · 最大 10MB</span><em id="avatarFileName">尚未选择文件</em><img id="avatarPreview" alt="人物图片预览" hidden></label>
+                            <label class="consent-row"><input id="imageAuthorized" type="checkbox"><span>我拥有该人物图片与形象的合法使用权</span></label>
+                        </section>
+                    </div>
+                    <button id="createVideoBtn" class="primary-btn wide final-run" type="button"><i data-lucide="workflow"></i><span>生成人物演唱视频</span></button>
+                    <section class="results-section"><div class="subsection-head"><strong>视频结果</strong><span>保存到 B 版独立目录，关闭页面后仍可恢复</span></div><div id="videoResults" class="result-grid video-results"></div></section>
+                </section>
+
+                <footer class="step-footer"><button id="previousStepBtn" class="secondary-btn" type="button"><i data-lucide="arrow-left"></i><span>上一步</span></button><button id="nextStepBtn" class="primary-btn" type="button"><span>下一步</span><i data-lucide="arrow-right"></i></button></footer>
+            </section>
+
+            <aside class="context-panel">
+                <header><div><span>PROJECT CONTEXT · B</span><h2>当前作品</h2></div><span id="projectProgress" class="progress-badge">25%</span></header>
+                <div class="progress-track"><span id="projectProgressBar"></span></div>
+                <div id="projectSummary" class="project-summary"></div>
+                <div class="context-divider"></div>
+                <div class="context-title"><strong>本步骤任务</strong><span id="taskCount">0 个</span></div>
+                <div id="taskList" class="task-list"></div>
+            </aside>
+        </div>
+    </main>
+
+    <div id="toast" class="toast" hidden></div>
+    <div id="loadingMask" class="loading-mask" hidden><div><i data-lucide="loader-circle"></i><strong id="loadingText">正在处理…</strong><span>远端步骤完成后会自动保存到 B 版作品</span></div></div>
+
+    <dialog id="voiceImportDialog" class="studio-dialog" aria-labelledby="voiceImportTitle">
+        <div class="dialog-head"><div><span>TEAM VOICE</span><h2 id="voiceImportTitle">导入固定音色</h2></div><button id="voiceImportCloseBtn" class="dialog-icon-btn" type="button" aria-label="关闭"><i data-lucide="x"></i></button></div>
+        <div class="dialog-body">
+            <p class="dialog-note">导入只会在本机建立音色记录，不会上传原始声音，也不会调用 Mureka 音色克隆接口。</p>
+            <div class="dialog-summary">
+                <div><span>音色名称</span><strong id="voiceImportName">—</strong></div>
+                <div><span>提供方</span><strong id="voiceImportProvider">Mureka</strong></div>
+                <div><span>导出时间</span><strong id="voiceImportTime">—</strong></div>
+            </div>
+            <label class="consent-row dialog-consent"><input id="voiceImportAuthorized" type="checkbox"><span>我确认团队拥有该声音及固定音色的使用授权</span></label>
+        </div>
+        <div class="dialog-actions"><button id="voiceImportCancelBtn" class="secondary-btn" type="button">取消</button><button id="voiceImportConfirmBtn" class="primary-btn" type="button"><i data-lucide="file-down"></i><span>确认导入</span></button></div>
+    </dialog>
+
+    <dialog id="mediaRuntimeDialog" class="studio-dialog" aria-labelledby="mediaRuntimeTitle">
+        <div class="dialog-head"><div><span>MEDIA RUNTIME</span><h2 id="mediaRuntimeTitle">安装本地媒体组件</h2></div><button id="mediaRuntimeCloseBtn" class="dialog-icon-btn" type="button" aria-label="关闭"><i data-lucide="x"></i></button></div>
+        <div class="dialog-body">
+            <p class="dialog-note">创建固定音色及生成参考等长版本需要 FFmpeg 与 FFprobe，用于读取时长、截取和标准化音频。本次约下载 <strong id="mediaRuntimeSize">67.5MB</strong>，保存到工作台数据目录，不需要管理员权限，国内镜像通常不需要 VPN。</p>
+            <div class="runtime-source"><i data-lucide="shield-check"></i><div><strong>LGPL 共享版本</strong><span>只安装运行所需程序、动态库、许可证和来源说明</span></div></div>
+            <div id="mediaRuntimeProgressWrap" class="runtime-progress" hidden><div><span id="mediaRuntimeMessage">正在准备下载</span><strong id="mediaRuntimePercent">0%</strong></div><progress id="mediaRuntimeProgress" max="100" value="0"></progress></div>
+            <p id="mediaRuntimeError" class="dialog-error" hidden></p>
+        </div>
+        <div class="dialog-actions"><button id="mediaRuntimeCancelBtn" class="secondary-btn" type="button">取消</button><button id="mediaRuntimeInstallBtn" class="primary-btn" type="button"><i data-lucide="download"></i><span>下载并继续</span></button></div>
+    </dialog>
+
+    <script src="/static/js/workbench-session.js?v=2026.09.29.1795445524"></script>
+    <script src="/static/js/ai-singer-b.js?v=2026.09.29.1795445524"></script>
+</body>
+</html>

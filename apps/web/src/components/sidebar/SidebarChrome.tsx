@@ -1,3 +1,4 @@
+import { guideStep, setGuideStep } from "../FirstChatGuide";
 import { is890Desktop } from "../../env";
 import { ArrowLeftIcon, ArrowRightIcon, ChartNoAxesColumnIcon, SettingsIcon } from "lucide-react";
 import type { ReactNode } from "react";
@@ -203,10 +204,12 @@ function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
 }
 
 function SidebarUtilityItem({
+  tourSettings,
   icon,
   label,
   onClick,
 }: {
+  tourSettings?: boolean;
   icon: ReactNode;
   label: string;
   onClick: () => void;
@@ -215,7 +218,7 @@ function SidebarUtilityItem({
     <SidebarMenuItem className="shrink-0">
       <SharedTooltipTrigger
         render={
-          <SidebarMenuButton aria-label={label} onClick={onClick} size="icon">
+          <SidebarMenuButton data-first-chat={tourSettings ? "1" : undefined} aria-label={label} onClick={onClick} size="icon">
             {icon}
           </SidebarMenuButton>
         }
@@ -253,7 +256,12 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   };
   const handleSettingsClick = () => {
     closeMobileSidebar();
-    void navigate({ to: "/settings" });
+    if (guideStep() === 1) {
+      setGuideStep(2);
+      void navigate({ to: "/settings/api" });
+    } else {
+      void navigate({ to: "/settings" });
+    }
   };
 
   const handleUsageClick = () => {
@@ -282,6 +290,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
       ) : (
         <>
           <SidebarUtilityItem
+            tourSettings
             icon={<SettingsIcon />}
             label={gt("Settings")}
             onClick={handleSettingsClick}

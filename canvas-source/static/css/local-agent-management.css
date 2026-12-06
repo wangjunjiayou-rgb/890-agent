@@ -1,0 +1,223 @@
+.rail-management { display:flex; align-items:center; gap:10px; flex:none; min-height:36px; margin:0; padding:7px 10px; border:0; border-radius:8px; background:transparent; color:var(--chat-text); font-size:var(--text-base,14px); text-align:left; }
+.rail-management:hover,.rail-management[aria-current="page"] { background:var(--chat-soft); }
+.rail-management svg { width:17px; height:17px; stroke-width:1.65; }
+.rail-management-nav { display:flex; flex-direction:column; gap:2px; }
+body.agent-management-open:not(.chat-embed-panel) .chat-shell { grid-template-columns:minmax(0,1fr)!important; }
+body.agent-management-open:not(.chat-embed-panel) .chat-shell>.chat-main { grid-column:1!important; }
+body.agent-management-open .chat-shell>.chat-rail,body.agent-management-open .project-workspace,body.agent-management-open .task-rail-backdrop { display:none!important; }
+.chat-main.show-management { grid-template-rows:minmax(0,1fr); }
+.chat-main.show-management>.topbar,.chat-main.show-management>.messages,.chat-main.show-management>.composer-wrap { display:none; }
+.la-management { display:grid; grid-template-columns:230px minmax(0,1fr); min-height:0; height:100%; overflow:hidden; color:var(--chat-text); }
+.la-management[hidden],.la-management [hidden],.la-management-dialog [hidden] { display:none!important; }
+.la-management-sidebar { min-height:0; overflow:auto; padding:18px 12px; background:var(--chat-panel); border-right:1px solid var(--chat-line); }
+.la-management-sidebar-head { display:flex; align-items:center; gap:8px; margin-bottom:16px; }
+.la-management-sidebar-head h2 { margin:0; font-size:15px; font-weight:500; }
+.la-management-sidebar-body { display:flex; flex-direction:column; gap:4px; }
+.la-management-side-button { display:flex; flex-wrap:wrap; align-items:center; gap:9px; width:100%; min-height:36px; padding:8px 10px; border:0; border-radius:8px; color:var(--chat-text); background:transparent; text-align:left; font:inherit; font-size:var(--text-base,14px); cursor:var(--cursor-interaction,pointer); }
+.la-management-side-button>span:first-of-type { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.la-management-side-button:hover,.la-management-side-button[aria-current] { background:var(--chat-soft); }
+.la-management-side-button svg { width:17px; height:17px; flex:none; stroke-width:1.65; }
+.la-management-side-caption { flex-basis:100%; color:var(--chat-muted); font-size:var(--text-xs,12px); line-height:1.45; }
+.la-management-side-label { margin:20px 10px 6px; color:var(--chat-muted); font-size:var(--text-xs,12px); font-weight:400; }
+.la-management-sidebar-body>.la-management-meta { padding:0 10px; }
+.la-management-workspace { min-width:0; min-height:0; overflow:auto; display:flex; flex-direction:column; padding:32px clamp(24px,5vw,80px) 48px; }
+.la-management-head { display:flex; align-items:center; justify-content:space-between; gap:20px; width:100%; max-width:900px; margin:0 auto; min-height:36px; }
+.la-management h1 { margin:0; font-size:var(--text-heading-lg,24px); font-weight:500; }
+.la-management-search { display:block; box-sizing:border-box; width:200px; max-width:100%; height:34px; padding:7px 11px; border:1px solid var(--chat-line); border-radius:9px; color:var(--chat-text); background:transparent; font:inherit; font-size:var(--text-sm,13px); }
+.la-management-sidebar .la-management-search { width:100%; margin:12px 0 0; }
+.la-management-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.la-management-button { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:32px; padding:6px 11px; border:1px solid var(--chat-line); border-radius:8px; background:transparent; color:var(--chat-text); font:inherit; font-size:var(--text-sm,13px); font-weight:400; cursor:var(--cursor-interaction,pointer); }
+.la-management-button svg { width:16px; height:16px; stroke-width:1.65; }
+.la-management-button:hover { background:var(--chat-soft); }
+.la-management-button:disabled { opacity:.5; cursor:default; }
+.la-management-button.primary { background:var(--chat-strong); color:var(--chat-strong-text); border-color:transparent; }
+.la-management-button.icon-only { width:32px; padding:0; flex:none; border-color:transparent; }
+.la-management-button.icon-only>span,.la-schedule-prompt>span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.la-management-content { flex:1; width:100%; min-width:0; max-width:900px; margin:0 auto; }
+.la-management-status { width:100%; max-width:900px; margin:12px auto; color:var(--chat-muted); font-size:var(--text-sm,13px); }
+.la-management-status:empty,.la-management-error:empty { display:none; }
+.la-management-error { margin:0 0 12px; font-size:var(--text-sm,13px); color:#c65a30; }
+.la-management-card { padding:22px; margin-top:24px; border:1px solid var(--chat-line); border-radius:14px; background:var(--chat-panel); min-width:0; }
+.la-management-card h2 { font-size:var(--text-heading-sm,18px); font-weight:500; margin:0 0 12px; overflow-wrap:anywhere; }
+.la-management-card>.la-management-actions { margin-top:20px; }
+.la-management-description { font-size:var(--text-base,14px); line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; margin:8px 0; }
+.la-management-meta { color:var(--chat-muted); font-size:var(--text-xs,12px); line-height:1.6; overflow-wrap:anywhere; margin:5px 0 12px; }
+.la-management-source { font-size:var(--text-sm,13px); color:var(--chat-muted); display:inline-block; margin:0 0 12px; text-decoration:underline; }
+.la-schedule-home { min-height:100%; box-sizing:border-box; padding:50px 0; display:flex; flex-direction:column; justify-content:center; align-items:center; }
+.la-schedule-hero { text-align:center; max-width:560px; }
+.la-schedule-hero>svg { width:40px; height:40px; stroke-width:1.3; margin-bottom:16px; }
+.la-schedule-hero h1 { font-size:27px; }
+.la-schedule-hero .la-management-description { color:var(--chat-muted); margin:12px 0 0; }
+.la-schedule-suggestions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:34px; width:100%; max-width:700px; }
+.la-schedule-suggestion { display:grid; grid-template-columns:24px minmax(0,1fr); column-gap:12px; row-gap:6px; padding:17px; min-height:104px; border:1px solid var(--chat-line); border-radius:14px; color:var(--chat-text); background:transparent; text-align:left; font:inherit; font-size:var(--text-base,14px); font-weight:400; cursor:var(--cursor-interaction,pointer); }
+.la-schedule-suggestion:hover { background:var(--chat-soft); }
+.la-schedule-suggestion>svg { width:20px; height:20px; grid-row:1/3; stroke-width:1.6; }
+.la-schedule-suggestion-description { color:var(--chat-muted); font-size:var(--text-xs,12px); line-height:1.55; }
+.la-management-dialog { box-sizing:border-box; width:min(520px,calc(100vw - 32px)); max-height:calc(100vh - 40px); overflow:auto; padding:22px; border:1px solid var(--chat-line); border-radius:20px; background:var(--chat-panel); color:var(--chat-text); box-shadow:0 20px 60px var(--chat-shadow); }
+.la-management-dialog::backdrop { background:rgba(0,0,0,.4); }
+.la-management-dialog-head { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:18px; }
+.la-management-dialog h2 { font-size:var(--text-heading-sm,18px); font-weight:500; margin:0 0 16px; overflow-wrap:anywhere; }
+.la-management-dialog-head h2 { margin:0; }
+.la-schedule-form { display:grid; gap:16px; }
+.la-management-field { display:grid; grid-template-columns:minmax(0,1fr) minmax(120px,52%); align-items:center; gap:12px; min-width:0; font-size:var(--text-sm,13px); }
+.la-management-field :is(input:not([type="checkbox"]),textarea,select) { width:100%; box-sizing:border-box; min-height:34px; padding:7px 10px; border:1px solid var(--chat-line); border-radius:8px; background:transparent; color:var(--chat-text); font:inherit; }
+.la-management-field:has(input[type="checkbox"]) { display:flex; justify-content:space-between; }
+.la-management-field>input[type="checkbox"] { width:16px; height:16px; accent-color:var(--studio-accent,#3b82f6); }
+.la-schedule-prompt { display:block; }
+.la-schedule-prompt textarea { resize:vertical; min-height:112px; padding:12px; border-radius:12px; font-size:var(--text-base,14px); line-height:1.6; }
+.la-schedule-basic { border:1px solid var(--chat-line); border-radius:12px; overflow:visible; padding:0 13px; }
+.la-schedule-basic>.la-management-field { padding:8px 0; min-height:38px; }
+.la-schedule-basic>.la-management-field:not([hidden])~.la-management-field:not([hidden]) { border-top:1px solid var(--chat-line); }
+.la-schedule-basic .studio-select-trigger { border-color:transparent; background:transparent; }
+.la-schedule-advanced>summary { display:flex; justify-content:space-between; align-items:center; padding:6px 0; font-size:var(--text-sm,13px); list-style:none; cursor:var(--cursor-interaction,pointer); }
+.la-schedule-advanced>summary::-webkit-details-marker { display:none; }
+.la-schedule-advanced>summary::after { content:'⌄'; color:var(--chat-muted); font-size:16px; }
+.la-schedule-advanced[open]>summary::after { transform:rotate(180deg); }
+.la-schedule-advanced-body { display:grid; gap:12px; margin-top:12px; }
+.la-schedule-device { display:flex; align-items:center; gap:8px; min-height:40px; padding:8px 12px; border:1px solid var(--chat-line); border-radius:10px; font-size:var(--text-sm,13px); }
+.la-schedule-device svg { width:17px; height:17px; }
+.la-schedule-device .la-management-meta { margin:0 0 0 auto; }
+.la-management-weekdays,.la-management-plugin-choices { min-width:0; border:1px solid var(--chat-line); border-radius:8px; padding:10px; font-size:var(--text-sm,13px); }
+.la-management-weekdays label,.la-management-plugin-choices label { display:inline-flex; max-width:100%; align-items:center; gap:5px; margin:4px 9px 4px 0; overflow-wrap:anywhere; }
+.la-schedule-footer { justify-content:flex-end; margin-top:2px; }
+.la-schedule-footer .la-management-button { border-radius:999px; min-width:60px; padding:7px 14px; }
+.la-management-content>.la-management-meta { margin-top:16px; font-size:var(--text-sm,13px); }
+.la-management-section-title { margin:24px 0 12px; font-size:var(--text-base,14px); font-weight:500; }
+.la-plugin-filters { display:flex; gap:8px; margin:22px 0; }
+.la-plugin-filter { border:0; border-radius:8px; padding:6px 10px; background:transparent; color:var(--chat-muted); font:inherit; font-size:var(--text-sm,13px); cursor:var(--cursor-interaction,pointer); }
+.la-plugin-filter:hover,.la-plugin-filter[aria-pressed="true"] { background:var(--chat-soft); color:var(--chat-text); }
+.la-plugin-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 22px; align-items:start; }
+.la-plugin-item { min-width:0; display:grid; grid-template-columns:38px minmax(0,1fr) auto; gap:10px; align-items:start; padding:14px 0; }
+.la-plugin-item>svg:first-child { box-sizing:border-box; width:38px; height:38px; padding:8px; border-radius:10px; border:1px solid var(--chat-line); stroke-width:1.5; }
+.la-plugin-item>svg:last-child { width:16px; height:16px; margin-top:10px; color:var(--chat-muted); }
+.la-plugin-copy { min-width:0; }
+.la-plugin-copy h2 { margin:0; font-size:var(--text-base,14px); line-height:1.5; font-weight:500; overflow-wrap:anywhere; }
+.la-plugin-copy .la-management-description { color:var(--chat-muted); margin:4px 0 0; font-size:var(--text-xs,12px); line-height:1.5; }
+.la-plugin-status { font-size:11px; margin-top:4px; color:var(--chat-muted); white-space:nowrap; }
+.la-plugin-details { grid-column:2/-1; min-width:0; }
+.la-plugin-details>summary { width:max-content; color:var(--chat-muted); font-size:var(--text-xs,12px); cursor:var(--cursor-interaction,pointer); }
+.la-plugin-details-body { margin-top:12px; }
+.la-management[data-page="plugins"] .la-management-sidebar { background:var(--studio-light-sidebar,#fafafa); }
+body.theme-dark .la-management[data-page="plugins"] .la-management-sidebar { background:color-mix(in srgb,var(--chat-bg) 92%,var(--studio-dark-sidebar,#000)); }
+.la-management[data-page="plugins"] .la-management-sidebar-head h2 { font-weight:600; }
+.la-management[data-page="plugins"] .la-management-actions>.la-management-search { width:min(240px,100%); border-radius:999px; }
+.la-management[data-page="plugins"] .la-plugin-filter { border-radius:999px; }
+.la-management[data-page="plugins"] .la-management-actions>.primary { border-radius:999px; }
+@media(min-width:901px) {
+    .la-management[data-page="plugins"] { grid-template-columns:clamp(216px,20vw,276px) minmax(0,1fr); }
+    .la-management[data-page="plugins"] .la-management-head>.la-management-actions { flex-wrap:nowrap; }
+    .la-management[data-page="plugins"] .la-management-head .la-management-search { width:clamp(140px,20vw,240px); }
+}
+.la-management[data-page="plugins"] .la-management-sidebar-head>.icon-only { display:none; }
+.la-plugin-category { margin-top:26px; }
+.la-plugin-category .la-management-section-title { margin:0 0 10px; font-size:var(--text-base,14px); }
+.la-plugin-category .la-plugin-grid { column-gap:28px; row-gap:2px; }
+.la-plugin-market-item { display:flex; align-items:center; gap:6px; min-width:0; min-height:54px; padding:2px 6px; border-radius:9px; }
+.la-plugin-market-item:hover,.la-plugin-market-item:focus-within { background:var(--chat-soft); }
+.la-plugin-card-open { flex:1; display:flex; align-items:center; gap:12px; min-width:0; min-height:46px; padding:4px; border:0; border-radius:6px; background:transparent; color:var(--chat-text); text-align:start; font:inherit; cursor:var(--cursor-interaction,pointer); }
+.la-plugin-card-open>svg,.la-plugin-detail-head>svg { flex:none; box-sizing:border-box; width:32px; height:32px; padding:7px; border:1px solid var(--chat-line); border-radius:8px; }
+.la-plugin-card-open .la-plugin-copy { display:grid; gap:3px; min-width:0; font-size:var(--text-sm,13px); }
+.la-plugin-card-open .la-management-description { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin:0; }
+.la-plugin-market-item>.icon-only { border:0; }
+.la-plugin-crumb { display:flex; align-items:center; gap:8px; margin-bottom:22px; font-size:var(--text-sm,13px); }
+.la-plugin-crumb button { color:var(--chat-muted); border:0; }
+.la-plugin-crumb svg { width:12px; height:12px; color:var(--chat-muted); }
+.la-plugin-detail { width:min(100%,720px); margin:0 auto; }
+.la-plugin-detail-head { display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin:20px 0 44px; }
+.la-plugin-detail-head>svg { width:54px; height:54px; padding:12px; border-radius:14px; }
+.la-plugin-detail-head>.la-plugin-copy { flex:1; min-width:min(160px,100%); }
+.la-plugin-detail-head h2 { margin:0; font-size:var(--text-heading-sm,18px); }
+.la-plugin-detail-head .la-management-description { margin:5px 0 0; }
+.la-plugin-detail h3 { font-size:var(--text-base,14px); }
+.la-plugin-info { display:grid; grid-template-columns:minmax(80px,auto) 1fr; gap:10px 24px; font-size:var(--text-sm,13px); }
+.la-plugin-info dt { color:var(--chat-muted); }
+.la-plugin-info dd { margin:0; overflow-wrap:anywhere; }
+.la-plugin-skeleton { display:grid; gap:15px; padding:8px; }
+.la-plugin-skeleton span { display:block; height:14px; width:68%; border-radius:5px; background:var(--chat-soft); }
+.la-plugin-skeleton span:nth-child(even) { width:48%; }
+@media (max-width:820px) { .la-management[data-page="plugins"] .la-management-sidebar-head>.icon-only { display:inline-flex; } }
+.la-management :focus-visible,.la-management-dialog :focus-visible,.rail-management:focus-visible { outline:2px solid var(--studio-accent,#3b82f6); outline-offset:2px; }
+@media(max-width:900px) { .la-management { grid-template-columns:200px minmax(0,1fr); } .la-management-workspace { padding:24px; } .la-management-head { align-items:flex-start; flex-direction:column; gap:12px; } .la-plugin-grid { grid-template-columns:minmax(0,1fr); } }
+@media(max-width:620px) { .la-management { grid-template-columns:150px minmax(0,1fr); } .la-management-sidebar { padding:14px 6px; } .la-management-workspace { padding:20px 14px; } .la-management-search { width:100%; } .la-management-head>.la-management-actions { width:100%; } .la-schedule-suggestions { grid-template-columns:minmax(0,1fr); } .la-schedule-home { padding:20px 0; } .la-schedule-hero h1 { font-size:23px; } }
+@media(max-width:520px) {
+    .la-management[data-page="plugins"] { grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); }
+    .la-management[data-page="plugins"] .la-management-sidebar { border-right:0; border-bottom:1px solid var(--chat-line); padding:6px 10px; }
+    .la-management[data-page="plugins"] .la-management-sidebar-head { margin-bottom:4px; }
+    .la-management[data-page="plugins"] .la-management-sidebar-body { flex-direction:row; align-items:center; gap:6px; overflow-x:auto; }
+    .la-management[data-page="plugins"] .la-management-sidebar-body>* { flex:none; }
+    .la-management[data-page="plugins"] .la-management-side-button { width:auto; min-height:30px; padding:4px 8px; }
+    .la-management[data-page="plugins"] .la-management-side-label { margin:0 3px 0 7px; }
+    .la-management[data-page="plugins"] .la-management-sidebar-body>.la-management-meta { display:none; }
+}
+.la-management[data-page="schedules"] { grid-template-columns:clamp(190px,23vw,275px) minmax(0,1fr); }
+.la-management[data-page="schedules"] .la-management-sidebar { padding:13px 8px; }
+.la-management[data-page="schedules"] .la-management-sidebar-head { margin:0 4px 4px 8px; gap:2px; }
+.la-management[data-page="schedules"] .la-management-sidebar-head h2 { flex:1; font-size:18px; font-weight:600; }
+.la-management[data-page="schedules"] .la-management-head { display:none; }
+.la-management[data-page="schedules"] .la-management-sidebar-body { gap:1px; }
+.la-schedule-list-row { position:relative; }
+.la-schedule-list-row .la-management-side-button { display:grid; gap:2px; padding:6px 30px 6px 8px; }
+.la-schedule-list-row .la-management-side-caption { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.la-schedule-list-row>.icon-only { position:absolute; inset:50% 5px auto auto; transform:translateY(-50%); width:23px; min-height:23px; opacity:0; }
+.la-schedule-list-row:is(:hover,:focus-within) { border-radius:9px; background:var(--chat-soft); }
+.la-schedule-list-row:is(:hover,:focus-within)>.icon-only { opacity:1; }
+.la-schedule-collapse { display:flex; align-items:center; gap:4px; align-self:flex-start; border:0; background:transparent; padding:0; cursor:pointer; flex-direction:row-reverse; }
+.la-schedule-collapse svg { width:12px;height:12px; }
+.la-schedule-menu { position:fixed; inset:auto; margin:0; padding:2px 4px; width:220px; border:1px solid var(--chat-line); border-radius:14px; color:var(--chat-text); background:var(--chat-panel); box-shadow:0 8px 30px #0003; }
+.la-schedule-menu .la-management-button { display:flex; box-sizing:border-box; width:100%; height:29px; min-height:29px; padding-block:3px; justify-content:flex-start; border:0; }
+.la-schedule-menu [data-lucide="trash-2"],.la-schedule-menu button:has(.lucide-trash-2) { color:#df4343; }
+.la-schedule-home .la-schedule-hero h1 { font-size:18px; }
+.la-schedule-home .la-schedule-hero>svg { display:block; margin:0 auto 16px; color:var(--chat-muted); }
+.la-schedule-home .la-schedule-suggestions { gap:20px; max-width:740px; margin-top:44px; }
+.la-schedule-home .la-schedule-suggestion { grid-template-columns:24px minmax(0,1fr); column-gap:10px; row-gap:4px; align-content:center; padding:18px; min-height:108px; border-style:dashed; border-radius:22px; }
+.la-schedule-suggestion::before { content:attr(data-symbol); grid-row:1/3; align-self:center; font-size:18px; }
+.la-management-dialog:has(.la-schedule-form),.la-rule-dialog { width:min(680px,calc(100vw - 24px)); margin:clamp(12px,calc((100dvh - 760px)/2),24vh) auto auto; max-height:calc(100dvh - 28px); border:0; border-radius:24px; padding:20px; }
+.la-management-dialog:has(.la-schedule-form)::backdrop,.la-rule-dialog::backdrop { background:#0008; backdrop-filter:blur(1.5px); }
+.la-management-dialog:has(.la-schedule-form) .la-management-dialog-head { margin-bottom:14px; }
+.la-schedule-form .la-schedule-prompt textarea { display:block; min-height:122px; resize:none; border-radius:16px; padding:16px 18px; }
+.la-schedule-form:has(.la-schedule-name:not([hidden])) .la-schedule-prompt textarea { min-height:174px; }
+.la-schedule-name { display:block; }
+.la-schedule-name>span { position:absolute; clip-path:inset(50%); }
+.la-schedule-form .la-schedule-name input { min-height:48px; border-radius:16px; padding-inline:18px; }
+.la-schedule-form .la-schedule-basic { padding:0 16px; border-radius:16px; }
+.la-schedule-form .la-schedule-basic>.la-management-field,.la-schedule-rule-row { box-sizing:border-box; min-height:47px; padding:4px; }
+.la-schedule-form .la-schedule-basic select,.la-schedule-form .la-schedule-basic input[type="time"],.la-schedule-form .la-schedule-advanced-body select { border:0; text-align:right; }
+.la-schedule-form .studio-select-trigger { justify-content:flex-end; border:0; background:transparent; }
+.la-schedule-time { display:flex; justify-content:flex-end; align-items:center; gap:2px; color:var(--chat-muted); }
+.la-schedule-form .la-schedule-time input[type="time"] { width:48px; padding:0 4px; color:inherit; text-align:center; }
+.la-schedule-form .la-schedule-advanced>summary { justify-content:flex-start; gap:8px; padding-left:8px; color:var(--chat-muted); }
+.la-schedule-form .la-schedule-advanced-body>.la-management-field { box-sizing:border-box; border:1px solid var(--chat-line); border-radius:15px; min-height:48px; padding:6px 18px; }
+.la-schedule-form .la-schedule-advanced-body input[type="checkbox"] { appearance:none; position:relative; width:32px; height:20px; border-radius:12px; background:#80808077; }
+.la-schedule-form .la-schedule-advanced-body input[type="checkbox"]:checked { background:#008cff; }
+.la-schedule-advanced-body input[type="checkbox"]::after { content:''; display:block; width:16px; height:16px; margin:2px; border-radius:50%; background:white; }
+.la-schedule-advanced-body input[type="checkbox"]:checked::after { transform:translateX(12px); }
+.la-schedule-rule-row { display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--chat-line); }
+.la-schedule-rule-row button { border:0; color:var(--chat-muted); }
+.la-rule-dialog textarea { box-sizing:border-box; width:100%; min-height:120px; margin:10px 0; padding:12px; border:1px solid var(--chat-line); border-radius:12px; color:inherit; background:transparent; }
+body.theme-dark .la-management[data-page="schedules"] { background:#181818; }
+body.theme-dark .la-management[data-page="schedules"] .la-management-sidebar { background:#161616; }
+body.theme-dark :is(.la-management-dialog:has(.la-schedule-form),.la-rule-dialog,.la-schedule-menu) { background:#2c2c2c; }
+@media(max-width:620px) { .la-management[data-page="schedules"] { grid-template-columns:145px minmax(0,1fr); } }
+.la-schedule-form .studio-select { --select-text:var(--chat-text); --select-muted:var(--chat-muted); }
+.la-management-dialog:has(.la-schedule-form) .la-management-dialog-head h2 { font-size:16px; font-weight:650; }
+.la-management-dialog:has(.la-schedule-form) :is(textarea,input[type="text"]):focus-visible { outline:none; border-color:var(--chat-line-2,var(--chat-muted)); }
+.la-schedule-suggestion-description { grid-column:2; }
+.la-schedule-time input::-webkit-calendar-picker-indicator { display:none; }
+.la-schedule-time>.icon-only { width:24px; color:var(--chat-muted); }
+.la-clock-menu { position:fixed; inset:auto; width:132px; max-height:228px; margin:0; padding:4px; border:1px solid var(--chat-line); border-radius:12px; overflow:auto; color:var(--chat-text); background:var(--chat-panel); box-shadow:0 8px 30px #0003; }
+.la-clock-menu button { display:block; width:100%; border:0; text-align:left; }
+.la-clock-menu [aria-selected="true"] { background:var(--chat-soft); }
+.has-activity-rail .la-management[data-page="schedules"] .la-schedule-back { display:none; }
+@media(min-width:900px) {
+    .has-activity-rail .la-management-dialog:has(.la-schedule-form),.has-activity-rail .la-rule-dialog { translate:-26px 0; }
+}
+@media(min-height:800px) {
+    .la-schedule-home { padding-top:calc(50px + 7vh); }
+}
+:is(html.theme-dark,body.theme-dark,body.studio-theme-dark) .la-schedule-form :is(.la-schedule-prompt textarea,.la-schedule-name input,.la-schedule-time input) { background:transparent!important; }
+:is(html.theme-dark,body.theme-dark,body.studio-theme-dark) .la-schedule-form input[type="checkbox"]:checked { background:#008cff!important; }
+.la-schedule-form>:is(.la-schedule-prompt,.la-schedule-basic,.la-schedule-name,.la-schedule-advanced) { margin-right:8px; }
+.la-schedule-form .la-schedule-advanced>summary::after { content:''; width:6px; height:6px; border:solid currentColor; border-width:0 1px 1px 0; transform:translateY(-2px) rotate(45deg); }
+.la-schedule-form .la-schedule-advanced[open]>summary::after { transform:translateY(2px) rotate(225deg); }
+.la-schedule-footer .la-management-button:not(.primary) { border-color:transparent; background:var(--chat-soft); }
+.la-schedule-form .la-management-field>span:first-child { font-weight:500; }

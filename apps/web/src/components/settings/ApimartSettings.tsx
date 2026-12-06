@@ -1,4 +1,6 @@
 import type { DesktopBridge } from "@t3tools/contracts";
+import { FirstChatTip, guideStep, setGuideStep, useGuideStep } from "../FirstChatGuide";
+import { useNavigate } from "@tanstack/react-router";
 import { useGT } from "gt-react";
 import { useEffect, useRef, useState } from "react";
 import { usePrimaryEnvironmentId } from "../../state/environments";
@@ -12,6 +14,8 @@ type Api = NonNullable<DesktopBridge["apimart"]>;
 type TestResult = Awaited<ReturnType<Api["test"]>>;
 
 export function ApimartSettings({ api }: { api: Api }) {
+  const navigate = useNavigate();
+  const step = useGuideStep();
   const gt = useGT();
   const environmentId = usePrimaryEnvironmentId();
   const refreshProviders = useAtomCommand(serverEnvironment.refreshProviders);
@@ -34,6 +38,11 @@ export function ApimartSettings({ api }: { api: Api }) {
     };
   }, [api]);
 
+  function openHome() {
+    if (guideStep() !== 2 || !input.current) return;
+    setGuideStep(3);
+    void navigate({ to: "/", replace: true });
+  }
   async function saveKey() {
     const field = input.current;
     if (!field || !field.reportValidity()) return;
@@ -44,6 +53,7 @@ export function ApimartSettings({ api }: { api: Api }) {
       setConfigured(true);
       setResult(null);
       if (environmentId) void refreshProviders({ environmentId, input: {} });
+      openHome();
     } catch {
       setResult("storage");
     } finally {
@@ -76,7 +86,7 @@ export function ApimartSettings({ api }: { api: Api }) {
   return (
     <SettingsPageContainer>
       <SettingsSection title="模型服务" id="apimart-key">
-        <div className="space-y-3 p-4">
+        <div data-first-chat="2" className="space-y-3 p-4">
           <label className="block text-sm font-medium" htmlFor="apimart-key-input">
             访问密钥
           </label>
@@ -112,12 +122,21 @@ export function ApimartSettings({ api }: { api: Api }) {
             >
               {gt("Test connection")}
             </Button>
+            {step === 2 && configured ? <Button type="button" variant="ghost" disabled={pending} onClick={openHome}>使用已保存的密钥</Button> : null}
           </form>
           <p role="status" className="text-sm text-muted-foreground">
             {pending ? gt("Working…") : status}
           </p>
         </div>
       </SettingsSection>
+      {window.desktopBridge?.canvas && (
+        <SettingsSection title="画布存储" id="canvas-storage">
+          <div className="p-4">
+            <Button type="button" variant="outline" onClick={() => void window.desktopBridge?.canvas?.("storage")}>管理素材存储位置和缓存</Button>
+          </div>
+        </SettingsSection>
+      )}
+      {step === 2 ? <FirstChatTip current={2} /> : null}
     </SettingsPageContainer>
   );
 }

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-studio-scale="off">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图片工具</title>
+    <script>
+        (function () {
+            try {
+                if (window.self === window.top) {
+                    var route = new URLSearchParams({page:'smart-image-editor'});
+                    var feature = new URLSearchParams(location.search).get('feature');
+                    if (feature) route.set('feature', feature);
+                    window.location.replace('/?' + route.toString());
+                    return;
+                }
+                var theme = localStorage.getItem('studio_theme') || localStorage.getItem('canvas_theme') || 'light';
+                if (theme === 'dark') document.documentElement.classList.add('theme-dark');
+            } catch (error) {}
+        }());
+    </script>
+    <link rel="stylesheet" href="/static/css/smart-image-editor.css?v=2026.09.29.1796214711">
+    <script src="/static/vendor/js/lucide.js?v=2026.09.29.1795445525"></script>
+    <script src="/static/js/theme.js?v=530dd721242f"></script>
+<link rel="stylesheet" href="/static/vendor/openai-ui/tokens.css?v=2026.09.29.1795445529">
+<link rel="stylesheet" href="/static/css/ui-select.css?v=5851720f2a19">
+<script defer data-auto-enhance src="/static/js/ui-select.js?v=eaa8490a01a9"></script>
+</head>
+<body>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <nav class="skill-market-navigation" aria-label="返回导航">
+        <button id="backToSkillMarket" class="skill-market-back" type="button"><i data-lucide="arrow-left"></i><span>返回技能广场</span></button>
+    </nav>
+
+    <main class="landing asset-page">
+        <header class="tool-navigation" aria-label="图片工具">
+            <div class="tool-navigation__track">
+                <div id="featureTabs" class="asset-tabs"></div>
+            </div>
+        </header>
+
+        <section class="landing-workspace">
+            <div class="landing-copy">
+                <h1 id="featureTitle">批量抠图</h1>
+                <p id="featureDescription">自动识别人像、商品等主体，快速移除背景并输出透明图片。</p>
+                <div class="feature-meta">
+                    <span id="featureModeBadge"><i data-lucide="layers-3"></i> 支持批量处理</span>
+                    <span><i data-lucide="file-image"></i> JPG · PNG · WEBP</span>
+                </div>
+            </div>
+
+            <div class="landing-flow">
+                <label id="uploadBox" class="upload-panel" for="fileInput">
+                    <span id="uploadMain" class="upload-main">上传一张或多张图片</span>
+                    <span id="uploadSub" class="upload-sub">拖拽图片到这里，或点击下方按钮多选上传</span>
+                    <span class="upload-action"><i data-lucide="upload-cloud"></i><span>上传图片</span></span>
+                </label>
+
+                <section id="effectCompare" class="demo-panel" aria-label="处理效果对比">
+                    <div id="demoCompareViewport" class="demo-compare">
+                        <img id="effectAfterImage" class="demo-image demo-image--after" alt="处理后示例">
+                        <div id="demoBeforeLayer" class="demo-before-layer">
+                            <img id="effectBeforeImage" class="demo-image demo-image--before" alt="处理前示例">
+                        </div>
+                        <button id="demoCompareHandle" class="demo-compare-handle" type="button" aria-label="拖动对比位置" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+                            <i data-lucide="chevrons-left-right"></i>
+                        </button>
+                    </div>
+                    <div class="demo-panel__copy">
+                        <h2 id="demoTitle">让主体与背景干净分离</h2>
+                        <p id="demoDescription">自动识别人像、商品等主体，快速移除背景并生成透明图片，支持多张图片批量处理。</p>
+                    </div>
+                </section>
+            </div>
+            <input id="fileInput" type="file" accept="image/*" multiple hidden>
+        </section>
+    </main>
+
+    <main class="editor">
+        <header class="editor-top">
+            <div class="tool-navigation__track">
+                <div id="editorFeatureTabs" class="asset-tabs"></div>
+            </div>
+            <button id="historyDrawerButton" class="history-drawer-button" type="button" aria-label="打开图片列表">
+                <i data-lucide="panel-right-open"></i><span>图片列表</span>
+            </button>
+        </header>
+
+        <section class="canvas">
+            <div class="image-stage">
+                <div class="top-tools">
+                    <div class="zoom-control" id="zoomControl">
+                        <button id="zoomButton" class="zoom-button" type="button" aria-label="缩放比例" aria-haspopup="listbox" aria-expanded="false">
+                            <i data-lucide="search"></i><span id="zoomLabel">100%</span><i data-lucide="chevron-down"></i>
+                        </button>
+                        <div id="zoomMenu" class="zoom-menu" role="listbox" aria-label="缩放比例">
+                            <button class="zoom-option" type="button" data-zoom="fit" role="option">适应窗口</button>
+                            <button class="zoom-option" type="button" data-zoom="0.5" role="option">50%</button>
+                            <button class="zoom-option" type="button" data-zoom="0.75" role="option">75%</button>
+                            <button class="zoom-option active" type="button" data-zoom="1" role="option">100%</button>
+                            <button class="zoom-option" type="button" data-zoom="1.25" role="option">125%</button>
+                            <button class="zoom-option" type="button" data-zoom="1.5" role="option">150%</button>
+                            <button class="zoom-option" type="button" data-zoom="2" role="option">200%</button>
+                        </div>
+                    </div>
+                    <div class="compare-controls">
+                        <label class="compare-toggle"><input id="compareToggle" type="checkbox"><span>对比</span></label>
+                    </div>
+                </div>
+
+                <div class="image-shell">
+                    <img id="mainImage" class="main-image" alt="" draggable="false">
+                    <div id="compareLayer" class="compare-layer"><img id="compareImage" alt="原图" draggable="false"></div>
+                    <div id="compareHandle" class="compare-handle" aria-label="拖动对比"></div>
+                    <canvas id="editOverlay" class="edit-overlay" aria-label="图片消除涂抹区域"></canvas>
+                    <div id="eraseBrushCursor" class="erase-brush-cursor" aria-hidden="true"></div>
+                    <div id="outpaintFrame" class="outpaint-frame" aria-label="扩图范围">
+                        <button type="button" class="outpaint-handle" data-handle="n" aria-label="向上扩图"></button>
+                        <button type="button" class="outpaint-handle" data-handle="s" aria-label="向下扩图"></button>
+                        <button type="button" class="outpaint-handle" data-handle="w" aria-label="向左扩图"></button>
+                        <button type="button" class="outpaint-handle" data-handle="e" aria-label="向右扩图"></button>
+                        <button type="button" class="outpaint-handle" data-handle="nw" aria-label="向左上扩图"></button>
+                        <button type="button" class="outpaint-handle" data-handle="ne" aria-label="向右上扩图"></button>
+                        <button type="button" class="outpaint-handle" data-handle="sw" aria-label="向左下扩图"></button>
+                        <button type="button" class="outpaint-handle" data-handle="se" aria-label="向右下扩图"></button>
+                    </div>
+                </div>
+
+                <div class="processing-mask">
+                    <div class="loader-card">
+                        <span class="loader-icon"><i data-lucide="wand-sparkles"></i></span>
+                        <div class="loader-title">智能编辑中</div>
+                        <div id="loaderBar" class="loader-bar" style="--progress:0%"><span></span></div>
+                        <div id="loaderText">正在准备图片...0%</div>
+                    </div>
+                </div>
+
+                <div id="processBar" class="process-bar">
+                    <div class="process-bar__context">
+                        <div id="modeToolsBar" class="mode-tools-bar">
+                            <div id="optionControls" class="option-controls"></div>
+                        </div>
+                    </div>
+                    <button id="processBtn" class="start-btn" type="button"><i data-lucide="sparkles"></i><span>开始处理</span></button>
+                </div>
+            </div>
+        </section>
+
+        <button id="historyDrawerBackdrop" class="history-drawer-backdrop" type="button" aria-label="关闭图片列表"></button>
+        <aside class="history-panel">
+            <div class="history-panel__head">
+                <div><span>任务中心</span><small id="historyFeatureLabel">批量抠图 · 处理与结果</small></div>
+                <button id="historyDrawerClose" type="button" aria-label="关闭图片列表"><i data-lucide="x"></i></button>
+            </div>
+            <div class="history-tabs" role="tablist" aria-label="图片任务类型">
+                <button id="pendingHistoryTab" class="history-tab active" type="button" role="tab" aria-selected="true" data-history-tab="original">
+                    <span>待处理图片</span><strong id="pendingHistoryCount">0</strong>
+                </button>
+                <button id="resultHistoryTab" class="history-tab" type="button" role="tab" aria-selected="false" data-history-tab="result">
+                    <span>生成结果</span><strong id="resultHistoryCount">0</strong>
+                </button>
+            </div>
+            <div id="historyToolbar" class="history-toolbar"></div>
+            <div id="historyList" class="history-list"></div>
+            <section id="ocrResultPanel" class="ocr-result-panel" aria-label="OCR识别结果" hidden>
+                <div class="ocr-result-head">
+                    <button id="ocrResultBack" class="ocr-result-back" type="button"><i data-lucide="arrow-left"></i><span>返回结果</span></button>
+                    <div class="ocr-result-actions">
+                        <button id="ocrCopyBtn" type="button"><i data-lucide="copy"></i>复制</button>
+                        <button id="ocrDownloadBtn" type="button"><i data-lucide="download"></i>下载TXT</button>
+                    </div>
+                </div>
+                <div class="ocr-result-copy">
+                    <strong>识别文字</strong>
+                    <span>可直接编辑、复制或下载</span>
+                </div>
+                <div id="ocrResultEmpty" class="ocr-result-empty">当前结果没有可编辑文字。</div>
+                <textarea id="ocrResultText" class="ocr-result-text" spellcheck="false" placeholder="识别文字"></textarea>
+            </section>
+            <div class="history-panel__footer">
+                <button id="exportBtn" class="export-btn" type="button" disabled><i data-lucide="archive"></i><span>下载已选结果 ZIP</span></button>
+            </div>
+        </aside>
+    </main>
+
+    <script src="/static/js/workbench-session.js?v=2026.09.29.1795445524"></script>
+    <script src="/static/js/smart-image-editor.js?v=2026.09.29.1795445524"></script>
+</body>
+</html>

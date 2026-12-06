@@ -1113,6 +1113,7 @@ export type SystemSettingsPane = typeof SystemSettingsPaneSchema.Type;
 
 export type DomesticConnectorId = "sellersprite" | "feishu" | "wecom" | "kuaidi100" | "dingtalk" | "kdocs" | "amap" | "jushuitan" | "doudian" | `custom_${string}`;
 export interface DesktopBridge {
+  canvas?: (action: "open" | "storage") => Promise<void>;
   domesticSkills?: {
     list: (checkUpdates?: boolean) => Promise<import("./domesticSkills.ts").DomesticSkillState[]>;
     change: (id: import("./domesticSkills.ts").DomesticSkillId, action: "install" | "remove") => Promise<{error?:string}>;

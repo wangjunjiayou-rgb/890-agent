@@ -1,3 +1,4 @@
+import { apimartCredentialAccount } from "@t3tools/shared/apimartRoutes";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as HostProcess from "@t3tools/shared/HostProcess";
@@ -16,7 +17,7 @@ const testRequest = JSON.stringify({
 
 async function credential() {
   const { AsyncEntry } = await import("@napi-rs/keyring");
-  return new AsyncEntry("890-Agent-APIMart", "development");
+  return new AsyncEntry("890-Agent-APIMart", apimartCredentialAccount(process.env));
 }
 
 async function readKey() {

@@ -1,0 +1,56 @@
+const ramp=[25,33,50,67,75,80,90,100,110,125,150,175,200,250,300,400,500];
+export function fitPercent(natural,viewport){
+ if(!natural||!viewport)return null;const value=Math.min(1,viewport.width/natural.width,viewport.height/natural.height);return Number.isFinite(value)&&value>0?100*value:null;
+}
+export function zoomSteps(fit){const values=[...ramp];if(fit!==null&&!values.includes(fit)){values.push(fit);values.sort((a,b)=>a-b);}return values;}
+export function nextZoom(value,direction,steps){return direction>0?steps.find(step=>step>value)??steps.at(-1)??value:[...steps].reverse().find(step=>step<value)??steps[0]??value;}
+export function boundedZoom(value,min,max){return min!==null&&max!==null&&Number.isFinite(value)?Math.min(max,Math.max(min,value)):null;}
+export function pinch(points){const [a,b]=points.values();if(!a||!b)return null;const distance=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);return distance>0?{clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2,distance}:null;}
+const fraction=value=>Number.isFinite(value)?Math.min(1,Math.max(0,value)):.5;
+const contains=(point,rect)=>point.clientX>=rect.left&&point.clientX<=rect.right&&point.clientY>=rect.top&&point.clientY<=rect.bottom;
+export function wheelPoint(event,fallback,rect){const point={clientX:event.clientX,clientY:event.clientY};return (point.clientX!==0||point.clientY!==0)&&contains(point,rect)?point:fallback&&contains(fallback,rect)?fallback:{clientX:rect.left+rect.width/2,clientY:rect.top+rect.height/2};}
+export function zoomCommand(event,platform){
+ const modified=/Mac|darwin/i.test(platform)?event.metaKey&&!event.ctrlKey:event.ctrlKey&&!event.metaKey;if(event.type!=='keydown'||event.altKey||!modified)return null;
+ if(event.code==='NumpadAdd'||event.key==='+'||event.key==='=')return {type:'step-zoom',delta:1};
+ if(event.code==='NumpadSubtract'||event.key==='-'||event.key==='_')return {type:'step-zoom',delta:-1};
+ return !event.shiftKey&&(event.code==='Digit0'||event.code==='Numpad0'||event.key==='0')?{type:'reset-zoom'}:null;
+}
+export function openDiagramPreview({document:doc=window.document,createContent,icons,onClose=()=>{},isCurrent=()=>true}){
+ const win=doc.defaultView,previousFocus=doc.activeElement,dialog=doc.createElement('dialog'),shell=doc.createElement('div'),card=doc.createElement('div'),viewport=doc.createElement('div'),content=doc.createElement('div'),actions=doc.createElement('div'),toolbar=doc.createElement('div'),label=doc.createElement('span'),style=doc.createElement('style');
+ dialog.className='wb-diagram-viewer';dialog.setAttribute('aria-label','图表预览');dialog.style.cssText='position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:var(--chat-text,#eee);overflow:visible';
+ style.textContent='.wb-diagram-viewer::backdrop{background:rgba(0,0,0,.9)}.wb-diagram-viewer button:disabled{opacity:.5;cursor:not-allowed}.wb-diagram-viewer button:focus-visible{outline:2px solid var(--studio-accent,#9cc4fc);outline-offset:2px}.wb-diagram-viewer button:hover:enabled{filter:brightness(1.15)}@media(max-width:639px){.wb-diagram-viewer .wb-diagram-viewer-shell{padding-left:16px!important;padding-right:16px!important}}';
+ const windows=/Win/i.test(win.navigator.platform);
+ shell.className='wb-diagram-viewer-shell';shell.style.cssText=`box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;padding:${windows?96:48}px 32px 32px`;
+ card.style.cssText='box-sizing:border-box;display:flex;flex:1;min-height:0;width:100%;overflow:hidden;border-radius:16px;background:var(--color-surface-elevated-secondary,var(--chat-panel-2,#252525));padding:16px';
+ viewport.className='wb-diagram-viewer-viewport';viewport.style.cssText='display:flex;flex:1;align-items:flex-start;justify-content:flex-start;min-width:0;min-height:0;width:100%;overflow:auto;touch-action:none';
+ content.style.cssText='margin:auto;flex-shrink:0;user-select:text';viewport.append(content);card.append(viewport);
+ actions.style.cssText=`position:absolute;right:12px;top:${windows?48:12}px;display:flex;align-items:center;gap:8px;z-index:1`;
+ toolbar.style.cssText='display:flex;align-items:center;gap:4px;border-radius:999px;padding:4px;margin-top:20px;background:var(--color-surface-tertiary,var(--chat-panel-2,#252525));box-shadow:0 2px 8px #0003,0 0 0 1px #0001';
+ label.className='wb-diagram-viewer-percent';label.style.cssText='min-width:64px;padding:0 8px;text-align:center;font-size:14px;font-variant-numeric:tabular-nums';label.setAttribute('aria-live','polite');
+ const button=(name,path,fn,small=false)=>{const node=doc.createElement('button');node.type='button';node.setAttribute('aria-label',name);node.title=name;node.style.cssText=`display:flex;align-items:center;justify-content:center;flex-shrink:0;width:${small?36:40}px;height:${small?36:40}px;padding:0;border:0;border-radius:999px;color:inherit;background:var(--color-surface-tertiary,var(--chat-panel-2,#252525));cursor:pointer`;node.innerHTML=icons[path];node.addEventListener('pointerdown',event=>event.stopPropagation());node.addEventListener('click',event=>{event.stopPropagation();Promise.resolve().then(fn).catch(()=>{node.title='操作暂未完成，请重试';});});return node;};
+ let alive=true,natural=null,fit=null,explicit=null,steps=ramp,child=null,pointer=null,pan=null,gesture=null;const touches=new Map();
+ const active=()=>alive&&isCurrent()===true,current=()=>explicit??fit;
+ const paint=()=>{const value=current();label.textContent=value===null?'—':Math.round(value)+'%';out.disabled=value===null||value<=steps[0];into.disabled=value===null||value>=steps.at(-1);if(natural&&value!==null){content.style.width=natural.width*value/100+'px';content.style.height=natural.height*value/100+'px';}};
+ const layout=()=>{if(!active()||!natural)return;const rect=viewport.getBoundingClientRect(),zoom=viewport.currentCSSZoom||1;fit=fitPercent(natural,{width:rect.width/zoom,height:rect.height/zoom});steps=zoomSteps(fit);paint();};
+ const setZoom=(value,point)=>{if(!active()||!natural)return;const old=content.getBoundingClientRect(),x=old.width>0?fraction((point.clientX-old.left)/old.width):.5,y=old.height>0?fraction((point.clientY-old.top)/old.height):.5;explicit=value;paint();if(!content.isConnected)return;const next=content.getBoundingClientRect();viewport.scrollLeft+=next.left+next.width*x-point.clientX;viewport.scrollTop+=next.top+next.height*y-point.clientY;};
+ const centerZoom=value=>{const rect=viewport.getBoundingClientRect();setZoom(value,{clientX:rect.left+rect.width/2,clientY:rect.top+rect.height/2});};
+ const step=direction=>{const value=current();if(value!==null)centerZoom(nextZoom(value,direction,steps));};
+ const reset=()=>{if(!active())return;explicit=null;paint();viewport.scrollLeft=viewport.scrollTop=0;};
+ const out=button('缩小','minus',()=>step(-1),true),into=button('放大','plus',()=>step(1),true);
+ const save=button('下载 PNG','download',()=>child?.download()),close=button('关闭','close',()=>dispose());save.disabled=true;out.disabled=into.disabled=true;
+ toolbar.append(out,label,into);actions.append(save,close);shell.append(actions,card,toolbar);dialog.append(style,shell);doc.body.append(dialog);
+ const onWheel=event=>{if(!event.ctrlKey||current()===null)return;event.preventDefault();event.stopPropagation();const delta=event.deltaMode===1?16*event.deltaY:event.deltaMode===2?800*event.deltaY:event.deltaY,value=boundedZoom(current()*Math.exp(-delta/200),steps[0],steps.at(-1));if(value!==null&&value!==current())setZoom(value,wheelPoint(event,pointer,viewport.getBoundingClientRect()));};
+ viewport.addEventListener('wheel',onWheel,{passive:false});
+ const onKey=event=>{if(!active()||!dialog.open)return;const command=zoomCommand(event,win.navigator.platform);if(!command)return;event.preventDefault();event.stopPropagation();if(command.type==='reset-zoom')reset();else step(command.delta);};doc.addEventListener('keydown',onKey,true);
+ const touchEnd=event=>{if(event.pointerType!=='touch')return;touches.delete(event.pointerId);if(viewport.hasPointerCapture(event.pointerId))viewport.releasePointerCapture(event.pointerId);if(touches.size===0){pan=gesture=null;return;}const [first]=touches.entries();if(touches.size===1){pan={pointerId:first[0],...first[1],scrollLeft:viewport.scrollLeft,scrollTop:viewport.scrollTop};gesture=null;return;}const pair=pinch(touches);pan=null;gesture=pair&&current()!==null?{distance:pair.distance,zoomPercent:current()}:null;};
+ viewport.addEventListener('pointerdown',event=>{pointer={clientX:event.clientX,clientY:event.clientY};if(event.pointerType!=='touch')return;viewport.setPointerCapture(event.pointerId);touches.set(event.pointerId,pointer);if(touches.size===1){pan={pointerId:event.pointerId,...pointer,scrollLeft:viewport.scrollLeft,scrollTop:viewport.scrollTop};return;}pan=null;const pair=pinch(touches);gesture=pair&&current()!==null?{distance:pair.distance,zoomPercent:current()}:null;},true);
+ viewport.addEventListener('pointermove',event=>{pointer={clientX:event.clientX,clientY:event.clientY};if(event.pointerType!=='touch'||!touches.has(event.pointerId))return;touches.set(event.pointerId,pointer);if(touches.size>1){event.preventDefault();event.stopPropagation();pan=null;const pair=pinch(touches);if(!pair||!gesture)return;const value=boundedZoom(gesture.zoomPercent*pair.distance/gesture.distance,steps[0],steps.at(-1));if(value!==null&&value!==current())setZoom(value,pair);}else if(pan?.pointerId===event.pointerId){event.preventDefault();event.stopPropagation();viewport.scrollLeft=pan.scrollLeft-(event.clientX-pan.clientX);viewport.scrollTop=pan.scrollTop-(event.clientY-pan.clientY);}},true);
+ for(const name of ['pointerup','pointercancel','lostpointercapture'])viewport.addEventListener(name,touchEnd,true);
+ // A file diagram is selectable SVG; ordinary mouse drag remains text selection.
+ content.addEventListener('pointerdown',event=>event.stopPropagation());shell.addEventListener('pointerdown',event=>{if(event.target===shell)dispose();});dialog.addEventListener('click',event=>{event.stopPropagation();if(event.target===dialog)dispose();});dialog.addEventListener('cancel',event=>{event.preventDefault();dispose();});
+ const observer=new win.ResizeObserver(layout);observer.observe(viewport);
+ function dispose(){if(!alive)return;alive=false;observer.disconnect();viewport.removeEventListener('wheel',onWheel);doc.removeEventListener('keydown',onKey,true);for(const id of touches.keys())if(viewport.hasPointerCapture(id))viewport.releasePointerCapture(id);touches.clear();pan=gesture=null;child?.dispose();if(dialog.open)dialog.close();dialog.remove();if(previousFocus?.isConnected)previousFocus.focus();onClose();}
+ dialog.addEventListener('close',dispose,{once:true});dialog.showModal();close.focus();child=createContent(content);
+ const ready=Promise.resolve(child.ready).then(valid=>{if(!valid||!active())return false;const svg=content.querySelector('.wb-file-mermaid > div:last-child > svg'),box=svg?.viewBox.baseVal;if(!box||box.width<=0||box.height<=0)return false;natural={width:box.width,height:box.height};layout();save.disabled=false;return true;});
+ return {ready,dispose,step,reset};
+}

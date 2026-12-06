@@ -1,9 +1,10 @@
+import { apimartCredentialAccount } from "@t3tools/shared/apimartRoutes";
 import type { ServerProviderModel } from "@t3tools/contracts";
 import type { ServerProviderDraft } from "@t3tools/provider-core/server/snapshotProbe";
 import { createRequire } from "node:module";
 
 const service = "890-Agent-APIMart";
-const account = "development";
+const account = apimartCredentialAccount(process.env);
 const missingKeyMessage = "请前往「设置 → API 设置」填写并保存访问密钥。";
 const efforts = { low: "轻度", medium: "中度", high: "重度", xhigh: "超高", max: "最高" };
 const models: ReadonlyArray<ServerProviderModel> = (

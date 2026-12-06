@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "name": "marked",
+  "version": "18.1.0",
+  "source": "https://registry.npmjs.org/marked/-/marked-18.1.0.tgz",
+  "upstream_integrity": "sha512-PamYXWWWg2nboG3oX5Ffzpy3EFZROqZJK9hSlMmUnekp7TxPs5DcT95vwd46m73/exfKCRVMtgXoPMI4FEJL6w==",
+  "tarball_sha256": "39a404686c55fc2d862216e0cbb70f6bedc456adaeb5fe57b642036455f9ffc0",
+  "license": "MIT",
+  "entry_files": [
+    "lib/marked.esm.js"
+  ],
+  "license_files": [
+    "LICENSE"
+  ],
+  "selection": "Only the official browser ESM runtime, package metadata and complete upstream licenses; no tests/maps/types/CLI.",
+  "files": {
+    "LICENSE": {
+      "sha256": "8e3a3f82f59a60958f56ca08f445647c32a4733dc7ca6c2c46f6eb898471ab9c",
+      "size": 2942
+    },
+    "package.json": {
+      "sha256": "26747b3d020e4c4acbf325e4c1638d697c375e155a91f86bbbb2dceeb24d5863",
+      "size": 3406
+    },
+    "lib/marked.esm.js": {
+      "sha256": "054d73b676031dc8e60e247ef228044fbeebe10af14bac1a6e53852f80f826e5",
+      "size": 46345
+    }
+  }
+}

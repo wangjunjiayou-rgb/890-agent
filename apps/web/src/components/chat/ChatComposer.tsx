@@ -122,8 +122,8 @@ import { ComposerStashMenu } from "./ComposerStashMenu";
 import { useComposerTriggerState } from "./useComposerTriggerState";
 import { useComposerMenuItems } from "./useComposerMenuItems";
 import { attachLocalVideo } from "./LocalVideoComposer";
-import {domesticSkillIds,domesticSkills,type DomesticSkillId} from "@t3tools/contracts";
-import {changeDomesticSkill,requestedOfficeSkill,useDomesticSkills} from "./domesticSkillState";
+import {domesticSkills,type DomesticSkillId} from "@t3tools/contracts";
+import {changeDomesticSkill,requestedOfficeSkill,type useDomesticSkills} from "./domesticSkillState";
 import { useComposerMultilinePrompt } from "./useComposerMultilinePrompt";
 import {
   type QueuedAttachmentContextBinding,
@@ -392,6 +392,8 @@ export interface ChatComposerProps {
   routeKind: "server" | "draft";
   routeThreadRef: ScopedThreadRef;
   domesticToolsAvailable?: boolean;
+  officeSkills: ReturnType<typeof useDomesticSkills>;
+  domesticMentions: ServerProvider["skills"];
   draftId: DraftId | null;
   multipleModelSelections: ReadonlyArray<ModelSelection> | null;
   supportsMultipleModels: boolean;
@@ -1235,7 +1237,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     composerTerminalContexts.length === 0 &&
     composerPreviewAnnotations.length === 0 &&
     composerReviewComments.length === 0;
-  const officeSkills=useDomesticSkills(props.domesticToolsAvailable === true);
+  const { officeSkills, domesticMentions } = props;
+  const composerSkills = domesticMentions.length ? [...domesticMentions, ...selectedProviderSkills] : selectedProviderSkills;
   const [installPrompt,setInstallPrompt]=useState<DomesticSkillId|null>(null);
   const [installing,setInstalling]=useState(false);
   const deferredSkillSend=useRef<{id:DomesticSkillId;text:string;owner:string}|null>(null);
@@ -1248,6 +1251,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   } = useComposerMenuItems({
     domesticToolsAvailable: props.domesticToolsAvailable === true,
     installedSkills: officeSkills.rows,
+    domesticMentions,
     composerTrigger,
     environmentId,
     linkedEnvironments,
@@ -2113,14 +2117,6 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       return;
     }
     if (item.type === "slash-command") {
-      const officeId=domesticSkillIds.find(id=>id===item.command && id!=="video");
-      if(officeId){
-        applyPromptReplacement(trigger.rangeStart,trigger.rangeEnd,"使用「"+domesticSkills[officeId].name+"」",{
-          expectedText:snapshot.value.slice(trigger.rangeStart,trigger.rangeEnd),
-        });
-        setComposerHighlightedItemId(null);
-        return;
-      }
       if (item.command === "video" || item.command === "mcp") {
         const applied = applyPromptReplacement(trigger.rangeStart, trigger.rangeEnd, "", {
           expectedText: snapshot.value.slice(trigger.rangeStart, trigger.rangeEnd),
@@ -3761,9 +3757,9 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                 deferredSkillSend.current={id:installPrompt,text:promptRef.current,owner:attachmentTargetKey};
                 setInstalling(true);
                 try{await changeDomesticSkill(installPrompt,"install");setInstallPrompt(null);}
-                catch(e){deferredSkillSend.current=null;toastManager.add({type:"error",title:e instanceof Error?e.message:"下载失败"});}
+                catch(e){deferredSkillSend.current=null;toastManager.add({type:"error",title:e instanceof Error?e.message:"添加失败"});}
                 finally{setInstalling(false);}
-              }}>{installing?"正在下载…":"下载技能"}</button>
+              }}>{installing?"正在添加…":"添加技能"}</button>
               <button type="button" disabled={installing} onClick={()=>{
                 setInstallPrompt(null);skipSkillOnce.current=true;
                 try{submitComposerStable();}finally{skipSkillOnce.current=false;}
@@ -3843,7 +3839,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                   {prompt.trim() ? (
                     <CollapsedComposerPromptPreview
                       prompt={prompt}
-                      skills={selectedProviderSkills}
+                      skills={composerSkills}
                       contextRecords={composerContextRecords}
                       theme={resolvedTheme}
                     />
@@ -4021,7 +4017,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     contextRecords={composerContextRecords}
                     buildContextClipboardFragment={buildContextClipboardFragmentStable}
                     importContextFragment={importContextFragmentStable}
-                    skills={selectedProviderSkills}
+                    skills={composerSkills}
                     className={cn(showMobilePendingAnswerActions && "max-sm:pb-12")}
                     onChange={onPromptChangeStable}
                     onCommandKeyDown={onComposerCommandKeyStable}

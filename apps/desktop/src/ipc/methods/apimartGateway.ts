@@ -1,3 +1,4 @@
+import { apimartCredentialAccount } from "@t3tools/shared/apimartRoutes";
 // @effect-diagnostics nodeBuiltinImport:off -- Electron's scoped HTTP listener uses Node sockets, constant-time authentication and streaming cancellation.
 import { createHash, timingSafeEqual } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
@@ -8,7 +9,7 @@ import { handleMediaProxy } from "./apimartMediaProxy.ts";
 
 export async function readApimartKey() {
   const { AsyncEntry } = await import("@napi-rs/keyring");
-  return new AsyncEntry("890-Agent-APIMart", "development").getPassword();
+  return new AsyncEntry("890-Agent-APIMart", apimartCredentialAccount(process.env)).getPassword();
 }
 
 const postPaths = new Set([
@@ -70,6 +71,7 @@ async function forward(
   res: ServerResponse,
   address: string,
   signal: AbortSignal,
+  canvasToken?: string,
 ) {
   if (
     req.socket.remoteAddress !== "127.0.0.1" ||
@@ -95,12 +97,12 @@ async function forward(
     return;
   }
   const key = await readApimartKey();
-  if (!key || !timingSafeEqual(digest(authorization), digest("Bearer " + key))) {
+  if (!key || !timingSafeEqual(digest(authorization), digest("Bearer " + (canvasToken ?? key)))) {
     res.writeHead(401).end();
     return;
   }
   if (mediaProxy) return handleMediaProxy(req, res, signal);
-  const headers = new Headers({ authorization });
+  const headers = new Headers({ authorization: "Bearer " + key });
   for (const name of requestHeaders) {
     const value = req.headers[name];
     if (typeof value === "string") headers.set(name, value);
@@ -126,7 +128,7 @@ async function forward(
   else res.end();
 }
 
-export async function openApimartGateway(): Promise<{
+export async function openApimartGateway(canvasToken?: string): Promise<{
   baseUrl: string;
   close: () => Promise<void>;
 }> {
@@ -139,6 +141,7 @@ export async function openApimartGateway(): Promise<{
       res,
       req.socket.localAddress + ":" + req.socket.localPort,
       AbortSignal.any([client.signal, shutdown.signal]),
+      canvasToken,
     ).catch((cause) => {
       const offline = cause === apimartRouteUnavailable;
       if (res.headersSent) res.destroy();

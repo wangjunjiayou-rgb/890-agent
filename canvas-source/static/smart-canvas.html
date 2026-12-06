@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>智能画布 · 890 Agent</title>
+<link rel="stylesheet" href="/static/css/smart-canvas.css?v=ba6d5e304cb7">
+<link rel="stylesheet" href="/static/css/smart-canvas-presets.css?v=3104fa4ce338">
+<link rel="stylesheet" href="/static/css/smart-canvas-authoring.css?v=283dc7f40dbb">
+<link rel="stylesheet" href="/static/css/smart-canvas-guidance.css?v=a1bc5f2aae99">
+<link rel="stylesheet" href="/static/css/smart-canvas-color-picker.css?v=569d20f58d07">
+<link rel="stylesheet" href="/static/css/smart-canvas-community.css?v=c974471b1cb2">
+<link rel="stylesheet" href="/static/css/smart-canvas-prompt.css?v=5d2f9f198739">
+<link rel="stylesheet" href="/static/css/smart-canvas-model-tools.css?v=2c19af1adc40">
+<link rel="stylesheet" href="/static/css/smart-canvas-result.css?v=5fcf57e91794">
+<link rel="stylesheet" href="/static/css/smart-canvas-video-preview.css?v=558d18752c0d">
+<link rel="stylesheet" href="/static/css/smart-canvas-video-subject.css?v=d7d680eccd25">
+<link rel="stylesheet" href="/static/css/smart-canvas-storyboard.css?v=32469c36bbbc">
+<link rel="stylesheet" href="/static/css/smart-canvas-navigation.css?v=c22ff4969976">
+<link rel="stylesheet" href="/static/css/smart-canvas-feature-browser.css?v=b80556b66041">
+<link rel="stylesheet" href="/static/css/smart-canvas-assets-panel.css?v=b68c090d35fc">
+<link rel="stylesheet" href="/static/css/smart-canvas-groups.css?v=53b01409ae3f">
+<link rel="stylesheet" href="/static/css/smart-canvas-agent.css?v=35b247cc9698">
+<link rel="stylesheet" href="/static/css/smart-canvas-script-video-dialog.css?v=bc64bc4102af">
+<link rel="stylesheet" data-script-preset href="/static/css/smart-canvas-script-preset.css?v=29acddde7a71">
+<link rel="stylesheet" href="/static/css/smart-canvas-scrollbars.css?v=f93ba854141c">
+<script type="module" src="/static/js/smart-canvas-scrollbars.js?v=e5e1128ba802"></script>
+<script defer src="/static/vendor/js/lucide.js"></script>
+<script defer src="/static/js/workbench-session.js"></script>
+<script defer src="/static/js/chat-skill-picker.js"></script>
+<script defer src="/static/js/chat-attachment-transfer.js?v=0b590fd746f0"></script>
+<script defer src="/static/js/chat-skill-catalog.js"></script>
+<script type="importmap">
+{
+  "imports": {
+    "/static/js/smart-canvas-video-subject.js": "/static/js/smart-canvas-video-subject.js?v=fc4fb7c2f83a",
+    "/static/js/smart-canvas-replace.js": "/static/js/smart-canvas-replace.js?v=575a5afb1040",
+    "/static/js/smart-canvas-video-subject-picker.js": "/static/js/smart-canvas-video-subject-picker.js?v=a1b37cae668f",
+    "/static/js/smart-canvas-video-subject-crop.js": "/static/js/smart-canvas-video-subject-crop.js?v=b65e7534e334",
+    "/static/js/smart-canvas-timeline.js": "/static/js/smart-canvas-timeline.js?v=077d9dd73d3e",
+    "/static/js/smart-canvas-video-vision.js": "/static/js/smart-canvas-video-vision.js?v=700702c12371",
+    "/static/js/smart-canvas-video-features.js": "/static/js/smart-canvas-video-features.js?v=921c2f066e79",
+    "/static/js/smart-canvas-video-crop.js": "/static/js/smart-canvas-video-crop.js?v=d6889d78507a",
+    "/static/js/smart-canvas-video-opening.js": "/static/js/smart-canvas-video-opening.js?v=2d6163a3881e",
+    "/static/js/smart-canvas-video-trim.js": "/static/js/smart-canvas-video-trim.js?v=6b19264f5c7a",
+    "/static/js/smart-canvas-director-curve.js": "/static/js/smart-canvas-director-curve.js?v=793f25bd9908",
+    "/static/js/smart-canvas-director.js": "/static/js/smart-canvas-director.js?v=3e5f3a4dd4b3",
+    "/static/js/smart-canvas-authoring-presets.js": "/static/js/smart-canvas-authoring-presets.js?v=1c1e0bd3d365",
+    "/static/js/smart-canvas-image-tools.js": "/static/js/smart-canvas-image-tools.js?v=0d3afc68032a",
+    "/static/js/smart-canvas-node-list.js": "/static/js/smart-canvas-node-list.js?v=92d63a3c5086",
+    "/static/js/smart-canvas-layer-drag.js": "/static/js/smart-canvas-layer-drag.js?v=be83af832079",
+    "/static/js/smart-canvas-model.js": "/static/js/smart-canvas-model.js?v=f3241c368399",
+    "/static/js/smart-canvas-toolbar.js": "/static/js/smart-canvas-toolbar.js?v=c7b53038d93a",
+    "/static/js/smart-canvas-feature-browser.js": "/static/js/smart-canvas-feature-browser.js?v=f727bbc63199",
+    "/static/js/smart-canvas-assets-panel.js": "/static/js/smart-canvas-assets-panel.js?v=d1ac10f351be",
+    "/static/js/smart-canvas-image-history.js": "/static/js/smart-canvas-image-history.js?v=6b2966a69e51",
+    "/static/js/smart-canvas-resource-video.js": "/static/js/smart-canvas-resource-video.js?v=046bc68537f0",
+    "/static/js/smart-canvas-community.js": "/static/js/smart-canvas-community.js?v=d7944880431b",
+    "/static/data/smart-canvas-directions.json": "/static/data/smart-canvas-directions.json?v=1d80ad887530",
+    "/static/js/smart-canvas-guidance.js": "/static/js/smart-canvas-guidance.js?v=ed9fc30dfd7f",
+    "/static/js/smart-canvas-presets.js": "/static/js/smart-canvas-presets.js?v=79c2a588f292",
+    "/static/js/smart-canvas-cast.js": "/static/js/smart-canvas-cast.js?v=bc549cf8eb3a",
+    "/static/js/smart-canvas-effects.js": "/static/js/smart-canvas-effects.js?v=c8c3e2dcebfb",
+    "/static/js/smart-canvas-image-download.js": "/static/js/smart-canvas-image-download.js?v=cfc598ef8192",
+    "/static/js/smart-canvas-image-preview.js": "/static/js/smart-canvas-image-preview.js?v=9b70fdc91ac0",
+    "/static/js/smart-canvas-video-preview.js": "/static/js/smart-canvas-video-preview.js?v=223063130c04",
+    "/static/js/smart-canvas-model-tools.js": "/static/js/smart-canvas-model-tools.js?v=e94048c39bf8",
+    "/static/js/smart-canvas-model-import.js": "/static/js/smart-canvas-model-import.js?v=388cef11efcd",
+    "/static/js/smart-canvas-tabs.js": "/static/js/smart-canvas-tabs.js?v=3b635369ebcb",
+    "/static/js/smart-canvas-navigation.js": "/static/js/smart-canvas-navigation.js?v=e7a400001044",
+    "/static/js/smart-canvas-drawer.js": "/static/js/smart-canvas-drawer.js?v=e0e9f9a84cd8",
+    "/static/js/smart-canvas-market-toolbar.js": "/static/js/smart-canvas-market-toolbar.js?v=b3b4878768bb",
+    "/static/js/smart-canvas-marketplace-roles.js": "/static/js/smart-canvas-marketplace-roles.js?v=b275d1efd0f4",
+    "/static/js/smart-canvas-role-presets.js": "/static/js/smart-canvas-role-presets.js?v=2d2a0ff568e4",
+    "/static/js/smart-canvas-role-landmarks.js": "/static/js/smart-canvas-role-landmarks.js?v=a358aa261159",
+    "/static/js/smart-canvas-role-preview.js": "/static/js/smart-canvas-role-preview.js?v=682a384da847",
+    "/static/js/smart-canvas-role-makeup.js": "/static/js/smart-canvas-role-makeup.js?v=2f1802edd13f",
+    "/static/js/smart-canvas-role-makeup-catalog.js": "/static/js/smart-canvas-role-makeup-catalog.js?v=fe8f949d2557",
+    "/static/js/smart-canvas-role-features.js": "/static/js/smart-canvas-role-features.js?v=c759482485bb",
+    "/static/js/smart-canvas-character-studio.js": "/static/js/smart-canvas-character-studio.js?v=186c0e693d79",
+    "/static/js/smart-canvas-agent-skills.js": "/static/js/smart-canvas-agent-skills.js?v=d5f288609327",
+    "/static/js/smart-canvas-prompt-optimize.js": "/static/js/smart-canvas-prompt-optimize.js?v=26a4e8766e7a",
+    "/static/js/smart-canvas-video-references.js": "/static/js/smart-canvas-video-references.js?v=563e5cc19063",
+    "/static/js/smart-canvas-prompt.js": "/static/js/smart-canvas-prompt.js?v=9d53110907b4",
+    "/static/js/smart-canvas-reference-cards.js": "/static/js/smart-canvas-reference-cards.js?v=4fa9650e5170",
+    "/static/js/smart-canvas-mentions.js": "/static/js/smart-canvas-mentions.js?v=6d60b8751d1e",
+    "/static/js/smart-canvas-add-panel.js": "/static/js/smart-canvas-add-panel.js?v=9ed9f65c300f",
+    "/static/js/smart-canvas-emotion.js": "/static/js/smart-canvas-emotion.js?v=3986455e975b",
+    "/static/js/smart-canvas-element-move.js": "/static/js/smart-canvas-element-move.js?v=fcaede2b88d0",
+    "/static/js/smart-canvas-regions.js": "/static/js/smart-canvas-regions.js?v=cdf3b41891b0",
+    "/static/js/smart-canvas-agent-messages.js": "/static/js/smart-canvas-agent-messages.js?v=33ccc2521d26",
+    "/static/js/smart-canvas-groups.js": "/static/js/smart-canvas-groups.js?v=67bf7bad6730",
+    "/static/js/smart-canvas-camera.js": "/static/js/smart-canvas-camera.js?v=1504d7ed9244",
+    "/static/js/smart-canvas-role-import.js": "/static/js/smart-canvas-role-import.js?v=792fbc1de2dd",
+    "/static/js/smart-canvas-rating.js": "/static/js/smart-canvas-rating.js?v=15c0fbd00849",
+    "/static/js/smart-canvas-clipboard.js": "/static/js/smart-canvas-clipboard.js?v=753f59903ef2",
+    "/static/js/smart-canvas-panorama.js": "/static/js/smart-canvas-panorama.js?v=ccaa49f2b218",
+    "/static/js/smart-canvas-asset-tags.js": "/static/js/smart-canvas-asset-tags.js?v=f763d026da58",
+    "/static/js/smart-canvas-folder-icons.js": "/static/js/smart-canvas-folder-icons.js?v=47bd21033548",
+    "/static/js/smart-canvas-uploads.js": "/static/js/smart-canvas-uploads.js?v=c9beb0aac09b",
+    "/static/js/smart-canvas-selection-toolbar.js": "/static/js/smart-canvas-selection-toolbar.js?v=e6652ed52f3a",
+    "/static/js/smart-canvas-selection-connections.js": "/static/js/smart-canvas-selection-connections.js?v=cb1a2ff2cfba",
+    "/static/js/smart-canvas-editor.js": "/static/js/smart-canvas-editor.js?v=f09301a0b159",
+    "/static/js/smart-canvas-angles.js": "/static/js/smart-canvas-angles.js?v=9b738dd11973",
+    "/static/js/smart-canvas-pixel-tools.js": "/static/js/smart-canvas-pixel-tools.js?v=fe07ebea0a68",
+    "/static/js/smart-canvas-mark.js": "/static/js/smart-canvas-mark.js?v=a32007c86cf0",
+    "/static/js/canvas-annotate.js": "/static/js/canvas-annotate.js?v=7bc68d5e9741",
+    "/static/js/smart-canvas-role-carousel.js": "/static/js/smart-canvas-role-carousel.js?v=9629129dffe6",
+    "/static/js/smart-canvas-rotate.js": "/static/js/smart-canvas-rotate.js?v=ab32094aacf5",
+    "/static/js/smart-canvas-node-preview.js": "/static/js/smart-canvas-node-preview.js?v=293a22bdf59a",
+    "/static/js/smart-canvas-script.js": "/static/js/smart-canvas-script.js?v=2017978818ce",
+    "/static/js/smart-canvas-script-video-dialog.js": "/static/js/smart-canvas-script-video-dialog.js?v=048496f3727a",
+    "/static/js/smart-canvas-script-batch.js": "/static/js/smart-canvas-script-batch.js?v=1d8b08af1086",
+    "/static/js/smart-canvas-script-export.js": "/static/js/smart-canvas-script-export.js?v=1ccadeab820d",
+    "/static/js/smart-canvas-script-glass.js": "/static/js/smart-canvas-script-glass.js?v=508d91217136",
+    "/static/js/smart-canvas-script-preset.js": "/static/js/smart-canvas-script-preset.js?v=53d7af95a290",
+    "/static/js/smart-canvas-agent-input.js": "/static/js/smart-canvas-agent-input.js?v=922f3d4c7e12",
+    "/static/js/smart-canvas-role-grid.js": "/static/js/smart-canvas-role-grid.js?v=9f42fe373697",
+    "/static/js/smart-canvas-role-view.js": "/static/js/smart-canvas-role-view.js?v=7487a624d30a",
+    "/static/js/smart-canvas-outpaint.js": "/static/js/smart-canvas-outpaint.js?v=0495425d8395",
+    "/static/js/smart-canvas-feature-actions.js": "/static/js/smart-canvas-feature-actions.js?v=8cf34d428386",
+    "/static/js/smart-canvas-lighting.js": "/static/js/smart-canvas-lighting.js?v=d3a5a4897af8",
+    "/static/js/smart-canvas-light-scene.js": "/static/js/smart-canvas-light-scene.js?v=60804c3bf0ca",
+    "/static/js/smart-canvas-edges.js": "/static/js/smart-canvas-edges.js?v=37000cd217e6",
+    "/static/js/smart-canvas-group-frames.js": "/static/js/smart-canvas-group-frames.js?v=4111c86b5c64",
+    "/static/js/smart-canvas-group-tools.js": "/static/js/smart-canvas-group-tools.js?v=3384ae1fbcb3",
+    "/static/js/smart-canvas-library-view.js": "/static/js/smart-canvas-library-view.js?v=9853e037cc55",
+    "/static/js/smart-canvas-feature-source.js": "/static/js/smart-canvas-feature-source.js?v=8d92dcd4998a",
+    "/static/js/smart-canvas-mask.js": "/static/js/smart-canvas-mask.js?v=e516b8fb8fc0",
+    "/static/js/smart-canvas-guidance-resource.js": "/static/js/smart-canvas-guidance-resource.js?v=dbd1e28864a2",
+    "/static/js/smart-canvas-arrange.js": "/static/js/smart-canvas-arrange.js?v=c5306e129f90",
+    "/static/js/smart-canvas-palette.js": "/static/js/smart-canvas-palette.js?v=83b24eecce88",
+    "/static/js/smart-canvas-color-picker.js": "/static/js/smart-canvas-color-picker.js?v=89e50523df40",
+    "/static/js/smart-canvas-palette-sampling.js": "/static/js/smart-canvas-palette-sampling.js?v=a5011030c6e7",
+    "/static/js/smart-canvas-element-marks.js": "/static/js/smart-canvas-element-marks.js?v=5c49041fceff",
+    "/static/js/smart-canvas-role-generator.js": "/static/js/smart-canvas-role-generator.js?v=2f646954bea9",
+    "/static/js/smart-canvas-storyboard.js": "/static/js/smart-canvas-storyboard.js?v=bd2993e81ee5",
+    "/static/js/smart-canvas-script-legacy.js": "/static/js/smart-canvas-script-legacy.js?v=e40b099ca7ad",
+    "/static/js/smart-canvas-role-dots.js": "/static/js/smart-canvas-role-dots.js?v=cda6f509f81c",
+    "/static/js/smart-canvas-music-style.js": "/static/js/smart-canvas-music-style.js?v=a2045982d580",
+    "/static/js/smart-canvas-voices.js": "/static/js/smart-canvas-voices.js?v=047420fd253f",
+    "/static/js/smart-canvas-audio-cut.js": "/static/js/smart-canvas-audio-cut.js?v=b7da8275ec4a",
+    "/static/js/smart-canvas-storyboard-audio.js": "/static/js/smart-canvas-storyboard-audio.js?v=cfb565de8d35",
+    "/static/js/smart-canvas-storyboard-layout.js": "/static/js/smart-canvas-storyboard-layout.js?v=6282d25cb0dd",
+    "/static/js/smart-canvas-storyboard-dock.js": "/static/js/smart-canvas-storyboard-dock.js?v=ee17b604e6d3",
+    "/static/js/smart-canvas-text.js": "/static/js/smart-canvas-text.js?v=ab9d7b9eded6"
+  }
+}
+</script>
+<script type="module" src="/static/js/smart-canvas.js?v=83100b15f613"></script>
+</head><body>
+<header class="canvas-project-head">
+    <button id="projectMenu" title="项目菜单" aria-label="项目菜单" aria-haspopup="menu" aria-expanded="false"><img src="/static/images/890-logo-transparent.png" alt="" width="22" height="22"><i data-lucide="menu" aria-hidden="true"></i></button>
+    <input id="spaceName" aria-label="空间名称" maxlength="120" disabled>
+    <div id="canvasTabViewport"><button type="button" class="canvas-tab-scroll" aria-label="向左滚动画布标签" hidden><i data-lucide="chevron-left"></i></button><div id="canvasTabs" role="tablist" aria-label="项目画布"><button id="activeCanvasTab" role="tab" aria-selected="true"><i data-lucide="panels-top-left"></i><strong id="title">智能画布</strong></button></div><button type="button" class="canvas-tab-scroll" aria-label="向右滚动画布标签" hidden><i data-lucide="chevron-right"></i></button></div>
+    <button id="createProjectCanvas" title="新建画布" aria-label="新建画布"><i data-lucide="plus"></i></button><button id="listProjectCanvases" title="全部画布" aria-label="全部画布" aria-haspopup="dialog" aria-expanded="false"><i data-lucide="list"></i></button>
+    <output id="saveStatus" aria-live="polite"></output><button id="canvasAccount" title="账户设置" aria-label="账户设置" aria-haspopup="menu"><i data-lucide="circle-user-round"></i></button><button id="canvasShare" type="button" disabled>复制本机画布链接</button>
+</header>
+<main id="board" aria-label="智能画布" tabindex="-1"><div id="world"><svg id="edges" aria-hidden="true"></svg><div id="nodes"></div></div>
+<section id="empty" hidden><p>双击画布<i data-lucide="mouse-pointer-2" aria-hidden="true"></i>创建节点</p><div id="starters"></div>
+<div class="intent-slot"><button type="button" id="startAgent" aria-controls="agent" aria-expanded="false"><span class="agent-mark" aria-hidden="true"></span>告诉我你的创作诉求，我来帮你做<i data-lucide="arrow-up" aria-hidden="true"></i></button></div></section>
+<div id="canvasOutliers" class="viewport-toast" role="status" hidden><span></span><button data-locate></button><button data-dismiss aria-label="关闭">×</button></div>
+<div id="emptyViewportHint" class="viewport-toast" role="status" hidden><span>当前视窗没有节点</span><button data-fit>返回节点</button><button data-dismiss aria-label="关闭"><i data-lucide="x"></i></button></div>
+</main>
+<nav><button id="list" title="节点列表"><i data-lucide="layers"></i><small>节点列表</small></button><button id="gallery" title="素材广场" aria-pressed="false"><i data-lucide="shapes"></i><small>素材广场</small></button><button id="assets" title="资产库"><i data-lucide="folder"></i><small>资产库</small></button><button id="add" title="添加节点"><i data-lucide="workflow"></i><small>添加节点</small></button><button id="allTools" title="画布加载中" disabled><i data-lucide="briefcase-business"></i><small>全部功能</small></button></nav>
+<div class="canvas-help-tools" role="group" aria-label="快捷工具">
+    <button id="canvasShortcuts" title="快捷键" aria-label="快捷键" aria-haspopup="dialog"><i data-lucide="keyboard"></i></button>
+    <button id="canvasTutorial" title="教程" aria-label="教程" aria-haspopup="menu"><i data-lucide="circle-help"></i></button>
+</div>
+<div id="menu" class="popover" hidden></div>
+<footer class="canvas-navigation" aria-label="画布工具">
+    <button id="moveCanvas" title="移动（V）" aria-label="移动（V）" aria-haspopup="menu" popovertarget="canvasMoveOptions"><i data-lucide="mouse-pointer-2"></i></button>
+    <div id="canvasMoveOptions" popover="auto" role="menu" aria-label="画布工具"><button role="menuitemradio" data-pan="false" aria-checked="true">移动 <kbd>V</kbd></button><button role="menuitemradio" data-pan="true" aria-checked="false">抓手工具 <kbd>H</kbd></button></div>
+    <button id="switchCanvasView" title="切换视图" aria-label="切换视图" aria-haspopup="menu"><i data-lucide="panels-top-left"></i></button>
+    <button id="organizeCanvas" title="整理画布（Alt+Shift+F）" aria-label="整理画布" aria-keyshortcuts="Alt+Shift+F" aria-haspopup="dialog" aria-expanded="false" aria-controls="canvasTidyReview"><img src="/static/media/canvas-tidy.svg" width="16" height="16" alt=""></button>
+    <dialog id="canvasTidyReview" aria-labelledby="canvasTidyQuestion">
+        <p id="canvasTidyQuestion">是否保留此次整理结果？</p>
+        <div><button type="button" data-revert>还原</button><button type="button" data-keep>保留</button></div>
+    </dialog>
+    <button id="toggleCanvasEdges" title="隐藏节点连线" aria-label="隐藏节点连线" aria-pressed="false"><i data-lucide="route"></i></button>
+    <button id="zoom" title="缩放选项" aria-label="缩放选项" popovertarget="zoomOptions"><span>100%</span><i data-lucide="chevron-down"></i></button>
+    <button id="undo" title="撤销" aria-label="撤销"><i data-lucide="undo-2"></i></button><button id="redo" title="重做" aria-label="重做"><i data-lucide="redo-2"></i></button><button id="fit" title="适应画布" aria-label="适应画布"><i data-lucide="scan"></i></button>
+    <div id="zoomOptions" popover="auto" aria-label="缩放选项">
+        <label class="zoom-value"><input id="zoomValue" type="text" inputmode="numeric" aria-label="缩放比例">%</label>
+        <button data-zoom="in">放大<kbd aria-hidden="true">Ctrl +</kbd></button><button data-zoom="out">缩小<kbd aria-hidden="true">Ctrl −</kbd></button><button data-zoom="fit">适合屏幕<kbd aria-hidden="true">Ctrl 0</kbd></button>
+        <button data-zoom="0.5">缩放至50%</button><button data-zoom="1">缩放至100%</button><button data-zoom="2">缩放至200%</button>
+        <button data-setting="minimap" aria-pressed="false">显示小地图</button><button data-setting="snap" aria-label="网格吸附" aria-pressed="false">网格吸附</button>
+    </div>
+    <canvas id="canvasMinimap" width="300" height="220" aria-label="小地图，点击或拖动定位画布" tabindex="0" hidden></canvas>
+</footer>
+<button id="openAgent" aria-label="打开 Agent" aria-controls="agent" aria-expanded="false">创作Agent<span class="agent-mark" aria-hidden="true"><i data-lucide="sparkles"></i></span></button>
+<aside id="agent" aria-label="890 Agent 画布对话" hidden>
+<div class="agent-head"><button id="canvasChatList" aria-expanded="false" aria-labelledby="agentTitle agentHistoryLabel" title="历史对话" aria-haspopup="dialog"><strong id="agentTitle">新对话</strong><span id="agentHistoryLabel" hidden>历史对话</span><i data-lucide="chevron-down"></i></button><button id="newCanvasChat" title="当前已是新对话" aria-label="当前已是新对话" disabled><i data-lucide="square-pen"></i></button><button id="dockAgent" title="停靠到右侧" aria-label="停靠到右侧" aria-pressed="false"><i data-lucide="panel-right"></i></button><button id="closeAgent" title="关闭" aria-label="收起 Agent"><i data-lucide="x"></i></button></div>
+<div class="agent-transcript"><div id="chatLog" role="log" tabindex="-1"></div><button type="button" id="agentJumpToBottom" aria-label="回到底部" title="回到底部" aria-hidden="true" tabindex="-1"><i data-lucide="arrow-down"></i></button></div>
+<section id="agentWelcome" aria-label="快捷创作">
+    <span class="agent-mark" aria-hidden="true"></span><strong>让创作 Agent 辅助你的无限创意</strong>
+    <div id="agentActions"></div>
+</section>
+<div id="receipts"></div><div id="canvasAgentApproval" aria-live="polite"></div><div id="agentShortcuts" aria-label="创作方式"></div>
+<button id="scriptPresetEntry" type="button" hidden><i data-lucide="scroll-text"></i><span><strong>用剧本设定器来快速应用预设</strong><small>一键设定题材、受众和核心看点等</small></span><i data-lucide="chevron-right"></i></button>
+<form id="agentForm"><div id="scriptPresetChip" hidden><button type="button" id="scriptPresetSummary" aria-label="编辑剧本设定"></button><button id="scriptPresetRemove" type="button" aria-label="移除剧本设定"><i data-lucide="x"></i></button></div><div id="context"></div><div id="scriptAgentFiles" aria-label="已选素材与技能"></div>
+<textarea id="instruction" placeholder="开始你的创作，或者 @ 引用节点/资源" aria-label="画布指令"></textarea>
+<div id="scriptAgentTools">
+    <button id="readScriptFile" type="button" data-toolbar-hint aria-label="添加附件" aria-haspopup="menu" aria-expanded="false"><i data-lucide="plus"></i></button>
+    <button id="scriptAgentModel" type="button" data-toolbar-hint aria-label="选择模型" aria-haspopup="menu" aria-expanded="false"><i data-lucide="brain"></i></button>
+    <button id="canvasAgentSkill" type="button" data-toolbar-hint aria-label="Skill" aria-haspopup="dialog" aria-expanded="false"><i data-lucide="boxes"></i></button>
+    <button id="canvasGenerationMode" type="button" data-toolbar-hint aria-label="手动生成" aria-expanded="false" aria-haspopup="dialog"><i data-lucide="hand"></i></button>
+</div><button id="canvasAgentSend" type="submit" aria-label="发送" title="发送（Enter），Shift + Enter 换行" disabled><i data-lucide="arrow-up"></i></button><button id="stopCanvasAgent" type="button" title="停止任务" aria-label="停止任务" hidden><i data-lucide="square"></i></button></form></aside>
+<div id="notice" role="status" hidden></div>
+<dialog id="canvasDeleteDialog" aria-labelledby="canvasDeleteTitle" aria-describedby="canvasDeleteMessage">
+    <h2 id="canvasDeleteTitle"><svg aria-hidden="true" viewBox="0 0 20 20"><path fill="#f76560" d="M8.4 2.6a1.8 1.8 0 0 1 3.2 0l7 12.6a1.8 1.8 0 0 1-1.6 2.7H3a1.8 1.8 0 0 1-1.6-2.7z"/><path stroke="#171717" stroke-linecap="round" stroke-width="1.7" d="M10 7v4m0 3v.1"/></svg><span id="canvasDeleteHeading"></span></h2>
+    <p id="canvasDeleteMessage"></p>
+    <form method="dialog">
+        <button value="cancel" autofocus>取消</button>
+        <button value="confirm">确定</button>
+    </form>
+</dialog>
+</body></html>

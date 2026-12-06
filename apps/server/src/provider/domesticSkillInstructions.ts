@@ -2,7 +2,7 @@ import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
-import { domesticSkillIds, domesticSkills } from "@t3tools/contracts";
+import { domesticSkillIds, domesticSkillMentionName, domesticSkills } from "@t3tools/contracts";
 
 const pointer = Schema.fromJsonString(
   Schema.Struct({ sha256: Schema.String.check(Schema.isPattern(/^[a-f0-9]{64}$/)) }),
@@ -20,7 +20,7 @@ export const domesticSkillInstructions = Effect.fn("provider.domesticSkillInstru
         Effect.flatMap(Schema.decodeUnknownEffect(pointer)),
         Effect.map(
           (data) =>
-            domesticSkills[id].name + "：" + path.join(directory, id, data.sha256, "SKILL.md"),
+            `$${domesticSkillMentionName(id)}（${domesticSkills[id].name}）：` + path.join(directory, id, data.sha256, "SKILL.md"),
         ),
         Effect.orElseSucceed(() => ""),
       ),

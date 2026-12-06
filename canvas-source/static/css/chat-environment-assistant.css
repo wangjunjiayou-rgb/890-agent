@@ -1,0 +1,19 @@
+.environment-assistant{position:fixed;inset:48px 0 0 auto;z-index:120;width:min(440px,100vw);box-sizing:border-box;display:flex;flex-direction:column;gap:12px;padding:16px;background:var(--chat-bg,#fff);color:var(--chat-text,#202020);border-left:1px solid var(--chat-line,#e5e5e5);font:400 var(--text-sm,13px)/1.5 var(--studio-font,system-ui,sans-serif);box-shadow:-8px 0 32px #0003}
+.environment-assistant[hidden]{display:none}
+.environment-assistant-head,.environment-assistant-controls{display:flex;align-items:center;gap:8px}
+.environment-assistant-head h2{font-size:var(--text-base,14px);font-weight:600;margin:0 auto 0 0}
+.environment-assistant button{font:inherit;color:inherit;background:var(--chat-panel-2,#f4f4f4);border:1px solid var(--chat-line,#e5e5e5);border-radius:8px;padding:6px 10px;cursor:var(--cursor-interaction,pointer)}
+.environment-assistant button:disabled{opacity:.45;cursor:default}
+.environment-assistant-path{font-size:11px;color:var(--chat-muted,#666);overflow-wrap:anywhere;margin:0}
+.environment-assistant-status{margin:0;color:var(--chat-muted,#666)}
+.environment-assistant-content{flex:1;min-height:80px;overflow:auto;line-height:1.6;overflow-wrap:anywhere}
+.environment-assistant-message{margin:0 0 16px}
+.environment-assistant-message.is-user{margin-left:24px;padding:10px 12px;border-radius:14px;background:var(--chat-soft,#e8e8e8);white-space:pre-wrap}
+.environment-assistant-tool{margin:8px 0;color:var(--chat-muted,#666)}
+.environment-assistant pre{overflow:auto;white-space:pre-wrap;font:12px/1.5 ui-monospace,monospace}
+.environment-assistant-step{margin:4px 0}
+.environment-assistant-request{padding:12px;border:1px solid var(--chat-line,#e5e5e5);border-radius:10px;margin-bottom:8px}
+.environment-assistant-request label,.environment-assistant-request small{display:block;margin:6px 0}
+.environment-assistant-request input,.environment-assistant-composer textarea{box-sizing:border-box;width:100%;padding:10px;border:1px solid var(--chat-line,#e5e5e5);border-radius:8px;background:transparent;color:inherit;font:inherit}
+.environment-assistant-composer textarea{resize:vertical;min-height:72px;max-height:180px}
+.environment-assistant-controls{justify-content:flex-end;margin-top:8px}

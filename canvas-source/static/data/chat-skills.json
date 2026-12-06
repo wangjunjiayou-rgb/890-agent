@@ -1,0 +1,51 @@
+[
+  {
+    "id": "video-download",
+    "title": "微信视频号 / 抖音视频下载",
+    "description": "粘贴分享链接，自动识别平台，获取视频后点击下载 MP4。",
+    "category": "视频下载",
+    "input_mode": "text",
+    "default_message": "",
+    "instructions": "# 微信视频号 / 抖音视频下载\n使用工作台内置视频下载接口，自动识别微信视频号与抖音的公开分享链接。\n不调用语言模型，不生成或改写视频。成功时展示实际返回的视频信息与下载入口；失败时展示接口的实际错误，不声称已下载。\n粘贴微信视频号或抖音的公开分享链接，也可以粘贴包含链接的完整分享文案，自动识别平台。\n一次提交一个视频链接，下载入口过期后重新获取。",
+    "author": "890工作台",
+    "tags": [
+      "视频下载",
+      "微信视频号",
+      "抖音"
+    ],
+    "prompt_guide": "粘贴微信视频号或抖音的公开分享链接，也可以粘贴包含链接的完整分享文案，自动识别平台。",
+    "material_guide": "粘贴微信视频号或抖音的公开分享链接，也可以粘贴包含链接的完整分享文案，自动识别平台。"
+  },
+  {
+    "id": "wechat-channel-download",
+    "title": "微信视频号下载",
+    "description": "粘贴分享链接，获取视频后点击下载 MP4。",
+    "category": "视频下载",
+    "input_mode": "text",
+    "default_message": "",
+    "instructions": "# 微信视频号下载\n使用工作台内置视频下载接口解析用户提供的公开分享链接。\n不调用语言模型，不生成或改写视频。成功时展示实际返回的视频信息与下载入口；失败时展示接口的实际错误，不声称已下载。\n粘贴 https://weixin.qq.com/sph/ 开头的视频号公开分享链接，或包含链接的完整分享文案。\n下载入口过期后重新获取。",
+    "author": "890工作台",
+    "tags": [
+      "视频下载",
+      "微信视频号"
+    ],
+    "prompt_guide": "粘贴 https://weixin.qq.com/sph/ 开头的视频号公开分享链接，或包含链接的完整分享文案。",
+    "material_guide": "粘贴 https://weixin.qq.com/sph/ 开头的视频号公开分享链接，或包含链接的完整分享文案。"
+  },
+  {
+    "id": "douyin-video-download",
+    "title": "抖音视频下载",
+    "description": "粘贴分享链接，获取视频后点击下载 MP4。",
+    "category": "视频下载",
+    "input_mode": "text",
+    "default_message": "",
+    "instructions": "# 抖音视频下载\n使用工作台内置视频下载接口解析用户提供的公开分享链接。\n不调用语言模型，不生成或改写视频。成功时展示实际返回的视频信息与下载入口；失败时展示接口的实际错误，不声称已下载。\n粘贴抖音公开单条视频分享链接（v.douyin.com 或 www.douyin.com/video/），或包含链接的完整分享文案。\n下载入口过期后重新获取。",
+    "author": "890工作台",
+    "tags": [
+      "视频下载",
+      "抖音"
+    ],
+    "prompt_guide": "粘贴抖音公开单条视频分享链接（v.douyin.com 或 www.douyin.com/video/），或包含链接的完整分享文案。",
+    "material_guide": "粘贴抖音公开单条视频分享链接（v.douyin.com 或 www.douyin.com/video/），或包含链接的完整分享文案。"
+  }
+]

@@ -50,6 +50,7 @@ import {
 } from "../../components/desktopUpdate.logic";
 import { ProviderModelPicker } from "../chat/ProviderModelPicker";
 import { TraitsPicker } from "../chat/TraitsPicker";
+import { setGuideStep } from "../FirstChatGuide";
 import { is890Desktop, isElectron } from "../../env";
 import { deviceClientDefaults } from "../../hooks/useSettings";
 import { buildHostedChannelSelectionUrl, type HostedAppChannel } from "../../hostedPairing";
@@ -842,6 +843,7 @@ function AutoSettleDaysInput({
 }
 
 export function GeneralSettingsPanel() {
+  const navigate = useNavigate();
   const gt = useGT();
   const m = useMessages();
   const setting = useSearchableSetting();
@@ -856,6 +858,16 @@ export function GeneralSettingsPanel() {
 
   return (
     <SettingsPageContainer>
+      {is890Desktop ? (
+        <SettingsSection id="first-chat-guide" title="使用指南">
+          <SettingsRow title="首次使用引导" control={
+            <Button size="sm" variant="outline" onClick={() => {
+              setGuideStep(1);
+              void navigate({ to: "/" });
+            }}>重新查看</Button>
+          } />
+        </SettingsSection>
+      ) : null}
       <SettingsSection id="notifications" title={gt("Notifications")}>
         <NotificationSettings />
         <SettingsRow

@@ -816,7 +816,7 @@ export const make = Effect.gen(function* () {
   const gateway = yield* Effect.cached(
     Effect.acquireRelease(
       Effect.tryPromise({
-        try: openApimartGateway,
+        try: () => openApimartGateway(),
         catch: (cause) =>
           PlatformError.systemError({ _tag: "Unknown", module: "APIMart", method: "listen", cause }),
       }),

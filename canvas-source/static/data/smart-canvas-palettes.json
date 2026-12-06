@@ -1,0 +1,20 @@
+[
+  {"name": "暗黑绿色调", "colors": ["#0C1406", "#131F0A", "#1C3212", "#2B5624", "#52A65E"], "image": "/static/images/canvas-palettes/01.webp"},
+  {"name": "清冷蓝色调", "colors": ["#010000", "#030301", "#050705", "#051011", "#0D3D46"], "image": "/static/images/canvas-palettes/02.webp"},
+  {"name": "月光蓝色调", "colors": ["#0F1819", "#062651", "#093B82", "#1258A6", "#4D89C4"], "image": "/static/images/canvas-palettes/03.webp"},
+  {"name": "暖阳金色调", "colors": ["#2D3F31", "#746139", "#B0773B", "#BD8140", "#C98C49"], "image": "/static/images/canvas-palettes/04.webp"},
+  {"name": "荒漠燃橙色调", "colors": ["#411406", "#8A290D", "#B54015", "#DE6424", "#EB7830"], "image": "/static/images/canvas-palettes/05.webp"},
+  {"name": "暗红夜幕色调", "colors": ["#090400", "#200602", "#280804", "#3F0C08", "#641D18"], "image": "/static/images/canvas-palettes/06.webp"},
+  {"name": "粉紫暮色色调", "colors": ["#1F1F2C", "#322D41", "#5E4961", "#946A83", "#9A758B"], "image": "/static/images/canvas-palettes/07.webp"},
+  {"name": "暖沙褐调色调", "colors": ["#36251D", "#9D7D67", "#C7AF9B", "#DEC2A9", "#F3D5B3"], "image": "/static/images/canvas-palettes/08.webp"},
+  {"name": "黑白光影色调", "colors": ["#010101", "#050505", "#090909", "#1B1B1B", "#828282"], "image": "/static/images/canvas-palettes/09.webp"},
+  {"name": "红金迷醉色调", "colors": ["#150E06", "#4C120E", "#88211D", "#B23D2A", "#D78A4D"], "image": "/static/images/canvas-palettes/10.webp"},
+  {"name": "复古红绿色调", "colors": ["#0C110E", "#37150B", "#3E200E", "#523112", "#845526"], "image": "/static/images/canvas-palettes/11.webp"},
+  {"name": "朦胧霓虹色调", "colors": ["#161A17", "#26231C", "#2A342C", "#314B3E", "#42776A"], "image": "/static/images/canvas-palettes/12.webp"},
+  {"name": "马卡龙色色调", "colors": ["#384129", "#853618", "#736453", "#BA6F55", "#AE7C58"], "image": "/static/images/canvas-palettes/13.webp"},
+  {"name": "红蓝幻境色调", "colors": ["#140202", "#18070C", "#1D142C", "#6E0009", "#103B6B"], "image": "/static/images/canvas-palettes/14.webp"},
+  {"name": "蓝紫流金色调", "colors": ["#0B052C", "#130958", "#251269", "#371A7C", "#683E48"], "image": "/static/images/canvas-palettes/15.webp"},
+  {"name": "缤纷糖果色调", "colors": ["#817994", "#ACA1B8", "#C2CEDB", "#EECED1", "#EDE4E0"], "image": "/static/images/canvas-palettes/16.webp"},
+  {"name": "橙青迷境色调", "colors": ["#3A1102", "#521102", "#5D1705", "#5A260D", "#5E6A42"], "image": "/static/images/canvas-palettes/17.webp"},
+  {"name": "午夜青调色调", "colors": ["#09131B", "#0E1F2C", "#152C3A", "#244655", "#688B98"], "image": "/static/images/canvas-palettes/18.webp"}
+]

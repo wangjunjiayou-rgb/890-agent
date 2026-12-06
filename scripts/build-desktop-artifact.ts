@@ -763,6 +763,7 @@ const WindowsPackagedPayloadValidationReason = Schema.Literals([
   "wsl-runtime-missing",
   "wsl-runtime-invalid",
   "engine-files-invalid",
+  "canvas-files-invalid",
   "vc-runtime-invalid",
   "compile-cache-invalid",
   "compile-cache-private-path",
@@ -789,6 +790,9 @@ export class WindowsPackagedPayloadValidationError extends Schema.TaggedError<Wi
     }
     if (this.reason === "engine-files-invalid") {
       return "Windows packaged agent engine does not match the verified platform payload.";
+    }
+    if (this.reason === "canvas-files-invalid") {
+      return "Windows packaged canvas does not match the staged canvas service.";
     }
     if (this.reason === "vc-runtime-invalid") {
       return "Expected the verified x64 VC runtime beside both unpacked Windows keyring modules.";
@@ -1014,6 +1018,8 @@ export const DESKTOP_FILE_EXCLUSIONS = [
   "!**/node_modules/@cursor/sdk-*/**/*",
   "!apps/desktop/prod-resources/agent890-engine",
   "!apps/desktop/prod-resources/agent890-engine/**/*",
+  "!apps/desktop/prod-resources/890-canvas",
+  "!apps/desktop/prod-resources/890-canvas/**/*",
   "!apps/desktop/prod-resources/cursor-sdk",
   "!apps/desktop/prod-resources/cursor-sdk/**/*",
   // The installed Claude CLI is supplied explicitly; exclude optional bundled executables, retaining SDK JavaScript.
@@ -2863,6 +2869,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
       : { asarUnpack: ["**/node_modules/@transcribe-cpp/**/*.{dylib,so,so.*}"] }),
     extraResources: [
       ...DESKTOP_EXTRA_RESOURCES,
+      ...(platform === "mac" || platform === "win" ? [{ from: "apps/desktop/prod-resources/890-canvas", to: "890-canvas" }] : []),
       // Both native entry points load their VC runtime from the .node file's directory.
       ...(platform === "win" && arch === "x64"
         ? WINDOWS_X64_KEYRING_RUNTIMES.map((to) => ({
@@ -3434,6 +3441,7 @@ export const validateWindowsPackagedPayload = Effect.fn(
   readonly appVersion: string;
   readonly expectWslRuntime?: boolean;
   readonly verifiedEngineDir?: string;
+  readonly verifiedCanvasDir?: string;
   readonly fileLimit?: number;
   readonly verbose?: boolean;
 }) {
@@ -3629,6 +3637,16 @@ export const validateWindowsPackagedPayload = Effect.fn(
   const payload = yield* listPayloadFiles(packagedAppDir);
   const fileCount = payload.length;
   let allowedFiles = fileLimit;
+  if (input.verifiedCanvasDir) {
+    const prefix = "resources/890-canvas/";
+    const expected = new Set(yield* listPayloadFiles(input.verifiedCanvasDir));
+    const actual = payload.filter((file) => file.startsWith(prefix));
+    if (!expected.has("890-canvas.exe") || !expected.has("canvas-engine/bin/codex-app-server.exe") ||
+        actual.length !== expected.size || actual.some((file) => !expected.has(file.slice(prefix.length)))) {
+      return yield* new WindowsPackagedPayloadValidationError({reason: "canvas-files-invalid", packagedAppDir});
+    }
+    allowedFiles += actual.length;
+  }
   // Keep the original loose-file budget for the app. Only the exact staged engine and
   // bytecode entries tied to actual ASAR modules add to it.
   if (input.verifiedEngineDir) {
@@ -4064,6 +4082,10 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
   // electron-builder is filtering out stageResourcesDir directory in the AppImage for production
   const stageProdResourcesDir = path.join(stageAppDir, "apps/desktop/prod-resources");
   yield* fs.copy(stageResourcesDir, stageProdResourcesDir);
+  if (options.platform === "win" || options.platform === "mac") {
+    const canvas = path.join(repoRoot, ".generated", "canvas-build", "890-canvas");
+    yield* fs.copy(canvas, path.join(stageProdResourcesDir, "890-canvas"));
+  }
   const enginePlatform = options.platform === "mac" ? "darwin" : options.platform === "win" ? "win32" : "linux";
   for (const engineArch of options.arch === "universal" ? ["x64", "arm64"] : [options.arch]) {
     yield* runCommand(
@@ -4344,6 +4366,7 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
       targetArch: options.arch,
       appVersion,
       verifiedEngineDir: path.join(stageProdResourcesDir, "agent890-engine"),
+      verifiedCanvasDir: path.join(stageProdResourcesDir, "890-canvas"),
       expectWslRuntime: bundlesWslRuntime({
         platform: options.platform,
         runtimeArchivePath: options.wslRuntime,

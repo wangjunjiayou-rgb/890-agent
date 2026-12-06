@@ -117,12 +117,16 @@ export async function listSkills(dir: string, checkUpdates: boolean) {
   if (checkUpdates) await catalog().catch(() => undefined);
   const legacy = await legacyVideo(dir);
   return Promise.all(
-    domesticSkillIds.map(async (id) => ({
-      id,
-      installed: (await active(dir, id))?.version ?? (id === "video" && legacy ? "旧版" : ""),
-      latest: lastCatalog?.data[id]?.version ?? "",
-      progress: progress.get(rootFor(dir, id)) ?? -1,
-    })),
+    domesticSkillIds.map(async (id) => {
+      const entry = await active(dir, id);
+      return {
+        id,
+        installed: entry?.version ?? (id === "video" && legacy ? "旧版" : ""),
+        latest: lastCatalog?.data[id]?.version ?? "",
+        progress: progress.get(rootFor(dir, id)) ?? -1,
+        ...(entry && id !== "video" ? { instructionPath: path.join(dir, id, entry.sha256, "SKILL.md") } : {}),
+      };
+    }),
   );
 }
 export async function changeSkill(dir: string, id: DomesticSkillId, action: "install" | "remove") {

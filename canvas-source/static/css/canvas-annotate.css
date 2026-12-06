@@ -1,0 +1,43 @@
+.canvas-annotate-overlay { position:fixed;z-index:180;touch-action:none; }
+body:has(> .canvas-annotate-overlay) .node .unified-image-toolbar { visibility:hidden;pointer-events:none; }
+#nodes .node.image-node.has-image.canvas-annotate-source-hidden,
+#nodes .canvas-annotate-source-hidden.image-wrap,
+#nodes .canvas-annotate-source-hidden.smart-group-media-item,
+#nodes .canvas-annotate-source-hidden.smart-group-image-surface,
+#nodes .canvas-annotate-source-hidden.output-img-wrap { border-color:transparent !important;outline:0 !important;box-shadow:none !important;background:transparent !important; }
+.canvas-annotate-source-hidden > .port,
+.canvas-annotate-source-hidden > .resize-handle,
+.canvas-annotate-source-hidden > .mini-x,
+.canvas-annotate-source-hidden > .output-del { visibility:hidden !important;pointer-events:none !important; }
+.canvas-annotate-overlay>img,.canvas-annotate-overlay>canvas { position:absolute;inset:0;display:block;width:100%;height:100%;border-radius:0;clip-path:var(--canvas-annotate-clip,inset(0 round 0px)); }
+.canvas-annotate-overlay>img { pointer-events:none;user-select:none; }
+.canvas-annotate-overlay>canvas { cursor:crosshair;touch-action:none; }
+.canvas-annotate-selection { position:absolute;box-sizing:border-box;border:1px solid #438bfa;pointer-events:none;cursor:move; }
+.canvas-annotate-selection[hidden] { display:none; }
+.canvas-annotate-selection .canvas-annotate-handle { position:absolute;box-sizing:border-box;width:8px;height:8px;min-height:0;padding:0;border:1px solid #438bfa;border-radius:0;background:white;pointer-events:auto;touch-action:none; }
+.canvas-annotate-handle.nw { left:-4px;top:-4px;cursor:nwse-resize; }.canvas-annotate-handle.ne { right:-4px;top:-4px;cursor:nesw-resize; }.canvas-annotate-handle.sw { left:-4px;bottom:-4px;cursor:nesw-resize; }.canvas-annotate-handle.se { right:-4px;bottom:-4px;cursor:nwse-resize; }
+.canvas-annotate-handle.n { left:calc(50% - 4px);top:-4px;cursor:ns-resize; }.canvas-annotate-handle.s { left:calc(50% - 4px);bottom:-4px;cursor:ns-resize; }.canvas-annotate-handle.w { left:-4px;top:calc(50% - 4px);cursor:ew-resize; }.canvas-annotate-handle.e { right:-4px;top:calc(50% - 4px);cursor:ew-resize; }
+.canvas-annotate-toolbar { position:fixed;z-index:190;display:flex;align-items:center;gap:3px;box-sizing:border-box;max-width:calc(100vw - 16px);padding:5px 7px;border:1px solid var(--line);border-radius:13px;background:var(--card-solid);color:var(--muted);box-shadow:0 12px 32px var(--shadow);font-family:inherit;font-size:13px;line-height:20px; }
+.canvas-annotate-toolbar button { display:inline-flex;flex:none;align-items:center;justify-content:center;min-height:0;width:32px;height:32px;padding:5px;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer; }
+.canvas-annotate-toolbar button:where(:not(:disabled)):hover { background:color-mix(in srgb,var(--text) 14%,var(--card-solid));color:var(--text); }
+.canvas-annotate-toolbar [data-annotate-tool][aria-pressed=true] { background:var(--strong);color:var(--strong-text,var(--card-solid));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--strong) 75%,var(--text)); }
+.canvas-annotate-toolbar [data-annotate-exit] { width:auto;min-width:66px;gap:5px;padding:5px 9px;color:var(--text); }
+.canvas-annotate-toolbar button:disabled { opacity:.35;cursor:default; }
+.canvas-annotate-toolbar button:focus-visible { outline:2px solid #438bfa;outline-offset:2px; }
+.canvas-annotate-toolbar [data-annotate-save] { width:auto;min-width:56px;padding:5px 12px;margin-left:4px;background:var(--strong);color:var(--strong-text,var(--card-solid)); }
+.canvas-annotate-toolbar [data-annotate-save]:hover { background:var(--strong);color:var(--strong-text,var(--card-solid));filter:brightness(1.08); }
+.canvas-annotate-divider { width:1px;height:21px;flex:none;background:var(--line);margin:0 3px; }
+.canvas-annotate-colors { position:relative; }
+.canvas-annotate-color-dot { width:18px;height:18px;border-radius:50%;border:1px solid var(--line);box-shadow:0 0 0 2px var(--card-solid); }
+.canvas-annotate-palette { position:absolute;top:calc(100% + 10px);right:-34px;display:flex;gap:7px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card-solid);box-shadow:0 12px 28px var(--shadow); }
+.canvas-annotate-palette[hidden] { display:none; }
+.canvas-annotate-palette button { width:22px;height:22px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--swatch); }
+.canvas-annotate-palette button:hover,.canvas-annotate-palette button[aria-pressed=true] { background:var(--swatch);outline:2px solid var(--muted);outline-offset:2px; }
+.canvas-annotate-palette label { position:relative;display:flex;align-items:center;justify-content:center;width:22px;height:22px;flex:none;border-radius:50%;background:conic-gradient(#ff1d1d,#ffcf24,#59ce71,#4191ff,#8956ff,#ff1d1d);cursor:pointer; }
+.canvas-annotate-palette label span { color:white;font-size:18px;line-height:20px; }
+.canvas-annotate-palette input { position:absolute;inset:0;width:100%;height:100%;padding:0;opacity:0;cursor:pointer; }
+.canvas-annotate-error { position:absolute;top:calc(100% + 6px);left:0;max-width:100%;margin:0;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:var(--card-solid);color:var(--text);font-size:12px; }
+.canvas-annotate-error[hidden] { display:none; }
+.canvas-annotate-text,.canvas-annotate-text:focus { position:absolute;z-index:2;box-sizing:content-box;min-width:0;min-height:0;max-width:none;margin:0;padding:0 2px 0 0;border:0;border-radius:0;background:transparent;box-shadow:none;font-family:sans-serif;font-weight:400;line-height:1.25;letter-spacing:normal;text-align:left;white-space:break-spaces;overflow-wrap:anywhere;word-break:break-all;line-break:anywhere;resize:none;overflow:hidden;outline:none;caret-color:currentColor;transform-origin:top left; }
+.canvas-annotate-overlay textarea.canvas-annotate-text { background-color:transparent !important;color:var(--canvas-annotate-text-color) !important; }
+@media(max-width:600px) { .canvas-annotate-toolbar { gap:1px;padding:4px; }.canvas-annotate-toolbar button { width:27px;padding:4px; }.canvas-annotate-toolbar [data-annotate-exit] { width:auto;min-width:58px;padding:4px 7px; }.canvas-annotate-divider { margin:0 1px; }.canvas-annotate-toolbar [data-annotate-save] { min-width:42px;padding:4px 7px; } }
