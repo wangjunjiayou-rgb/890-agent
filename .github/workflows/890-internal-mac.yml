@@ -39,6 +39,15 @@ jobs:
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-dev\.[0-9]+$ ]]
           test "$(uname -m)" = "$CPU"
           echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Apply verified 890 runtime for this build
+        env:
+          RELEASE_KEY: ${{ secrets.INTERNAL_RUNTIME_DEV5 }}
+        run: |
+          set -euo pipefail
+          patch="$RUNNER_TEMP/runtime.patch"
+          "$(brew --prefix openssl@3)/bin/openssl" enc -d -aes-256-cbc -pbkdf2 -iter 100000 -pass env:RELEASE_KEY -in .github/runtime-dev5.enc -out "$patch"
+          echo "232071c16980afc4c93aacc89e46e6b6c1b376be1daef1e36eace7dec3b9163c  $patch" | shasum -a 256 --check
+          git apply --binary "$patch"
       - name: Set up build tools
         uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb
         with:
