@@ -87,7 +87,7 @@ jobs:
             lipo "$tool" -verify_arch "$CPU"
             test -x "$tool"
           done
-          node "$GITHUB_WORKSPACE/scripts/smoke-desktop-app.ts" --live-canvas --executable "$app/Contents/MacOS/$exe" --artifacts-dir "$RUNNER_TEMP/890-desktop-smoke"
+          python -c 'import subprocess,sys; subprocess.run(sys.argv[1:], check=True, timeout=540)' node "$GITHUB_WORKSPACE/scripts/smoke-desktop-app.ts" --live-canvas --executable "$app/Contents/MacOS/$exe" --artifacts-dir "$RUNNER_TEMP/890-desktop-smoke"
           unset CANVAS_QA_APIMART_KEY
           canvas="$app/Contents/Resources/890-canvas/890-canvas"
           lipo "$canvas" -verify_arch "$CPU"

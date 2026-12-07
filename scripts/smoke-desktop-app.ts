@@ -9,7 +9,6 @@ import * as NodePath from "node:path";
 import * as NodeTimersPromises from "node:timers/promises";
 import * as NodeUtil from "node:util";
 import { randomUUID } from "node:crypto";
-import { createRequire } from "node:module";
 import { chromium, type Browser } from "playwright-core";
 
 // A snapshot from an older build on purpose: the packaged server must migrate it forward, as it
@@ -134,9 +133,16 @@ try {
         if (!canvas) await NodeTimersPromises.setTimeout(500);
       }
       if (!canvas) throw new Error("Canvas window did not open");
+      await canvas.bringToFront();
       const frame = canvas.frameLocator("[data-890-canvas]");
-      await frame.getByRole("button", {name: "新建画布", exact:true}).click({timeout: STEP_TIMEOUT_MS});
-      await frame.locator("#startAgent").click({timeout: STEP_TIMEOUT_MS});
+      // The isolated Electron session can open behind the shell on headless runners.
+      // Activate the mounted controls directly so window focus cannot consume their first click.
+      const newCanvas = frame.getByRole("button", {name: "新建画布", exact:true});
+      await newCanvas.waitFor({state: "visible", timeout: STEP_TIMEOUT_MS});
+      await newCanvas.evaluate((button: HTMLElement) => button.click());
+      const startAgent = frame.locator("#startAgent");
+      await startAgent.waitFor({state: "visible", timeout: STEP_TIMEOUT_MS});
+      await startAgent.evaluate((button: HTMLElement) => button.click());
       const title = "通勤杯主图文案-" + qaProfile.slice(0, 8);
       step = "running a real creative instruction";
       await frame.locator("#instruction").fill("请用画布工具创建一个文字节点，标题精确写为「" + title +
@@ -146,7 +152,7 @@ try {
         const status = (await response.json()).task?.status;
         return ["completed","failed","cancelled","interrupted"].includes(status);
       }, {timeout: 300_000});
-      await frame.locator("#canvasAgentSend").click();
+      await frame.locator("#canvasAgentSend:enabled").evaluate((button: HTMLElement) => button.click());
       const result = await (await finished).json();
       if (result.task.status !== "completed") throw new Error("Canvas Agent failed: " + result.task.error);
       const editor = canvas.frames().find(f => f.url().includes("/static/smart-canvas.html"));
@@ -193,10 +199,9 @@ try {
     await Promise.race([exited, NodeTimersPromises.setTimeout(10_000, undefined, { ref: false })]);
     child.kill("SIGKILL");
   }
-  if (values["live-canvas"]) {
-    const require = createRequire(NodePath.join(import.meta.dirname, "../apps/desktop/package.json"));
-    const { AsyncEntry } = require("@napi-rs/keyring");
-    await new AsyncEntry("890-Agent-APIMart", "preview-" + qaProfile).deletePassword().catch(() => {});
+  if (values["live-canvas"] && process.platform === "darwin") {
+    NodeChildProcess.spawnSync("/usr/bin/security", ["delete-generic-password", "-s", "890-Agent-APIMart",
+      "-a", "preview-" + qaProfile], {stdio: "ignore", timeout: 5000});
   }
   NodeFS.rmSync(home, { recursive: true, force: true, maxRetries: 5 });
 }
