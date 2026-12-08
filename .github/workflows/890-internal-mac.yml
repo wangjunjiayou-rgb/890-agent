@@ -46,7 +46,7 @@ jobs:
           set -euo pipefail
           archive="$RUNNER_TEMP/runtime.tar.gz"
           "$(brew --prefix openssl@3)/bin/openssl" enc -d -aes-256-cbc -pbkdf2 -iter 100000 -pass env:RELEASE_KEY -in .github/runtime-dev6.enc -out "$archive"
-          echo "1e87f547314884c432073a3f99ecefab2a89beec37a60c9146a254906f0679b7  $archive" | shasum -a 256 --check
+          echo "e73b709a9d8fe19c0cc45dc134fbfd9df8893838183aace0c236bcffa7651569  $archive" | shasum -a 256 --check
           tar -xzOf "$archive" runtime-dev5.patch | git apply --binary -
           tar -xzf "$archive" --exclude=runtime-dev5.patch
       - name: Set up build tools
