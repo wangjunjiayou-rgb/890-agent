@@ -39,24 +39,16 @@ jobs:
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-dev\.[0-9]+$ ]]
           test "$(uname -m)" = "$CPU"
           echo "VERSION=$version" >> "$GITHUB_ENV"
-      - name: Apply verified 890 runtime for this build
+      - name: Apply verified release inputs
         env:
-          RELEASE_KEY: ${{ secrets.INTERNAL_RUNTIME_DEV5 }}
+          RELEASE_KEY: ${{ secrets.INTERNAL_RUNTIME_DEV6 }}
         run: |
           set -euo pipefail
-          patch="$RUNNER_TEMP/runtime.patch"
-          "$(brew --prefix openssl@3)/bin/openssl" enc -d -aes-256-cbc -pbkdf2 -iter 100000 -pass env:RELEASE_KEY -in .github/runtime-dev5.enc -out "$patch"
-          echo "232071c16980afc4c93aacc89e46e6b6c1b376be1daef1e36eace7dec3b9163c  $patch" | shasum -a 256 --check
-          git apply --binary "$patch"
-          python3 - <<'PY'
-          from pathlib import Path
-          path = Path("scripts/smoke-desktop-app.ts")
-          data = path.read_text()
-          before = r"/^http:\/\/127\.0\.0\.1:\d+\/$/"
-          after = r"/^http:\/\/127\.0\.0\.1:\d+\/(?:\?[^#]*)?$/"
-          assert data.count(before) == 1
-          path.write_text(data.replace(before, after))
-          PY
+          archive="$RUNNER_TEMP/runtime.tar.gz"
+          "$(brew --prefix openssl@3)/bin/openssl" enc -d -aes-256-cbc -pbkdf2 -iter 100000 -pass env:RELEASE_KEY -in .github/runtime-dev6.enc -out "$archive"
+          echo "1e87f547314884c432073a3f99ecefab2a89beec37a60c9146a254906f0679b7  $archive" | shasum -a 256 --check
+          tar -xzOf "$archive" runtime-dev5.patch | git apply --binary -
+          tar -xzf "$archive" --exclude=runtime-dev5.patch
       - name: Set up build tools
         uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb
         with:
