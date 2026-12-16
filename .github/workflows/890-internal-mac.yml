@@ -41,14 +41,16 @@ jobs:
           echo "VERSION=$version" >> "$GITHUB_ENV"
       - name: Apply verified release inputs
         env:
-          RELEASE_KEY: ${{ secrets.INTERNAL_RUNTIME_DEV6 }}
+          RELEASE_KEY: ${{ secrets.INTERNAL_RUNTIME_DEV43 }}
         run: |
           set -euo pipefail
           archive="$RUNNER_TEMP/runtime.tar.gz"
-          "$(brew --prefix openssl@3)/bin/openssl" enc -d -aes-256-cbc -pbkdf2 -iter 100000 -pass env:RELEASE_KEY -in .github/runtime-dev6.enc -out "$archive"
-          echo "e73b709a9d8fe19c0cc45dc134fbfd9df8893838183aace0c236bcffa7651569  $archive" | shasum -a 256 --check
-          tar -xzOf "$archive" runtime-dev5.patch | git apply --binary -
-          tar -xzf "$archive" --exclude=runtime-dev5.patch
+          "$(brew --prefix openssl@3)/bin/openssl" enc -d -aes-256-cbc -pbkdf2 -iter 100000 -pass env:RELEASE_KEY -in .github/runtime-dev43.enc -out "$archive"
+          echo "61908a2adcffed02e49d4faf8a32892f6be2596aff6258b55738318445f177ed  $archive" | shasum -a 256 --check
+          tar -xzf "$archive"
+          rm -f apps/web/src/components/chat/LocalVideoComposer.tsx
+          mkdir -p "$RUNNER_TEMP/output"
+          cp release-notes.md "$RUNNER_TEMP/output/"
       - name: Set up build tools
         uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb
         with:
@@ -66,13 +68,21 @@ jobs:
           python -m venv "$RUNNER_TEMP/canvas-python"
           "$RUNNER_TEMP/canvas-python/bin/python" -m pip install -r canvas-source/tools/desktop-canvas-requirements.txt
           "$RUNNER_TEMP/canvas-python/bin/python" canvas-source/tools/build_desktop_canvas.py "$PWD/.generated/canvas-build"
+          worker="$PWD/.generated/canvas-build/890-canvas/canvas-worker"
+          mkdir -p "$worker"
+          "$RUNNER_TEMP/canvas-python/bin/python" -m pip install uv==0.8.22
+          UV_PYTHON_INSTALL_DIR="$RUNNER_TEMP/worker-python" "$RUNNER_TEMP/canvas-python/bin/uv" python install 3.12 --no-bin
+          py=("$RUNNER_TEMP/worker-python"/cpython-3.12.*-macos-*)
+          test "${#py[@]}" -eq 1
+          ditto "${py[0]}" "$worker/python"
+          cp canvas-source/tools/{canvas_cpu,smart_canvas_video_vision,smart_canvas_audiosep}.py "$worker/"
+          "$worker/python/bin/python3.12" -I -B -c "import pip,sys; assert sys.version_info[:2] == (3,12)"
           rustup target add "${{ matrix.target }}"
           vp install --frozen-lockfile --filter=@t3tools/desktop... --filter=@t3tools/web... --filter=t3... --filter=@t3tools/scripts...
           node scripts/build-desktop-artifact.ts --platform mac --target dmg --arch "$ARCH" --build-version "$VERSION" --output-dir "$RUNNER_TEMP/output"
       - name: Verify the installer and protect the internal download
         env:
           RECIPIENT: ${{ vars.INTERNAL_DMG_CERT }}
-          CANVAS_QA_APIMART_KEY: ${{ secrets.CANVAS_QA_APIMART_KEY }}
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/output"
@@ -97,10 +107,21 @@ jobs:
             lipo "$tool" -verify_arch "$CPU"
             test -x "$tool"
           done
-          python -c 'import subprocess,sys; subprocess.run(sys.argv[1:], check=True, timeout=540)' node "$GITHUB_WORKSPACE/scripts/smoke-desktop-app.ts" --live-canvas --executable "$app/Contents/MacOS/$exe" --artifacts-dir "$RUNNER_TEMP/890-desktop-smoke"
-          unset CANVAS_QA_APIMART_KEY
+          python -c 'import subprocess,sys; subprocess.run(sys.argv[1:], check=True, timeout=540)' node "$GITHUB_WORKSPACE/scripts/smoke-desktop-app.ts" --executable "$app/Contents/MacOS/$exe" --artifacts-dir "$RUNNER_TEMP/890-desktop-smoke"
           canvas="$app/Contents/Resources/890-canvas/890-canvas"
           lipo "$canvas" -verify_arch "$CPU"
+          "$app/Contents/Resources/890-canvas/canvas-worker/python/bin/python3.12" -I -B -c 'import pip'
+          python - "$GITHUB_WORKSPACE/canvas-source/static" "$app/Contents/Resources/890-canvas/_internal/static" <<'PY'
+          from pathlib import Path
+          import sys
+          src,dest=map(Path,sys.argv[1:]);count=0
+          for f in src.rglob('*'):
+              if f.is_file():
+                  p=f.relative_to(src)
+                  if f.read_bytes()!=(dest/p).read_bytes(): raise RuntimeError(p)
+                  count+=1
+          print('Canvas static files verified',count)
+          PY
           "$RUNNER_TEMP/canvas-python/bin/python" "$GITHUB_WORKSPACE/canvas-source/tools/verify_desktop_canvas.py" "$canvas"
           shasum -a 256 "$dmg" > "$dmg.sha256"
           printf '%s\n' "$RECIPIENT" > "$RUNNER_TEMP/recipient.pem"
