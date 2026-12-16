@@ -48,6 +48,20 @@ jobs:
           "$(brew --prefix openssl@3)/bin/openssl" enc -d -aes-256-cbc -pbkdf2 -iter 100000 -pass env:RELEASE_KEY -in .github/runtime-dev43.enc -out "$archive"
           echo "61908a2adcffed02e49d4faf8a32892f6be2596aff6258b55738318445f177ed  $archive" | shasum -a 256 --check
           tar -xzf "$archive"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          config = Path('third-party-licenses.config.json')
+          data = json.loads(config.read_text(encoding="utf-8"))
+          overrides = data['packageOverrides']
+          pos = next(i for i, item in enumerate(overrides) if item.get('name') == '@img/sharp-libvips-linux-x64')
+          ref = overrides[pos]
+          assert ref['version'] == '1.3.4'
+          overrides[pos:pos] = [{**ref, 'name': '@img/sharp-libvips-darwin-' + arch} for arch in ('arm64', 'x64')]
+          notice = Path(ref['noticeFile'])
+          notice.write_text(notice.read_text(encoding="utf-8").replace('Linux x64 glibc and musl)', 'Linux x64 glibc and musl, macOS arm64 and x64)'), encoding="utf-8")
+          config.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding="utf-8")
+          PY
           rm -f apps/web/src/components/chat/LocalVideoComposer.tsx
           mkdir -p "$RUNNER_TEMP/output"
           cp release-notes.md "$RUNNER_TEMP/output/"
