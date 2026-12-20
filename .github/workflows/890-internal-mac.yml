@@ -41,27 +41,13 @@ jobs:
           echo "VERSION=$version" >> "$GITHUB_ENV"
       - name: Apply verified release inputs
         env:
-          RELEASE_KEY: ${{ secrets.INTERNAL_RUNTIME_DEV43 }}
+          RELEASE_KEY: ${{ secrets.INTERNAL_RUNTIME_DEV44 }}
         run: |
           set -euo pipefail
           archive="$RUNNER_TEMP/runtime.tar.gz"
-          "$(brew --prefix openssl@3)/bin/openssl" enc -d -aes-256-cbc -pbkdf2 -iter 100000 -pass env:RELEASE_KEY -in .github/runtime-dev43.enc -out "$archive"
-          echo "61908a2adcffed02e49d4faf8a32892f6be2596aff6258b55738318445f177ed  $archive" | shasum -a 256 --check
+          "$(brew --prefix openssl@3)/bin/openssl" enc -d -aes-256-cbc -pbkdf2 -iter 100000 -pass env:RELEASE_KEY -in .github/runtime-dev44.enc -out "$archive"
+          echo "bd2a50da9e4c6742d78b9eef5fa682bf736823827a1e0c018ec4c253ce8cdf9d  $archive" | shasum -a 256 --check
           tar -xzf "$archive"
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          config = Path('third-party-licenses.config.json')
-          data = json.loads(config.read_text(encoding="utf-8"))
-          overrides = data['packageOverrides']
-          pos = next(i for i, item in enumerate(overrides) if item.get('name') == '@img/sharp-libvips-linux-x64')
-          ref = overrides[pos]
-          assert ref['version'] == '1.3.4'
-          overrides[pos:pos] = [{**ref, 'name': '@img/sharp-libvips-darwin-' + arch} for arch in ('arm64', 'x64')]
-          notice = Path(ref['noticeFile'])
-          notice.write_text(notice.read_text(encoding="utf-8").replace('Linux x64 glibc and musl)', 'Linux x64 glibc and musl, macOS arm64 and x64)'), encoding="utf-8")
-          config.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding="utf-8")
-          PY
           rm -f apps/web/src/components/chat/LocalVideoComposer.tsx
           mkdir -p "$RUNNER_TEMP/output"
           cp release-notes.md "$RUNNER_TEMP/output/"
@@ -96,7 +82,32 @@ jobs:
           node scripts/build-desktop-artifact.ts --platform mac --target dmg --arch "$ARCH" --build-version "$VERSION" --output-dir "$RUNNER_TEMP/output"
       - name: Verify the installer and protect the internal download
         env:
-          RECIPIENT: ${{ vars.INTERNAL_DMG_CERT }}
+          RECIPIENT: |
+            -----BEGIN CERTIFICATE-----
+            MIIEQTCCAqmgAwIBAgIUMKgOH7wZ7icoHQh/5kjXFmXzJqEwDQYJKoZIhvcNAQEL
+            BQAwMDEuMCwGA1UEAwwlODkwIGludGVybmFsIGRldjQ0IGFydGlmYWN0IHJlY2lw
+            aWVudDAeFw0yNjEyMjAxNDIyMzVaFw0yNjEyMjcxNDIyMzVaMDAxLjAsBgNVBAMM
+            JTg5MCBpbnRlcm5hbCBkZXY0NCBhcnRpZmFjdCByZWNpcGllbnQwggGiMA0GCSqG
+            SIb3DQEBAQUAA4IBjwAwggGKAoIBgQDDuRM0AzCemrdG1S0mOQaxKuB0IZEkIcdB
+            fKYtnKvBm012MlDfeKKkb2TPGaWfusyeQCCiH4MRkF/qmkIrj+kGbftfjdbdyYhh
+            Fv/gX3p6zJ56nbmMreL2mRmzWkECl6pdz2m/goR20GRSDg9n0S6+nZ71WTbf4gdT
+            bkjsDXNpFwuRfkk4LMnawAK+7rEqjX1dqPj5F4Wq708ev0o1Gh7MtJZIQ/yZPXsT
+            BolPTvpacES9ysoyXqYDP/CV/+5kRCBQ7+dcGl56ghZK+9REmZRfI6rocmEuxjBs
+            VUgFGvN3jDYhlnBkPmUl3Dg8wS6cm9Z6bub1+TetIGQ288Tv1jmyKlMQCru7grSb
+            pTX6GxcaIbXsTZcPxTIOjgUcei4LRy0+vyO6aW/sS/Cv2fcpgCv1fBOyV2Pdgm5h
+            O2wt4VbAVxSTabuhmxJRYYuBo7It2U23OPLnJ10/tbZk3pT1GNxc9sclcHHRRLPi
+            60F2LeTFEUc3H9xulfZjuyrlGSjCCxcCAwEAAaNTMFEwHQYDVR0OBBYEFHmH/wtY
+            u9wvA1M7d+bQrZXQaw1cMB8GA1UdIwQYMBaAFHmH/wtYu9wvA1M7d+bQrZXQaw1c
+            MA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZIhvcNAQELBQADggGBAF9cBpEwl22bFyXd
+            MAkJIH8+T4Hp3JtdM2pe8x/SLDEHLuTOaL9f9keeZbUs8SRBSPNGUm58bRV/33Z3
+            7XWtqLj06gZIRAPpdn9oukoWBLRhxbE7GERlEqn4LasyoMkWEHD28IXj79aN5WTW
+            45H/+JrW7hnKMFLckfa8/VC8HF0kKE3JyCYh34kv1PtWrC0OgX3aaYT+dz0+fAII
+            nRQhnd8u1fWLmjN3GQbdwRKAOCh7oJcYa+4YM64AM4Axp8ePctig59eM7xK9V6An
+            p1z0EPQ8q4gnq4lT7ftkgFyX0sc/FfiEBl6RJjEzbtGPt8PfZqi2ZG2HPGofQYSs
+            ET9rIirram5aNPZUHAVZePnXvlS6Gw6C8PUwIlrYqRu/rBF675crF59dOkUiZ3LA
+            +bK5S7BZ+PO5ZzQekjexKGwxnzZB2iWlFP/kK+iOsj+9+FkAQAMud43fIF19i92R
+            CD2xsM4QAP7MT1sw+o9sufRfBjEuXEheSjSdO5TPIDeVfTnCHA==
+            -----END CERTIFICATE-----
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/output"
