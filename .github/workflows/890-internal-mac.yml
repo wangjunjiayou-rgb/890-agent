@@ -33,7 +33,11 @@ jobs:
           set -euo pipefail
           git init -q .
           git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
-          git fetch --depth=1 --no-tags origin "$GITHUB_SHA"
+          for attempt in 1 2 3; do
+            if git fetch --depth=1 --no-tags origin "$GITHUB_SHA"; then break; fi
+            if [[ "$attempt" == 3 ]]; then exit 1; fi
+            sleep "$((attempt * 5))"
+          done
           git sparse-checkout set --no-cone '/*' '!/.repos/'
           git checkout --detach FETCH_HEAD
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
