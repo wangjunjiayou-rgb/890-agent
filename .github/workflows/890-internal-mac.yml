@@ -1,13 +1,14 @@
 name: 890 internal Mac installers
 on:
   push:
-    branches: ["build/internal-mac/*"]
+    branches: ["build/internal-mac/*", "build/signed-mac/*-dev.*"]
 permissions:
   contents: read
 jobs:
   package:
+    environment: ${{ startsWith(github.ref_name, 'build/signed-mac/') && 'macos-signing' || 'macos-internal' }}
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 90
+    timeout-minutes: 325
     strategy:
       fail-fast: false
       matrix:
@@ -24,6 +25,7 @@ jobs:
       ARCH: ${{ matrix.arch }}
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
       CPU: ${{ matrix.cpu }}
+      SIGNED_BUILD: ${{ startsWith(github.ref_name, 'build/signed-mac/') }}
     steps:
       - name: Check out the exact build commit
         shell: bash
@@ -41,12 +43,12 @@ jobs:
           echo "VERSION=$version" >> "$GITHUB_ENV"
       - name: Apply verified release inputs
         env:
-          RELEASE_KEY: ${{ secrets.INTERNAL_RUNTIME_DEV44 }}
+          RELEASE_KEY: ${{ secrets.INTERNAL_RUNTIME_DEV45 }}
         run: |
           set -euo pipefail
           archive="$RUNNER_TEMP/runtime.tar.gz"
-          "$(brew --prefix openssl@3)/bin/openssl" enc -d -aes-256-cbc -pbkdf2 -iter 100000 -pass env:RELEASE_KEY -in .github/runtime-dev44.enc -out "$archive"
-          echo "bd2a50da9e4c6742d78b9eef5fa682bf736823827a1e0c018ec4c253ce8cdf9d  $archive" | shasum -a 256 --check
+          "$(brew --prefix openssl@3)/bin/openssl" enc -d -aes-256-cbc -pbkdf2 -iter 100000 -pass env:RELEASE_KEY -in .github/runtime-dev45.enc -out "$archive"
+          echo "2ba2e72e44689dd5f3358b130868ddbe062f25024e1ecba25ebcece62e6a012d  $archive" | shasum -a 256 --check
           tar -xzf "$archive"
           rm -f apps/web/src/components/chat/LocalVideoComposer.tsx
           mkdir -p "$RUNNER_TEMP/output"
@@ -60,9 +62,7 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
           python-version: "3.12"
-      - name: Build the installer
-        env:
-          AGENT890_MAC_INTERNAL: "1"
+      - name: Prepare canvas and build dependencies
         run: |
           set -euo pipefail
           python -m venv "$RUNNER_TEMP/canvas-python"
@@ -79,38 +79,52 @@ jobs:
           "$worker/python/bin/python3.12" -I -B -c "import pip,sys; assert sys.version_info[:2] == (3,12)"
           rustup target add "${{ matrix.target }}"
           vp install --frozen-lockfile --filter=@t3tools/desktop... --filter=@t3tools/web... --filter=t3... --filter=@t3tools/scripts...
-          node scripts/build-desktop-artifact.ts --platform mac --target dmg --arch "$ARCH" --build-version "$VERSION" --output-dir "$RUNNER_TEMP/output"
+      - name: Build the internal installer
+        if: env.SIGNED_BUILD == 'false'
+        env:
+          AGENT890_MAC_INTERNAL: "1"
+        run: node scripts/build-desktop-artifact.ts --platform mac --target dmg --arch "$ARCH" --build-version "$VERSION" --output-dir "$RUNNER_TEMP/output"
+      - name: Sign, notarize and validate the Mac installer and application
+        if: env.SIGNED_BUILD == 'true'
+        env:
+          MAC_CERTIFICATE_P12: ${{ secrets.MAC_CERTIFICATE_P12 }}
+          MAC_CERTIFICATE_PASSWORD: ${{ secrets.MAC_CERTIFICATE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+        run: bash scripts/ci-macos-signing.sh build
       - name: Verify the installer and protect the internal download
         env:
           RECIPIENT: |
             -----BEGIN CERTIFICATE-----
-            MIIEQTCCAqmgAwIBAgIUMKgOH7wZ7icoHQh/5kjXFmXzJqEwDQYJKoZIhvcNAQEL
-            BQAwMDEuMCwGA1UEAwwlODkwIGludGVybmFsIGRldjQ0IGFydGlmYWN0IHJlY2lw
-            aWVudDAeFw0yNjEyMjAxNDIyMzVaFw0yNjEyMjcxNDIyMzVaMDAxLjAsBgNVBAMM
-            JTg5MCBpbnRlcm5hbCBkZXY0NCBhcnRpZmFjdCByZWNpcGllbnQwggGiMA0GCSqG
-            SIb3DQEBAQUAA4IBjwAwggGKAoIBgQDDuRM0AzCemrdG1S0mOQaxKuB0IZEkIcdB
-            fKYtnKvBm012MlDfeKKkb2TPGaWfusyeQCCiH4MRkF/qmkIrj+kGbftfjdbdyYhh
-            Fv/gX3p6zJ56nbmMreL2mRmzWkECl6pdz2m/goR20GRSDg9n0S6+nZ71WTbf4gdT
-            bkjsDXNpFwuRfkk4LMnawAK+7rEqjX1dqPj5F4Wq708ev0o1Gh7MtJZIQ/yZPXsT
-            BolPTvpacES9ysoyXqYDP/CV/+5kRCBQ7+dcGl56ghZK+9REmZRfI6rocmEuxjBs
-            VUgFGvN3jDYhlnBkPmUl3Dg8wS6cm9Z6bub1+TetIGQ288Tv1jmyKlMQCru7grSb
-            pTX6GxcaIbXsTZcPxTIOjgUcei4LRy0+vyO6aW/sS/Cv2fcpgCv1fBOyV2Pdgm5h
-            O2wt4VbAVxSTabuhmxJRYYuBo7It2U23OPLnJ10/tbZk3pT1GNxc9sclcHHRRLPi
-            60F2LeTFEUc3H9xulfZjuyrlGSjCCxcCAwEAAaNTMFEwHQYDVR0OBBYEFHmH/wtY
-            u9wvA1M7d+bQrZXQaw1cMB8GA1UdIwQYMBaAFHmH/wtYu9wvA1M7d+bQrZXQaw1c
-            MA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZIhvcNAQELBQADggGBAF9cBpEwl22bFyXd
-            MAkJIH8+T4Hp3JtdM2pe8x/SLDEHLuTOaL9f9keeZbUs8SRBSPNGUm58bRV/33Z3
-            7XWtqLj06gZIRAPpdn9oukoWBLRhxbE7GERlEqn4LasyoMkWEHD28IXj79aN5WTW
-            45H/+JrW7hnKMFLckfa8/VC8HF0kKE3JyCYh34kv1PtWrC0OgX3aaYT+dz0+fAII
-            nRQhnd8u1fWLmjN3GQbdwRKAOCh7oJcYa+4YM64AM4Axp8ePctig59eM7xK9V6An
-            p1z0EPQ8q4gnq4lT7ftkgFyX0sc/FfiEBl6RJjEzbtGPt8PfZqi2ZG2HPGofQYSs
-            ET9rIirram5aNPZUHAVZePnXvlS6Gw6C8PUwIlrYqRu/rBF675crF59dOkUiZ3LA
-            +bK5S7BZ+PO5ZzQekjexKGwxnzZB2iWlFP/kK+iOsj+9+FkAQAMud43fIF19i92R
-            CD2xsM4QAP7MT1sw+o9sufRfBjEuXEheSjSdO5TPIDeVfTnCHA==
+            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
+            O3Gs3gcsG0i0Gar5CjvfhBu3lQ==
             -----END CERTIFICATE-----
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/output"
+          if [[ "$SIGNED_BUILD" == true ]]; then
+            cd "$VERSION/mac-$ARCH"
+          fi
           dmg="890-Agent-$VERSION-$ARCH.dmg"
           hdiutil verify "$dmg"
           mount=$(mktemp -d)
@@ -123,7 +137,13 @@ jobs:
           exe=$(plutil -extract CFBundleExecutable raw "$plist")
           lipo "$app/Contents/MacOS/$exe" -verify_arch "$CPU"
           codesign --verify --deep --strict "$app"
-          codesign -dvvv "$app" 2>&1 | grep 'Signature=adhoc'
+          if [[ "$SIGNED_BUILD" == true ]]; then
+            codesign -dvvv "$app" 2>&1 | grep '^Authority=Developer ID Application:'
+            xcrun stapler validate "$app"
+            spctl --assess --type execute "$app"
+          else
+            codesign -dvvv "$app" 2>&1 | grep 'Signature=adhoc'
+          fi
           engine="$app/Contents/Resources/agent890-engine/darwin-$ARCH/bin/codex"
           lipo "$engine" -verify_arch "$CPU"
           "$engine" --version
@@ -148,16 +168,24 @@ jobs:
           print('Canvas static files verified',count)
           PY
           "$RUNNER_TEMP/canvas-python/bin/python" "$GITHUB_WORKSPACE/canvas-source/tools/verify_desktop_canvas.py" "$canvas"
-          shasum -a 256 "$dmg" > "$dmg.sha256"
+          files=("$dmg")
+          if [[ "$SIGNED_BUILD" == true ]]; then
+            zip="${dmg%.dmg}.zip"
+            files+=("$dmg.blockmap" "$zip" "$zip.blockmap" latest-mac.yml)
+          fi
           printf '%s\n' "$RECIPIENT" > "$RUNNER_TEMP/recipient.pem"
-          "$(brew --prefix openssl@3)/bin/openssl" cms -encrypt -binary -stream -aes-256-cbc -in "$dmg" -out "$dmg.cms" -outform DER "$RUNNER_TEMP/recipient.pem"
+          for file in "${files[@]}"; do
+            test -s "$file"
+            shasum -a 256 "$file" > "$RUNNER_TEMP/output/$file.sha256"
+            "$(brew --prefix openssl@3)/bin/openssl" cms -encrypt -binary -stream -aes-256-cbc -in "$file" -out "$RUNNER_TEMP/output/$file.cms" -outform DER "$RUNNER_TEMP/recipient.pem"
+          done
       - name: Save internal build
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: 890-internal-mac-${{ matrix.arch }}
           path: |
-            ${{ runner.temp }}/output/*.dmg.cms
-            ${{ runner.temp }}/output/*.dmg.sha256
+            ${{ runner.temp }}/output/*.cms
+            ${{ runner.temp }}/output/*.sha256
           retention-days: 3
           compression-level: 0
           if-no-files-found: error
