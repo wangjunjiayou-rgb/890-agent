@@ -1,30 +1,36 @@
-name: 890 Mac signing check
+name: 890 Mac notary progress
 on:
   push:
     branches: ["build/signed-mac/verify"]
-permissions:
-  contents: read
+permissions: {}
 jobs:
-  verify:
+  history:
     environment: macos-signing
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [macos-26, macos-15-intel]
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 10
+    runs-on: macos-15
+    timeout-minutes: 5
     steps:
-      - name: Read only the signing helper from this commit
-        run: |
-          set -euo pipefail
-          git init -q .
-          git fetch -q --no-tags --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
-          git show "$GITHUB_SHA:scripts/ci-macos-signing.sh" > "$RUNNER_TEMP/sign.sh"
-      - name: Verify Developer ID and Apple notary access
+      - name: Check statuses for this build without exposing account details
         env:
-          MAC_CERTIFICATE_P12: ${{ secrets.MAC_CERTIFICATE_P12 }}
-          MAC_CERTIFICATE_PASSWORD: ${{ secrets.MAC_CERTIFICATE_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
-        run: bash "$RUNNER_TEMP/sign.sh" verify
+        run: |
+          set -euo pipefail
+          set +x
+          umask 077
+          cd "$RUNNER_TEMP"
+          xcrun notarytool history --apple-id "$APPLE_ID" --password "$APPLE_APP_SPECIFIC_PASSWORD" --team-id "$APPLE_TEAM_ID" --output-format json > history.json 2>/dev/null
+          unset APPLE_ID APPLE_TEAM_ID APPLE_APP_SPECIFIC_PASSWORD
+          python3 - <<'PY'
+          import json,collections
+          results=collections.Counter()
+          for row in json.load(open('history.json'))['history']:
+              if row['createdDate'][:16] < '2026-12-22T13:11':continue
+              name=row['name']
+              if '890' not in name:continue
+              kind='dmg' if name.endswith('.dmg') else 'application'
+              field=row['status']
+              results[kind+' '+(field if field in ['Accepted','Invalid','Rejected','In Progress'] else 'other')]+=1
+          print('Current 890 submissions',dict(results))
+          PY
+          rm -f history.json
