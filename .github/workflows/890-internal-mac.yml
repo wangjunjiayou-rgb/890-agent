@@ -48,7 +48,7 @@ jobs:
           set -euo pipefail
           archive="$RUNNER_TEMP/runtime.tar.gz"
           "$(brew --prefix openssl@3)/bin/openssl" enc -d -aes-256-cbc -pbkdf2 -iter 100000 -pass env:RELEASE_KEY -in .github/runtime-dev45.enc -out "$archive"
-          echo "a771d83200e091a32da121e9bb1ed3cab9e0a1f7dad12da81f39d9d98b5fc9af  $archive" | shasum -a 256 --check
+          echo "b663a9ab8d8a22fde65139ce6783e07e0ddfb533e70c8e404b44aa501706871f  $archive" | shasum -a 256 --check
           tar -xzf "$archive"
           rm -f apps/web/src/components/chat/LocalVideoComposer.tsx
           mkdir -p "$RUNNER_TEMP/output"
