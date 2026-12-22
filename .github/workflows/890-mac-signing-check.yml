@@ -6,7 +6,7 @@ permissions: {}
 jobs:
   history:
     environment: macos-signing
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 5
     steps:
       - name: Check statuses for this build without exposing account details
