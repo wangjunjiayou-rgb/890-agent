@@ -1,0 +1,71 @@
+name: 890 iOS internal verification
+on:
+  push:
+    branches: ["build/signed-mac/ios-preview-20261226-*"]
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-15-intel
+    environment: macos-signing
+    timeout-minutes: 66
+    steps:
+      - name: Check and unpack protected build input
+        env:
+          BUILD_KEY: ${{ secrets.IPHONE_BUILD_1226_INDIA }}
+        run: |
+          set -euo pipefail
+          umask 077
+          git init --quiet
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          for attempt in 1 2 3; do
+            git fetch --no-tags --depth=1 origin "$GITHUB_SHA" && break
+            sleep 4
+          done
+          git checkout --quiet --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir -p "$RUNNER_TEMP/results" "$RUNNER_TEMP/mobile"
+          echo "0f3702da584715c4f4db55d0617c8b0d191b878f05170717ded5a69a36d1fe08  input.enc" | shasum -a 256 -c -
+          node - <<'JS'
+          const fs=require("node:fs"), crypto=require("node:crypto")
+          const b=fs.readFileSync('input.enc');
+          const dec=crypto.createDecipheriv('aes-256-gcm',Buffer.from(process.env.BUILD_KEY,'hex'),b.subarray(0,12))
+          dec.setAuthTag(b.subarray(-16))
+          fs.writeFileSync(process.env.RUNNER_TEMP+'/input.tgz',Buffer.concat([dec.update(b.subarray(12,-16)),dec.final()]))
+          JS
+          tar xzf "$RUNNER_TEMP/input.tgz" -C "$RUNNER_TEMP/mobile"
+      - name: Prepare preview tests
+        timeout-minutes: 16
+        run: bash "$RUNNER_TEMP/mobile/mac.sh" archive
+      - name: Start simulator
+        timeout-minutes: 11
+        run: bash "$RUNNER_TEMP/mobile/mac.sh" boot
+      - name: Build simulator and load app
+        timeout-minutes: 20
+        run: bash "$RUNNER_TEMP/mobile/mac.sh" build
+      - name: Inspect Office preview on iPhone
+        timeout-minutes: 20
+        run: bash "$RUNNER_TEMP/mobile/mac.sh" test
+      - name: Protect test report
+        if: always()
+        env:
+          BUILD_KEY: ${{ secrets.IPHONE_BUILD_1226_INDIA }}
+        run: |
+          set -euo pipefail
+          test -d "$RUNNER_TEMP/results"
+          COPYFILE_DISABLE=1 tar czf "$RUNNER_TEMP/output.tgz" -C "$RUNNER_TEMP/results" .
+          node - <<'JS'
+          const fs=require("node:fs"), crypto=require("node:crypto")
+          const nonce=crypto.randomBytes(12)
+          const enc=crypto.createCipheriv("aes-256-gcm",Buffer.from(process.env.BUILD_KEY,"hex"),nonce)
+          fs.writeFileSync('report.enc',Buffer.concat([nonce,enc.update(fs.readFileSync(process.env.RUNNER_TEMP+'/output.tgz')),enc.final(),enc.getAuthTag()]))
+          JS
+      - name: Keep encrypted report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: verification
+          path: report.enc
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
