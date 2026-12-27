@@ -1,0 +1,110 @@
+name: 890 iOS App Store verification and delivery
+on:
+  push:
+    branches: ["build/signed-mac/ios-store-20261227-*"]
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-15-intel
+    environment: macos-signing
+    timeout-minutes: 28
+    steps:
+      - name: Check and unpack protected build input
+        env:
+          BUILD_KEY: ${{ secrets.IOS_DELIVERY_INPUT_1227_PALOMA }}
+        run: |
+          set -euo pipefail
+          umask 077
+          git init --quiet
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          for attempt in 1 2 3; do
+            git fetch --no-tags --depth=1 origin "$GITHUB_SHA" && break
+            sleep 4
+          done
+          git checkout --quiet --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir -p "$RUNNER_TEMP/results" "$RUNNER_TEMP/mobile"
+          echo "82849c6e72a40af67b160ec9330b1ee5e2ebfd3401bc5e5479dce663f11cf007  input.enc" | shasum -a 256 -c -
+          node - <<'JS'
+          const fs=require("node:fs"), crypto=require("node:crypto")
+          const b=fs.readFileSync('input.enc');
+          const dec=crypto.createDecipheriv('aes-256-gcm',Buffer.from(process.env.BUILD_KEY,'hex'),b.subarray(0,12))
+          dec.setAuthTag(b.subarray(-16))
+          fs.writeFileSync(process.env.RUNNER_TEMP+'/input.tgz',Buffer.concat([dec.update(b.subarray(12,-16)),dec.final()]))
+          JS
+          tar xzf "$RUNNER_TEMP/input.tgz" -C "$RUNNER_TEMP/mobile"
+          echo "6427c12ef8f8155cc9121e234f21cb81161e98bdbd6f3b53c89aa57d2291abb5  $RUNNER_TEMP/mobile/Agent890.ipa" | shasum -a 256 -c -
+      - name: Verify iPhone release signature and entitlements with Apple tools
+        run: |
+          set -euo pipefail
+          umask 077
+          exec >>"$RUNNER_TEMP/results/build.log" 2>&1
+          trap 'echo "Preflight stopped at line $LINENO"' ERR
+          cd "$RUNNER_TEMP/mobile"
+          test -d /Applications/Xcode_26.3.app
+          export DEVELOPER_DIR=/Applications/Xcode_26.3.app/Contents/Developer
+          xcodebuild -version
+          ditto -x -k Agent890.ipa extracted
+          app="extracted/Payload/Agent890.app"
+          test -x "$app/Agent890"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          codesign -dvvv "$app" 2>identity.txt
+          grep -qx 'TeamIdentifier=6396CZ425X' identity.txt
+          grep -q '^Authority=Apple Distribution:' identity.txt
+          codesign -d --entitlements - "$app" > entitlements.plist
+          security cms -D -i "$app/embedded.mobileprovision" > profile.plist
+          python3 - <<'PY'
+          import plistlib, pathlib
+          def get(f): return plistlib.loads(pathlib.Path(f).read_bytes())
+          p=get('profile.plist')
+          a=get('extracted/Payload/Agent890.app/Info.plist')
+          assert (a['CFBundleIdentifier'],a['CFBundleShortVersionString'],a['CFBundleVersion'])==('com.agent890.mobile','1.0.0','2')
+          assert not any('Internal' in k or 'TestFlight' in k for k in a)
+          assert 'ProvisionedDevices' not in p and not p.get('ProvisionsAllDevices')
+          e=get('entitlements.plist')
+          assert e['application-identifier']=='6396CZ425X.com.agent890.mobile' and not e['get-task-allow'] and e['beta-reports-active']
+          assert all(p['Entitlements'][k]==v for k,v in e.items())
+          print('APPLE_CODESIGN_OK')
+          PY
+      - name: Validate for the App Store and upload a distribution build to Apple
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "$APPLE_ID" && test -n "$APPLE_APP_SPECIFIC_PASSWORD"
+          test "$APPLE_TEAM_ID" = 6396CZ425X
+          export DEVELOPER_DIR=/Applications/Xcode_26.3.app/Contents/Developer
+          ipa="$RUNNER_TEMP/mobile/Agent890.ipa"
+          echo "6427c12ef8f8155cc9121e234f21cb81161e98bdbd6f3b53c89aa57d2291abb5  $ipa" | shasum -a 256 -c -
+          auth=(--type ios --file "$ipa" --username "$APPLE_ID" --password '@env:APPLE_APP_SPECIFIC_PASSWORD')
+          xcrun altool --validate-app "${auth[@]}" >"$RUNNER_TEMP/results/validation.log" 2>&1
+          echo VALIDATED_APPSTORE >>"$RUNNER_TEMP/results/build.log"
+          xcrun altool --upload-app "${auth[@]}" >"$RUNNER_TEMP/results/upload.log" 2>&1
+          echo UPLOADED_APPSTORE >>"$RUNNER_TEMP/results/build.log"
+      - name: Protect test report
+        if: always()
+        env:
+          BUILD_KEY: ${{ secrets.IOS_DELIVERY_INPUT_1227_PALOMA }}
+        run: |
+          set -euo pipefail
+          test -d "$RUNNER_TEMP/results"
+          COPYFILE_DISABLE=1 tar czf "$RUNNER_TEMP/output.tgz" -C "$RUNNER_TEMP/results" .
+          node - <<'JS'
+          const fs=require("node:fs"), crypto=require("node:crypto")
+          const nonce=crypto.randomBytes(12)
+          const enc=crypto.createCipheriv("aes-256-gcm",Buffer.from(process.env.BUILD_KEY,"hex"),nonce)
+          fs.writeFileSync('report.enc',Buffer.concat([nonce,enc.update(fs.readFileSync(process.env.RUNNER_TEMP+'/output.tgz')),enc.final(),enc.getAuthTag()]))
+          JS
+      - name: Keep encrypted report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: verification
+          path: report.enc
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
