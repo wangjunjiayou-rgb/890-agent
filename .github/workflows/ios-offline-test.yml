@@ -1,0 +1,60 @@
+name: 890 iPhone Xcode project validation
+on:
+  push:
+    branches: ["build/generate-ios-20261227-*"]
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-15-intel
+    timeout-minutes: 38
+    steps:
+      - name: Check and unpack protected build input
+        env:
+          BUILD_KEY: ${{ secrets.IOS_TEST_INPUT_1227_HAZEL }}
+        run: |
+          set -euo pipefail
+          umask 077
+          git init --quiet
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          for attempt in 1 2 3; do
+            git fetch --no-tags --depth=1 origin "$GITHUB_SHA" && break
+            sleep 4
+          done
+          git checkout --quiet --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir -p "$RUNNER_TEMP/results" "$RUNNER_TEMP/mobile"
+          echo "53e1486fb0d11cfd0252a240682b57994d4b88d185f75786a586ac1ffe93c10b  input.enc" | shasum -a 256 -c -
+          node - <<'JS'
+          const fs=require("node:fs"), crypto=require("node:crypto")
+          const b=fs.readFileSync('input.enc');
+          const dec=crypto.createDecipheriv('aes-256-gcm',Buffer.from(process.env.BUILD_KEY,'hex'),b.subarray(0,12))
+          dec.setAuthTag(b.subarray(-16))
+          fs.writeFileSync(process.env.RUNNER_TEMP+'/input.tgz',Buffer.concat([dec.update(b.subarray(12,-16)),dec.final()]))
+          JS
+          tar xzf "$RUNNER_TEMP/input.tgz" -C "$RUNNER_TEMP/mobile"
+      - name: Generate Xcode project and verify scheme
+        run: bash "$RUNNER_TEMP/mobile/mac.sh" prepare
+      - name: Protect test report
+        if: always()
+        env:
+          BUILD_KEY: ${{ secrets.IOS_TEST_INPUT_1227_HAZEL }}
+        run: |
+          set -euo pipefail
+          test -d "$RUNNER_TEMP/results"
+          COPYFILE_DISABLE=1 tar czf "$RUNNER_TEMP/output.tgz" -C "$RUNNER_TEMP/results" .
+          node - <<'JS'
+          const fs=require("node:fs"), crypto=require("node:crypto")
+          const nonce=crypto.randomBytes(12)
+          const enc=crypto.createCipheriv("aes-256-gcm",Buffer.from(process.env.BUILD_KEY,"hex"),nonce)
+          fs.writeFileSync('report.enc',Buffer.concat([nonce,enc.update(fs.readFileSync(process.env.RUNNER_TEMP+'/output.tgz')),enc.final(),enc.getAuthTag()]))
+          JS
+      - name: Keep encrypted report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: verification
+          path: report.enc
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
