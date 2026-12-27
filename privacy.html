@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="了解 890 Agent iPhone 版在扫码连接、远程任务和文件预览时如何处理数据，以及如何断开连接、清除记录和联系我们。">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>隐私政策 · 890 Agent iPhone 版</title>
+<link rel="icon" href="./890.png" type="image/png">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="./"><img src="./890.png" width="36" height="36" alt="">890 Agent</a>
+<nav aria-label="帮助中心"><a href="./">技术支持</a><a href="./privacy.html" aria-current="page">隐私政策</a></nav></div></header>
+<main class="wrap">
+<article class="policy">
+<div class="head"><p class="eyebrow">890 Agent · iPhone 版</p><h1>隐私政策</h1>
+<p class="date">更新于 2026 年 12 月 27 日</p></div>
+<section><h2>适用范围</h2>
+<p>本政策说明 890 Agent 的个人开发者如何在 iPhone 应用、配套电脑的手机连接功能及本支持网站中处理信息。你可以用手机向自己配对的电脑发送任务、查看回复，并接收本次连接生成的文件。无需注册 890 账号。手机不会要求你填写或保存电脑上的模型 API 密钥。</p></section>
+<section><h2>扫码与配对</h2>
+<p>点「扫码连接」后，应用请求相机权限，在手机上识别电脑展示的二维码。扫码画面不保存到相册，也不作为任务内容发送给模型。你可以拒绝或在系统设置中撤销相机权限，此时将无法扫码建立新连接。</p>
+<p>二维码含有临时连接信息，90 秒内有效。两端核对六位数字并由电脑确认后，手机把配对凭证保存在 iOS 钥匙串中，供会话验证和断线重连。每次只连接一台手机，最长 12 小时。请勿与他人分享二维码或配对码。</p></section>
+<section><h2>任务交给谁处理</h2>
+<p><strong>手机与电脑之间。</strong>应用使用 Expo 提供的网络隧道转发加密的任务、回复及回传文件。网络服务提供方可能处理 IP 地址、连接时间、流量和错误信息，用于转发、维护及保护服务。详见 <a href="https://expo.dev/privacy" rel="noopener noreferrer">Expo 隐私政策</a>。</p>
+<p><strong>电脑与模型服务之间。</strong>每次连接首次发任务前，手机会提示你确认。选择「允许并发送」后，电脑使用你配置的 API 密钥，将任务文字、必要的对话上下文和生成设置发给 APIMart，由该服务及其上游模型提供方生成回复或文档内容。该过程可能消耗你的 API 额度。你可以取消发送。请勿输入密码、证件信息或其他敏感内容。</p>
+<p>APIMart 由 APIMART PTE. LTD. 运营。网络中转与模型服务可能涉及境外处理。根据 <a href="https://apimart.ai/zh/privacy" rel="noopener noreferrer">APIMart 隐私政策</a>，调用时间、模型、用量与费用等日志保留 400 天，失败请求的诊断副本可能含有提示词，通常在错误发生 7 天后过期。模型及其他服务商可能另有保留安排。断开配对不会删除第三方依据其政策留存的记录。</p></section>
+<section><h2>任务和文件保留多久</h2>
+<p>配套电脑在内存中保留本次连接的任务和文件，以供查询进度与取回结果。电脑关闭连接或会话到期后会清理本次连接数据。应用只允许接收本次连接生成的文件，无法通过手机任意浏览电脑磁盘。</p>
+<p>手机在本次连接中展示任务记录，预览及分享时使用本地临时文件。关闭预览、断开连接或下次启动时会清理相关临时文件。通过系统另存或分享给其他应用的副本由你和接收方管理，需要在相应位置自行删除。</p></section>
+<section><h2>断开连接和撤回同意</h2>
+<p>在手机顶部菜单点「断开连接」，即可停止后续任务传输，清除本次对话、临时预览和本机配对凭证。重新配对后再次发送需要重新确认。如遇断网、遗失手机或出现清理失败提示，请直接在电脑上关闭「允许手机连接此电脑」。已发送的请求可能已被处理并计费。</p></section>
+<section><h2>支持网站和邮件</h2>
+<p>本应用不使用广告跟踪。本支持网站不嵌入广告和访问分析脚本。提供网页访问的基础设施可能处理 IP 地址、访问时间和浏览器信息，用于提供页面和保护网络安全。</p>
+<p>你主动发邮件时，我们会使用发件地址、问题描述和你选择提供的附件来回复你并排查问题。邮件通过 Gmail 收发，可能涉及境外处理。我们仅在处理问题及履行法定义务所需的时间内保留相关资料。请先遮挡个人资料，切勿发送密钥或配对信息。</p></section>
+<section><h2>联系我们</h2>
+<p>如需查询、更正、复制或删除开发者处理的信息，或对隐私保护有疑问，请联系 890 Agent 开发者。我们会在必要的身份核实后处理。对第三方独立保留的记录，也可以通过上文对应的服务商渠道提出请求。</p>
+<a class="email" href="mailto:wangjunjiayou@gmail.com">wangjunjiayou@gmail.com</a>
+<p>政策更新后会在本页标注更新日期。你可以在应用的「关于与隐私」中查看隐私说明。</p></section>
+</article></main>
+<footer><div class="wrap"><span>890 Agent · iPhone 版</span><a href="./">技术支持</a></div></footer>
+</body>
+</html>
