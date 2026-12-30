@@ -17,6 +17,10 @@ jobs:
             arch: arm64
             cpu: arm64
             target: aarch64-apple-darwin
+          - runner: macos-15-intel
+            arch: x64
+            cpu: x86_64
+            target: x86_64-apple-darwin
     env:
       ARCH: ${{ matrix.arch }}
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
@@ -40,15 +44,21 @@ jobs:
           version="${GITHUB_REF_NAME##*/}"
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-dev\.[0-9]+$ ]]
           test "$(uname -m)" = "$CPU"
+          test -d "$DEVELOPER_DIR"
+          xcrun --find lipo
+          if [[ "$SIGNED_BUILD" == true ]]; then
+            xcrun --find notarytool
+            xcrun --find stapler
+          fi
           echo "VERSION=$version" >> "$GITHUB_ENV"
       - name: Apply verified release inputs
         env:
-          RELEASE_KEY: ${{ secrets.INTERNAL_RUNTIME_DEV45 }}
+          RELEASE_KEY: ${{ secrets.INTERNAL_RUNTIME_DEV48 }}
         run: |
           set -euo pipefail
           archive="$RUNNER_TEMP/runtime.tar.gz"
-          "$(brew --prefix openssl@3)/bin/openssl" enc -d -aes-256-cbc -pbkdf2 -iter 100000 -pass env:RELEASE_KEY -in .github/runtime-dev45.enc -out "$archive"
-          echo "fe04fb26fb73c0c88e40fb5d20f7caf10f58b1d9bcf5622bd473e5f4357609f6  $archive" | shasum -a 256 --check
+          "$(brew --prefix openssl@3)/bin/openssl" enc -d -aes-256-cbc -pbkdf2 -iter 100000 -pass env:RELEASE_KEY -in .github/runtime-dev48.enc -out "$archive"
+          echo "0ce5485d0085fd864943563cad76879047f13cd57e0ae029a2332d2fed151b79  $archive" | shasum -a 256 --check
           tar -xzf "$archive"
           rm -f apps/web/src/components/chat/LocalVideoComposer.tsx
           mkdir -p "$RUNNER_TEMP/output"
@@ -65,9 +75,14 @@ jobs:
       - name: Prepare canvas and build dependencies
         run: |
           set -euo pipefail
+          # The canvas builds in its own Python environment, independent of node_modules.
+          vp install --frozen-lockfile --filter=@t3tools/desktop... --filter=@t3tools/web... --filter=t3... --filter=@t3tools/scripts... &
+          deps_pid=$!
+          trap 'wait "$deps_pid" || true' EXIT
           python -m venv "$RUNNER_TEMP/canvas-python"
           "$RUNNER_TEMP/canvas-python/bin/python" -m pip install -r canvas-source/tools/desktop-canvas-requirements.txt
           "$RUNNER_TEMP/canvas-python/bin/python" canvas-source/tools/build_desktop_canvas.py "$PWD/.generated/canvas-build"
+          lipo "$PWD/.generated/canvas-build/890-canvas/890-canvas" -verify_arch "$CPU"
           worker="$PWD/.generated/canvas-build/890-canvas/canvas-worker"
           mkdir -p "$worker"
           "$RUNNER_TEMP/canvas-python/bin/python" -m pip install uv==0.8.22
@@ -78,7 +93,8 @@ jobs:
           cp canvas-source/tools/{canvas_cpu,smart_canvas_video_vision,smart_canvas_audiosep}.py "$worker/"
           "$worker/python/bin/python3.12" -I -B -c "import pip,sys; assert sys.version_info[:2] == (3,12)"
           rustup target add "${{ matrix.target }}"
-          vp install --frozen-lockfile --filter=@t3tools/desktop... --filter=@t3tools/web... --filter=t3... --filter=@t3tools/scripts...
+          wait "$deps_pid"
+          trap - EXIT
       - name: Build the internal installer
         if: env.SIGNED_BUILD == 'false'
         env:
@@ -97,27 +113,27 @@ jobs:
         env:
           RECIPIENT: |
             -----BEGIN CERTIFICATE-----
-            MIIDzzCCAjegAwIBAgIJAJVNvWrOKpXTMA0GCSqGSIb3DQEBCwUAMCcxJTAjBgNV
-            BAMTHDg5MCBhcnRpZmFjdCByZWNpcGllbnQgZGV2NDUwHhcNMjYxMjIyMTIyNDI4
-            WhcNMjcwMTAxMTIzNDI4WjAnMSUwIwYDVQQDExw4OTAgYXJ0aWZhY3QgcmVjaXBp
-            ZW50IGRldjQ1MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAqlV0qFE5
-            6LCH0ggsjOzogjV2sftHqgmRppVVw1NFssf++cWsxggCEZZNQwl2fHg+i6nLn3TA
-            3iNo+GuMt0KilD15w99pbWQ/5MQFVBFgh1y4IpaRSKxDDRbCDLsU2x/xwR5h2yH6
-            rEH2koe4r8pXA7gsBEf/Q2jVojXAK/ijCcFSEhIzAnci/BP4b/t71XagqnLFFKn4
-            wGNMyv7rrrWX+P3hiaSnzWkroN8CM1Gd7R7mjD8sdEpwFQ2BSPWNhB5RQHXA3hmN
-            yPpIEu6REihtZ091GkJpTiSBvqOPfNqd2YMpSngSGO2YqjxmeOBQgRXEn5jkFKTw
-            6ADINxb7N63dbl8frnNK8C9MOxDhRbLUFkGtYwDl8ufSAtpZZmVJTXODSx/BmJqN
-            u7eQI6d21DUQqLroa8lfpLG6zxCopHLCQWXQAEYfzmmxNC4f35gWgz6aOMV+UOd5
-            vQd+QFvtpxhRZy7NQLax1po/yYgnjgWv6hje6+QjEAGtzskxDljycN+VAgMBAAEw
-            DQYJKoZIhvcNAQELBQADggGBAIRiwnReirDaLVuGh8x71IIlB1dd9yRa9wzAhkDb
-            rb5fO0sJp73tRVIbEDAFV1NrokJ/Ot2n8c5kSFSVSUvODsbTNEjSusTPAzE515DJ
-            VUuGFgGGAF+Lhz+KQv0hWwOFKhYIl3xauEYxLB0fobQdsNuOqVZsQ3evYwgX27bQ
-            VdpX6L6E23t64k5vjdCrYAtCHB+dncH32c4fPtPTsG/V3QLuCT2m97121PlvC75w
-            UFpmlHHX5aURLQVg83jZgeK3Wmm89yZsnY8OHfxfd455mWq3bujWyM49AE86iu/L
-            2M1ekeNr8aV2hXqN8SdueRnmgP4hIir8cUL7E7kO5QwirSFISHgzOi/hV+nb+K+f
-            wdvru0WIshAPEpcOCJgdFLbvOQUYiQvK/9JO1EM5FwrKTwvrjhxDc+DL7nzODW/e
-            ehI1cmKdqCRSI4/CBe6ygfRRPDXbfPZBpEQqyVPGaJWOMZTlZoUL6QDuX179iiAj
-            O3Gs3gcsG0i0Gar5CjvfhBu3lQ==
+            MIIDzzCCAjegAwIBAgIJAJRXcXjkzv0YMA0GCSqGSIb3DQEBCwUAMCcxJTAjBgNV
+            BAMTHDg5MCBhcnRpZmFjdCByZWNpcGllbnQgZGV2NDgwHhcNMjYxMjMwMTQ0NTM2
+            WhcNMjcwMTAyMTQ1NTM2WjAnMSUwIwYDVQQDExw4OTAgYXJ0aWZhY3QgcmVjaXBp
+            ZW50IGRldjQ4MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAy47/hm1y
+            D4rV2DOxcxwRh/43FyeIsL+yTWzq1N5RM9X8rAODVo61SmgBf2xJFV280nX0M4GN
+            OHSBCW4KlNYOzy5B2rSta3TyB6c3OyOa3MZroPz4PhR0LclNZmpH30b7NZmyJ97e
+            2lXYoXm+uS7WNyIqJiqLEPS7mgtYiWsCrPiyesQKSiAO8IodGlce1GKtj/uqfA5V
+            7YIcwR0ouEEGLh1veAYCHklceukpJbuHhbBThd9BYtiKHwIgSj1lmpVCQtPmPCMz
+            Ruw6GVae4EJbbbhfD1bWBuaWaKXcqa61lvxCup5wdr6xeJU4WWejxC1lYm0JOhWu
+            OGVcBFEglmGjyVeIQWfB7CGch6LM7CKR37BLeqsxSWl6pMkgr+EXkbhNZjwEMwKv
+            P3DPXPXbCTijDIj4z86AqNm7GgDKGNqi1biKE47AY3BHGRaCKq9JWN8lCfePEfq0
+            o/TipmvU+bLiSo+q5vxCSeC4baIrc97Dw67LWq9yv8m8/l9goNrCzmX5AgMBAAEw
+            DQYJKoZIhvcNAQELBQADggGBAHG2KTKqvgAxFysRqkPHiSFZD6/0Sub2uHrIOLGC
+            eXRFGPXXLiUh1bzhdy357YFTj1ne86RKDU4EVITQ4Z6QBPx1fVqftpevMGM48mmN
+            t/efLxVgVuYHymcsVKwxT3HazTXXLwTWd1Cln9I9ljLsB5JJK9GBQpLp6lq686o8
+            ehVKCVYK52UIcqYDO3VFvARV4Vqy5J+kswYPo3E0F8mBKVge14OgsUToppGovyiQ
+            Z1Vy33hy3UHlfb77k1DYq47UiOaiiTCJREWl15XC8+/NBiQznbYRKn9NPsYPuCgn
+            VSAEBRKKXZavmlGYQBx2hVoibU4bnrYt//CwOOcOwwjU5DLMwRQD91leScOgCaic
+            Gn5+0yARJ2FUP+/BMg6EahlDGdRsBFIZQR64teD63WwMT/aAWDxyyasKyWSPm9wd
+            CL711RCP1iFSDEU+nWTSfPgUhmFaDC9JE759wfSXh8UyPx6Aigg8JO/PEHNCggb0
+            VCYjwbRfvvdXHmqlfjLld0yszQ==
             -----END CERTIFICATE-----
         run: |
           set -euo pipefail
@@ -134,6 +150,9 @@ jobs:
           app="${apps[0]}"
           plist="$app/Contents/Info.plist"
           test "$(plutil -extract CFBundleShortVersionString raw "$plist")" = "$VERSION"
+          minimum=$(plutil -extract LSMinimumSystemVersion raw "$plist")
+          [[ "$minimum" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]]
+          echo "$VERSION ($ARCH) · macOS $minimum+" >> "$GITHUB_STEP_SUMMARY"
           exe=$(plutil -extract CFBundleExecutable raw "$plist")
           lipo "$app/Contents/MacOS/$exe" -verify_arch "$CPU"
           codesign --verify --deep --strict "$app"
